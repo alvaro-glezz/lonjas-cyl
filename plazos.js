@@ -95,6 +95,7 @@ function vistaPlazos() {
     ${pasados.length ? `<h3 class="mesa-suelta">Ya pasados</h3><div class="fuentes">${pasados.map(ficha).join("")}</div>` : ""}
     <p class="nota">PAC: fechas generales en España; las marcadas como «fecha prevista» aún no se han publicado para ese año. Cada pago depende de la Junta de Castilla y León y de tu expediente: consulta tu caso con tu entidad colaboradora.</p>
     <p class="nota">Seguros agrarios: periodos de contratación para Castilla y León según la orden de cada seguro (BOE) o Agroseguro. Pueden ampliarse y cambian cada plan: la fecha que vale es la que te confirme tu tomador o mediador.</p>
+    <p class="nota">¿Dudas con el cuaderno digital de 2027, el SIEX o qué hacer si te cae una piedra? Míralo en las <a href="#guias">Guías del campo</a>.</p>
   </section>`;
 }
 
