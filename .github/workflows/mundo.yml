@@ -1,0 +1,48 @@
+# Mercados de fuera de CyL (precios de la Comisión Europea y WASDE del USDA): cada día a las 10:41 (Madrid, invierno).
+# La Comisión publica los precios de cereales los jueves; el WASDE sale una vez al mes. Repetirlo a diario no cuesta
+# nada y recupera solo si un día la API de la Comisión falla.
+name: Mercados de Europa y del mundo
+
+on:
+  schedule:
+    - cron: "41 9 * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "muestra = solo enseñar el resumen; vacío = actualizar data/mundo.json"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mundo
+  cancel-in-progress: false
+
+jobs:
+  mundo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Muestra
+        if: inputs.modo == 'muestra'
+        run: python scraper/mundo.py --muestra
+      - name: Actualizar data/mundo.json
+        if: inputs.modo != 'muestra'
+        run: python scraper/mundo.py
+      - name: Guardar
+        if: inputs.modo != 'muestra'
+        run: |
+          git config user.name "lonjas-bot"
+          git config user.email "lonjas-bot@users.noreply.github.com"
+          [ -f data/mundo.json ] || { echo "Sin datos"; exit 0; }
+          git add data/mundo.json
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git commit -m "Mercados de Europa y del mundo: $(date -u +%F)"
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep $((i * 10)); done
+          exit 1
