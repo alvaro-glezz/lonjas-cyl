@@ -16,9 +16,62 @@ BOE_API = "https://www.boe.es/datosabiertos/api/boe/sumario/{fecha}"
 CABECERAS = {"User-Agent": "AppLonjasCyL/1.0 (+https://lonjas-cyl-khaki.vercel.app/)"}
 
 
-def muestra():
+def bajar(url: str, **kw):
+    """GET normal; si el servidor no manda su certificado intermedio (le pasa a opendata.jcyl.es), se descarga de la
+    dirección «CA Issuers» que trae el propio certificado y se verifica la conexión completa con él (nunca sin verificar)."""
     import requests
-    r = requests.get(BOCYL_CSV, headers=CABECERAS, timeout=60)
+    try:
+        return requests.get(url, headers={**CABECERAS, **kw.pop("headers", {})}, timeout=60, **kw)
+    except requests.exceptions.SSLError as e:
+        if "unable to get local issuer" not in str(e):
+            raise
+        return requests.get(url, headers={**CABECERAS, **kw.pop("headers", {})}, timeout=60, verify=_bundle_con_intermedio(url), **kw)
+
+
+_BUNDLES: dict[str, str] = {}
+
+
+def _bundle_con_intermedio(url: str) -> str:
+    import ssl
+    import tempfile
+    from urllib.parse import urlsplit
+
+    import certifi
+    import requests
+    from cryptography import x509
+    from cryptography.hazmat.primitives.serialization import Encoding
+    from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
+    host = urlsplit(url).hostname
+    if host in _BUNDLES:
+        return _BUNDLES[host]
+    pem, extra = ssl.get_server_certificate((host, 443)), []
+    cert = x509.load_pem_x509_certificate(pem.encode())
+    for _ in range(3):                                         # sube por la cadena hasta llegar a una raíz conocida
+        try:
+            aia = cert.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+        except x509.ExtensionNotFound:
+            break
+        urls = [d.access_location.value for d in aia if d.access_method == AuthorityInformationAccessOID.CA_ISSUERS]
+        if not urls:
+            break
+        der = requests.get(urls[0], timeout=30).content
+        try:
+            cert = x509.load_der_x509_certificate(der)
+        except ValueError:
+            cert = x509.load_pem_x509_certificate(der)
+        extra.append(cert.public_bytes(Encoding.PEM).decode())
+        if cert.issuer == cert.subject:
+            break
+    f = tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False)
+    f.write(open(certifi.where(), encoding="utf-8").read() + "\n" + "\n".join(extra))
+    f.close()
+    print(f"[normativa] {host}: añadido(s) {len(extra)} certificado(s) intermedio(s) de su emisor")
+    _BUNDLES[host] = f.name
+    return f.name
+
+
+def muestra():
+    r = bajar(BOCYL_CSV)
     print("BOCYL", r.status_code, r.headers.get("content-type"), len(r.content), "bytes")
     txt = r.content.decode("utf-8-sig", errors="replace")
     for i, linea in enumerate(txt.splitlines()[:4]):
@@ -26,7 +79,7 @@ def muestra():
     print("   filas:", txt.count("\n"))
     d = date.today()
     for _ in range(4):
-        rb = requests.get(BOE_API.format(fecha=d.strftime("%Y%m%d")), headers={**CABECERAS, "Accept": "application/json"}, timeout=60)
+        rb = bajar(BOE_API.format(fecha=d.strftime("%Y%m%d")), headers={"Accept": "application/json"})
         print("BOE", d, rb.status_code, len(rb.content))
         if rb.ok:
             j = rb.json()
