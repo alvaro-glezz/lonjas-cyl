@@ -415,6 +415,7 @@ function tipoOrigen(l) {
   if (o === "carga inicial") return "Carga inicial (a mano, al crear la app)";
   if (o.includes("datosabiertos")) return "Datos abiertos oficiales";
   if (o.endsWith(".pdf")) return "Boletín en PDF";
+  if (viaBoletin(l) || /jcyl\.es\//.test(o)) return "Boletín semanal de la Junta de Castilla y León";
   return o ? "Web de la lonja" : "—";
 }
 function estadoFuente(l) {
