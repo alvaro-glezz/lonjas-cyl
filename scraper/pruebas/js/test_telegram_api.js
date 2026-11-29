@@ -35,6 +35,8 @@ global.fetch = async (url, op = {}) => {
     const res = q === "Peñafiel" ? [{ name: "Peñafiel", admin1: "Castilla y León", admin2: "Valladolid", latitude: 41.5996, longitude: -4.1172 }] : [{ name: q, admin1: "Galicia", latitude: 42, longitude: -8 }];
     return { ok: true, json: async () => ({ results: res }) };
   }
+  if (String(url) === "https://lonjas.example/data/normativa.json") return { ok: true, json: async () => ({ items: [
+    { fecha: "2026-11-26", boletin: "BOE", titulo: "Real Decreto 1059/2026", tema: "Ayudas y PAC", url: "https://www.boe.es/x" }] }) };
   if (String(url) === "https://lonjas.example/data/estudio-plan.json") return { ok: true, json: async () => PLAN };
   if (String(url) === "https://lonjas.example/data/instagram.json") return { ok: true, json: async () => ESTADO };
   pedidas++; assert.strictEqual(String(url), "https://lonjas.example/data/precios.json"); return { ok: true, json: async () => datos };
@@ -127,6 +129,19 @@ const msg = (text, type = "private") => ({ update_id: 1, message: { message_id: 
   assert.match(txt, /Seguro de herbáceos de secano/); assert.ok(!/Anticipo/.test(txt)); assert.ok(!/Viejo/.test(txt));
   assert.match(api.textoPlazos(PL, "pac", "2026-11-23", "w"), /Anticipo de la PAC/);
   assert.match(api.textoPlazos({ plazos: [] }, "", "2026-11-23", "w"), /No hay plazos próximos/);
+
+  // ---- normativa ----
+  const NOR = { items: [
+    { fecha: "2026-11-26", boletin: "BOE", titulo: "Real Decreto 1059/2026 de ayudas <PAC>", tema: "Ayudas y PAC", url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1" },
+    { fecha: "2026-11-25", boletin: "BOCYL", titulo: "ORDEN AGR/1238/2026", tema: "Ayudas y PAC", url: "https://bocyl.jcyl.es/html/2026/11/25/html/x.do" },
+    { fecha: "2026-11-27", boletin: "BOE", titulo: "Enlace raro", tema: "x", url: "https://malo.example/x" },
+  ] };
+  let tn = api.textoNormativa(NOR, "", "https://lonjas.example/");
+  assert.match(tn, /Real Decreto 1059/); assert.match(tn, /&lt;PAC&gt;/); assert.ok(!/Enlace raro/.test(tn)); assert.match(tn, /#normativa/);
+  assert.ok(!/ORDEN AGR/.test(api.textoNormativa(NOR, "BOE", "w")));
+  assert.match(api.textoNormativa({ items: [] }, "", "w"), /No hay disposiciones/);
+  r = await llamar(msg("normativa"), ok); assert.match(r.j.text, /Normativa agraria/); assert.match(r.j.text, /Real Decreto 1059/);
+  r = await llamar(msg("/boe"), ok); assert.match(r.j.text, /Normativa agraria · BOE/);
 
   // ---- avisos de seguros: alta y baja ----
   r = await llamar(msg("Avísame de los seguros"), ok); assert.match(r.j.text, /Te escribiré por aquí/);

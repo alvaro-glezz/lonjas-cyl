@@ -75,6 +75,7 @@ function ayuda(web) {
     "• Cualquier otra palabra: <b>cordero</b>, <b>alubia</b>, <b>vacas</b>…", "",
     "🔔 <b>Avisos</b>: /aviso trigo salamanca 240 te escribe cuando el trigo de Salamanca llegue a 240 €/t. /avisos para verlos.",
     "📅 <b>Plazos</b>: escribe <b>seguros</b> (seguros agrarios) o <b>pac</b> para ver las fechas con su cuenta atrás.",
+    "📜 <b>normativa</b>: lo último del BOCYL y el BOE sobre el campo.",
     "🛡️ <b>avísame de los seguros</b>: te escribo antes de que cierre cada plazo de contratación.",
     "🌱 <b>avísame para tratar en</b> y tu municipio: cada tarde, las buenas horas para tratar al día siguiente.", "",
     `Toda la información, avisos y calculadora: ${web}`, "Precios orientativos de cada lonja."].join("\n");
@@ -267,6 +268,20 @@ function textoPlazos(crudo, filtro, hoy, web) {
     filtro !== "pac" ? "🔔 ¿Quieres que te avise antes de que cierre cada seguro? Escribe <b>avísame de los seguros</b>." : ""].filter(x => x !== "").join("\n");
 }
 
+/** Lo último del BOCYL y el BOE sobre el campo (data/normativa.json, lo genera scraper/normativa.py). */
+function textoNormativa(crudo, filtro, web) {
+  const ok = it => it && typeof it.titulo === "string" && /^\d{4}-\d{2}-\d{2}$/.test(it.fecha || "") &&
+    /^https:\/\/(www\.)?(boe\.es|bocyl\.jcyl\.es)\//.test(it.url || "");
+  const lista = (Array.isArray(crudo && crudo.items) ? crudo.items : []).filter(ok)
+    .filter(it => !filtro || it.boletin === filtro).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 6);
+  const titulo = filtro === "BOE" ? "Normativa agraria · BOE" : filtro === "BOCYL" ? "Normativa agraria · BOCYL" : "Normativa agraria (BOCYL y BOE)";
+  if (!lista.length) return `<b>${titulo}</b>\nNo hay disposiciones recientes.`;
+  const fila = it => `• ${fecha(it.fecha)} · <b>${esc(it.boletin === "BOE" ? "BOE" : "BOCYL")}</b> · ${esc(String(it.tema || "").slice(0, 40))}\n  <a href="${esc(it.url)}">${esc(it.titulo.slice(0, 170))}${it.titulo.length > 170 ? "…" : ""}</a>`;
+  return [`📜 <b>${titulo}</b>`, "", ...lista.map(fila), "",
+    `Todas, con buscador y filtros: ${web}#normativa`, "Escribe <b>normativa boe</b> o <b>normativa bocyl</b> para ver solo uno.",
+    `Guías (cuaderno digital 2027, SIEX, seguros): ${web}#guias`].join("\n");
+}
+
 /** «trigo salamanca más de 240» -> { clave, lonja, dir, umbral }. Admite coma decimal, «>» y «<». */
 function leerAviso(texto) {
   const t = String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -403,6 +418,10 @@ async function procesar(textoCrudo, msg, lonjas, web, alm) {
     return ["🌱 <b>¿Cuándo puedes tratar?</b>", "Te aviso cada tarde de las buenas horas del día siguiente en tu municipio.",
       "Escribe, por ejemplo: <b>avísame para tratar en Peñafiel</b>.", `Hora a hora y con tus propios límites: ${web}#tiempo`].join("\n");
   }
+  if (/^(normativa|normas|bocyl|boe|novedades legales|leyes)\b/.test(t)) {
+    try { return textoNormativa(await leerJSON(web, "data/normativa.json"), /\bboe\b/.test(t) ? "BOE" : /\bbocyl\b/.test(t) ? "BOCYL" : "", web); }
+    catch { return "No he podido leer la normativa ahora mismo. Prueba en unos minutos."; }
+  }
   if (/^(plazos|seguros?|seguros agrarios|pac|calendario)\b/.test(t)) {
     try { return textoPlazos(await leerJSON(web, "data/plazos.json"), /^seguro/.test(t) ? "seguro" : /^pac\b/.test(t) ? "pac" : "", diaMadrid(0), web); }
     catch { return "No he podido leer el calendario ahora mismo. Prueba en unos minutos."; }
@@ -459,3 +478,4 @@ module.exports.evaluarAviso = evaluarAviso;
 module.exports.franjasDe = franjasDe;
 module.exports.sha256 = sha256;
 module.exports.textoPlazos = textoPlazos;
+module.exports.textoNormativa = textoNormativa;
