@@ -1,0 +1,261 @@
+"use strict";
+/* Utilidades de /api/terreno (el «_» hace que Vercel no lo publique como dirección propia).
+   - Lectura de la malla de elevación del IGN (ESRI ASCII Grid o GeoTIFF sin comprimir, deflate o LZW).
+   - Normalización de las respuestas del Servicio de Consultas SIGPAC (GeoJSON o JSON con WKT).
+   No hace peticiones: todo es puro para poder probarlo sin red. */
+const zlib = require("zlib");
+
+/* ───────── Coordenadas y cajas ───────── */
+
+/** Caja «oeste,sur,este,norte» en grados (ETRS89/WGS84) dentro de España. Devuelve [w,s,e,n] o null. */
+function leerCaja(txt, maxLadoM = 5000) {
+  const p = String(txt || "").split(",").map(Number);
+  if (p.length !== 4 || p.some(x => !Number.isFinite(x))) return null;
+  const [w, s, e, n] = p;
+  if (!(w < e && s < n) || w < -19 || e > 5 || s < 27 || n > 44.5) return null;
+  const { ancho, alto } = ladosM([w, s, e, n]);
+  if (ancho > maxLadoM || alto > maxLadoM || ancho < 5 || alto < 5) return null;
+  return [w, s, e, n];
+}
+
+/** Ancho y alto aproximados de la caja en metros. */
+function ladosM([w, s, e, n]) {
+  const lat = (s + n) / 2 * Math.PI / 180;
+  return { ancho: (e - w) * 111320 * Math.cos(lat), alto: (n - s) * 110574 };
+}
+
+/** Punto (lon, lat) dentro de la España peninsular, Baleares, Canarias, Ceuta o Melilla. */
+function puntoValido(lon, lat) {
+  return Number.isFinite(lon) && Number.isFinite(lat) && lon >= -19 && lon <= 5 && lat >= 27 && lat <= 44.5;
+}
+
+/* ───────── ESRI ASCII Grid ───────── */
+
+/** Devuelve { cols, rows, valores: Float32Array (fila 0 = norte), nodata } o lanza un error. */
+function leerAsc(texto) {
+  const t = String(texto);
+  const cab = {};
+  let pos = 0;
+  for (let i = 0; i < 8; i++) {
+    const m = /^\s*([A-Za-z_]+)\s+(\S+)[^\n]*\n/.exec(t.slice(pos));
+    if (!m || !/^(ncols|nrows|xllcorner|yllcorner|xllcenter|yllcenter|cellsize|dx|dy|nodata_value)$/i.test(m[1])) break;
+    cab[m[1].toLowerCase()] = Number(m[2]);
+    pos += m[0].length;
+  }
+  const cols = cab.ncols, rows = cab.nrows;
+  if (!(cols > 0 && rows > 0 && cols * rows <= 2_000_000)) throw new Error("ASC sin cabecera válida");
+  const nums = t.slice(pos).trim().split(/\s+/);
+  if (nums.length < cols * rows) throw new Error("ASC incompleto");
+  const valores = new Float32Array(cols * rows);
+  for (let i = 0; i < valores.length; i++) valores[i] = Number(nums[i]);
+  return { cols, rows, valores, nodata: Number.isFinite(cab.nodata_value) ? cab.nodata_value : null };
+}
+
+/* ───────── GeoTIFF (lo justo para una banda) ───────── */
+
+function lzw(entrada, tamano) {
+  const salida = new Uint8Array(tamano);
+  let o = 0, bitPos = 0, ancho = 9;
+  let dic = [];
+  const reiniciar = () => { dic = []; for (let i = 0; i < 256; i++) dic.push([i]); dic.push(null, null); ancho = 9; };
+  const leer = () => {
+    let v = 0;
+    for (let i = 0; i < ancho; i++) {
+      const byte = entrada[(bitPos + i) >> 3];
+      if (byte === undefined) return 257;
+      v = (v << 1) | ((byte >> (7 - ((bitPos + i) & 7))) & 1);
+    }
+    bitPos += ancho;
+    return v;
+  };
+  reiniciar();
+  let previo = null;
+  for (;;) {
+    const c = leer();
+    if (c === 257) break;
+    if (c === 256) { reiniciar(); previo = null; continue; }
+    let palabra;
+    if (c < dic.length && dic[c]) palabra = dic[c];
+    else if (previo) palabra = previo.concat(previo[0]);
+    else throw new Error("LZW roto");
+    for (const b of palabra) { if (o < tamano) salida[o++] = b; }
+    if (previo) dic.push(previo.concat(palabra[0]));
+    previo = palabra;
+    if (dic.length + 1 >= (1 << ancho) && ancho < 12) ancho++;
+  }
+  return salida;
+}
+
+/** Lee la primera banda de un GeoTIFF. Devuelve { cols, rows, valores, nodata }. */
+function leerTiff(buf) {
+  const b = Buffer.isBuffer(buf) ? buf : Buffer.from(buf);
+  if (b.length < 16) throw new Error("TIFF vacío");
+  const le = b.toString("latin1", 0, 2) === "II";
+  if (!le && b.toString("latin1", 0, 2) !== "MM") throw new Error("No es un TIFF");
+  const u16 = o => le ? b.readUInt16LE(o) : b.readUInt16BE(o);
+  const u32 = o => le ? b.readUInt32LE(o) : b.readUInt32BE(o);
+  if (u16(2) !== 42) throw new Error("TIFF no admitido (BigTIFF)");
+  const ifd = u32(4), n = u16(ifd), tags = {};
+  const tamTipo = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8 };
+  for (let i = 0; i < n; i++) {
+    const e = ifd + 2 + i * 12, tag = u16(e), tipo = u16(e + 2), cuenta = u32(e + 4);
+    const tam = (tamTipo[tipo] || 1) * cuenta, off = tam > 4 ? u32(e + 8) : e + 8;
+    const vals = [];
+    if (tipo === 2) { tags[tag] = b.toString("latin1", off, off + cuenta).replace(/\0+$/, ""); continue; }
+    for (let k = 0; k < Math.min(cuenta, 100000); k++) {
+      if (tipo === 3) vals.push(u16(off + k * 2));
+      else if (tipo === 4) vals.push(u32(off + k * 4));
+      else if (tipo === 12) vals.push(le ? b.readDoubleLE(off + k * 8) : b.readDoubleBE(off + k * 8));
+      else if (tipo === 1) vals.push(b[off + k]);
+    }
+    tags[tag] = vals;
+  }
+  const cols = tags[256]?.[0], rows = tags[257]?.[0];
+  const bits = tags[258]?.[0] || 1, formato = tags[339]?.[0] || 1, comp = tags[259]?.[0] || 1, pred = tags[317]?.[0] || 1;
+  const muestras = tags[277]?.[0] || 1;
+  if (!(cols > 0 && rows > 0 && cols * rows <= 2_000_000)) throw new Error("TIFF sin tamaño válido");
+  if (![1, 5, 8, 32946].includes(comp)) throw new Error("Compresión TIFF no admitida");
+  if (pred === 3) throw new Error("Predictor de coma flotante no admitido");
+  const bpm = bits / 8, paso = bpm * muestras;
+  const lectura = (d, o) => {
+    if (formato === 3) return bits === 64 ? (le ? d.readDoubleLE(o) : d.readDoubleBE(o)) : (le ? d.readFloatLE(o) : d.readFloatBE(o));
+    if (bits === 16) return formato === 2 ? (le ? d.readInt16LE(o) : d.readInt16BE(o)) : (le ? d.readUInt16LE(o) : d.readUInt16BE(o));
+    if (bits === 32) return formato === 2 ? (le ? d.readInt32LE(o) : d.readInt32BE(o)) : (le ? d.readUInt32LE(o) : d.readUInt32BE(o));
+    if (bits === 8) return formato === 2 ? d.readInt8(o) : d.readUInt8(o);
+    throw new Error("Profundidad TIFF no admitida");
+  };
+  const descomprimir = (trozo, tam) => {
+    if (comp === 1) return trozo;
+    if (comp === 5) return Buffer.from(lzw(trozo, tam));
+    return zlib.inflateSync(trozo);
+  };
+  const quitarPredictor = (d, ancho) => {
+    if (pred !== 2) return d;
+    const filas = Math.floor(d.length / (ancho * paso));
+    for (let f = 0; f < filas; f++) for (let x = 1; x < ancho; x++) {
+      const o = (f * ancho + x) * paso, p = o - paso;
+      if (bits === 8) d[o] = (d[o] + d[p]) & 255;
+      else if (bits === 16) { const v = (lectura(d, o) + lectura(d, p)) & 0xffff; le ? d.writeUInt16LE(v, o) : d.writeUInt16BE(v, o); }
+      else { const v = (lectura(d, o) + lectura(d, p)) >>> 0; le ? d.writeUInt32LE(v, o) : d.writeUInt32BE(v, o); }
+    }
+    return d;
+  };
+  const valores = new Float32Array(cols * rows);
+  if (tags[322]) {                                   // en teselas
+    const tw = tags[322][0], th = tags[323][0], offs = tags[324], tams = tags[325];
+    const porFila = Math.ceil(cols / tw);
+    offs.forEach((off, i) => {
+      const d = quitarPredictor(Buffer.from(descomprimir(b.subarray(off, off + tams[i]), tw * th * paso)), tw);
+      const tx = (i % porFila) * tw, ty = Math.floor(i / porFila) * th;
+      for (let y = 0; y < th && ty + y < rows; y++) for (let x = 0; x < tw && tx + x < cols; x++)
+        valores[(ty + y) * cols + tx + x] = lectura(d, (y * tw + x) * paso);
+    });
+  } else {                                           // en tiras
+    const offs = tags[273], tams = tags[279], fpt = tags[278]?.[0] || rows;
+    let fila = 0;
+    offs.forEach((off, i) => {
+      const nf = Math.min(fpt, rows - fila);
+      const d = quitarPredictor(Buffer.from(descomprimir(b.subarray(off, off + tams[i]), nf * cols * paso)), cols);
+      for (let k = 0; k < nf * cols; k++) valores[fila * cols + k] = lectura(d, k * paso);
+      fila += nf;
+    });
+  }
+  const nd = typeof tags[42113] === "string" ? Number(tags[42113]) : NaN;
+  return { cols, rows, valores, nodata: Number.isFinite(nd) ? nd : null };
+}
+
+/** Convierte la rejilla leída en la respuesta de la API: alturas redondeadas a cm, «null» donde no hay dato. */
+function rejillaRespuesta(r, caja, fuente) {
+  const alturas = new Array(r.valores.length);
+  let validos = 0;
+  for (let i = 0; i < r.valores.length; i++) {
+    const v = r.valores[i];
+    const malo = !Number.isFinite(v) || (r.nodata !== null && Math.abs(v - r.nodata) < 1e-6) || v < -500 || v > 5000;
+    alturas[i] = malo ? null : Math.round(v * 100) / 100;
+    if (!malo) validos++;
+  }
+  if (validos < Math.max(4, alturas.length * 0.2)) throw new Error("Casi sin datos de elevación en la zona");
+  return { cols: r.cols, rows: r.rows, caja, alturas, fuente };
+}
+
+/* ───────── SIGPAC ───────── */
+
+const num = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+const txt = (v, n = 40) => (v === null || v === undefined ? "" : String(v).replace(/[^\p{L}\p{N} .,:;()\-/]/gu, "").slice(0, n));
+
+/** Polígono WKT (POLYGON o MULTIPOLYGON) → lista de polígonos, cada uno lista de anillos [[x,y],…]. */
+function leerWkt(w) {
+  const s = String(w || "").toUpperCase();
+  if (!/^\s*(MULTI)?POLYGON/.test(s)) return [];
+  const cuerpo = s.slice(s.indexOf("("));
+  const polis = [];
+  const grupos = /MULTI/.test(s) ? cuerpo.slice(1, -1).split(/\)\s*\)\s*,\s*\(\s*\(/) : [cuerpo.slice(1, -1)];
+  for (const g of grupos) {
+    const anillos = g.replace(/^\s*\(+|\)+\s*$/g, "").split(/\)\s*,\s*\(/).map(a =>
+      a.replace(/[()]/g, "").split(",").map(p => p.trim().split(/\s+/).map(Number)).filter(p => p.length >= 2 && p.every(Number.isFinite)));
+    polis.push(anillos.filter(a => a.length >= 3));
+  }
+  return polis.filter(p => p.length);
+}
+
+/** Área plana aproximada (grados², solo para comparar tamaños). */
+function areaAnillo(a) {
+  let s = 0;
+  for (let i = 0, j = a.length - 1; i < a.length; j = i++) s += (a[j][0] + a[i][0]) * (a[j][1] - a[i][1]);
+  return Math.abs(s / 2);
+}
+
+/** Anillo exterior del polígono mayor, en [lon, lat] (corrige el orden si viene lat, lon). */
+function anilloPrincipal(geom) {
+  let polis = [];
+  if (!geom) return null;
+  if (typeof geom === "string") polis = leerWkt(geom);
+  else if (geom.type === "Polygon") polis = [geom.coordinates];
+  else if (geom.type === "MultiPolygon") polis = geom.coordinates;
+  let mejor = null;
+  for (const p of polis) if (p && p[0] && p[0].length >= 3 && (!mejor || areaAnillo(p[0]) > areaAnillo(mejor))) mejor = p[0];
+  if (!mejor) return null;
+  const anillo = mejor.map(p => [Number(p[0]), Number(p[1])]).filter(p => p.every(Number.isFinite));
+  if (anillo.length && anillo[0][0] > 25 && anillo[0][1] < 6) anillo.forEach(p => p.reverse());      // venía lat, lon
+  if (anillo.length > 1) { const a = anillo[0], z = anillo[anillo.length - 1]; if (a[0] === z[0] && a[1] === z[1]) anillo.pop(); }
+  if (anillo.length < 3 || anillo.length > 20000 || !anillo.every(([x, y]) => puntoValido(x, y))) return null;
+  return anillo.map(([x, y]) => [Math.round(x * 1e7) / 1e7, Math.round(y * 1e7) / 1e7]);
+}
+
+/** Respuesta del Servicio de Consultas SIGPAC (FeatureCollection, Feature o lista con «wkt») → recintos limpios. */
+function normalizarSigpac(datos) {
+  let lista = [];
+  if (Array.isArray(datos)) lista = datos.map(d => ({ props: d, geom: d && (d.wkt || d.geometry) }));
+  else if (datos && datos.type === "FeatureCollection" && Array.isArray(datos.features)) lista = datos.features.map(f => ({ props: f.properties || {}, geom: f.geometry }));
+  else if (datos && datos.type === "Feature") lista = [{ props: datos.properties || {}, geom: datos.geometry }];
+  const recintos = [];
+  for (const { props: p, geom } of lista.slice(0, 20)) {
+    if (!p || typeof p !== "object") continue;
+    const anillo = anilloPrincipal(geom);
+    if (!anillo) continue;
+    const ref = {};
+    for (const k of ["provincia", "municipio", "agregado", "zona", "poligono", "parcela", "recinto"]) ref[k] = num(p[k]);
+    if (ref.provincia === null || ref.parcela === null) continue;
+    recintos.push({
+      ref,
+      uso: txt(p.uso_sigpac ?? p.uso, 8),
+      superficie: num(p.superficie ?? p.dn_surface),
+      pendiente: num(p.pendiente_media),
+      altitud: num(p.altitud),
+      regadio: num(p.coef_regadio),
+      anillo,
+    });
+  }
+  return recintos;
+}
+
+/** «47:900:0:0:1:23:1» o con «-», «/» o espacios → códigos SIGPAC, o null. */
+function leerReferencia(t) {
+  const p = String(t || "").trim().split(/[\s:\-/.]+/).filter(Boolean);
+  if (p.length !== 7 || !p.every(x => /^\d{1,5}$/.test(x))) return null;
+  const v = p.map(Number);
+  if (v[0] < 1 || v[0] > 52) return null;
+  return v;
+}
+
+module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia };

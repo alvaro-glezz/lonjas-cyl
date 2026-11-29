@@ -1,0 +1,130 @@
+"use strict";
+/* Análisis de terreno (/api/terreno) — EN PRUEBAS, solo con la contraseña del panel («Authorization: Bearer <PANEL_CLAVE>»).
+   Hace de intermediario con servicios públicos oficiales (sin claves) para que el navegador no dependa de su CORS:
+     GET ?accion=recinto&lon=-4.72&lat=41.65             Recinto SIGPAC que contiene el punto (FEGA, sigpac-hubcloud.es)
+     GET ?accion=referencia&ref=47:900:0:0:1:23:1        Recinto SIGPAC por su referencia
+     GET ?accion=mdt&caja=w,s,e,n&cols=120&rows=90       Malla de elevación MDT del IGN (5 m, o 25 m de reserva)
+     GET ?accion=orto&caja=w,s,e,n&ancho=1024&alto=768   Ortofoto PNOA (JPEG) para la textura 3D
+   Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
+const crypto = require("crypto");
+const T = require("./_terreno");
+
+const SIGPAC = "https://sigpac-hubcloud.es/servicioconsultassigpac/query";
+const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
+const WMS_PNOA = "https://www.ign.es/wms-inspire/pnoa-ma";
+const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es"]);
+const COBERTURAS = [["Elevacion4258_5", "MDT05 (IGN, 5 m, LiDAR PNOA)"], ["Elevacion4258_25", "MDT25 (IGN, 25 m)"]];
+const FORMATOS = ["application/asc", "image/tiff", "ArcGrid", "GeoTIFF"];
+let formatoBueno = null;                              // se recuerda mientras la función siga caliente
+
+function igual(a, b) {
+  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+async function traer(url, ms = 9000) {
+  const u = new URL(url);
+  if (u.protocol !== "https:" || !ORIGENES.has(u.hostname)) throw new Error("Dirección no permitida");
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(u, { signal: c.signal, redirect: "error", headers: { "user-agent": "LonjasCyL-terreno/1.0 (+https://lonjas-cyl-khaki.vercel.app)" } });
+    const tipo = r.headers.get("content-type") || "";
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 12 * 1024 * 1024) throw new Error("Respuesta demasiado grande");
+    return { ok: r.ok, estado: r.status, tipo, buf };
+  } catch (e) {
+    throw new Error(e.name === "AbortError" ? "El servicio oficial tarda demasiado" : e.message);
+  } finally { clearTimeout(t); }
+}
+
+const entero = (v, min, max) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : null; };
+
+async function recintos(url) {
+  const r = await traer(url);
+  if (r.estado === 404) return [];
+  if (!r.ok) throw new Error(`SIGPAC respondió ${r.estado}`);
+  let datos;
+  try { datos = JSON.parse(r.buf.toString("utf8")); } catch { throw new Error("SIGPAC devolvió algo que no es JSON"); }
+  return T.normalizarSigpac(datos);
+}
+
+async function mdt(caja, cols, rows) {
+  const [w, s, e, n] = caja;
+  const errores = [];
+  const limite = Date.now() + 24000;                  // vercel.json da 30 s a esta función
+  const formatos = formatoBueno ? [formatoBueno, ...FORMATOS.filter(f => f !== formatoBueno)] : FORMATOS;
+  for (const [cob, nombre] of COBERTURAS) {
+    for (const f of formatos) {
+      if (Date.now() > limite - 3000) { errores.push("sin tiempo"); break; }
+      const q = new URLSearchParams({ SERVICE: "WCS", VERSION: "1.0.0", REQUEST: "GetCoverage", COVERAGE: cob, CRS: "EPSG:4258",
+        RESPONSE_CRS: "EPSG:4258", BBOX: `${w},${s},${e},${n}`, WIDTH: String(cols), HEIGHT: String(rows), FORMAT: f });
+      try {
+        const r = await traer(`${WCS_MDT}?${q}`, Math.min(8000, limite - Date.now()));
+        if (!r.ok || /xml|html/i.test(r.tipo) || r.buf.length < 16) { errores.push(`${cob}/${f}: ${r.estado}`); continue; }
+        const cabeza = r.buf.toString("latin1", 0, 2);
+        const malla = cabeza === "II" || cabeza === "MM" ? T.leerTiff(r.buf) : T.leerAsc(r.buf.toString("latin1"));
+        formatoBueno = f;
+        return T.rejillaRespuesta(malla, caja, nombre);
+      } catch (e) {
+        errores.push(`${cob}/${f}: ${e.message}`);
+        if (/tarda demasiado/.test(e.message)) break;          // no insistir con el mismo servidor lento
+      }
+    }
+  }
+  const err = new Error("No se pudo obtener el MDT del IGN");
+  err.detalle = errores.slice(0, 8);
+  throw err;
+}
+
+async function manejador(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+  if (req.method !== "GET") return res.status(405).json({ error: "solo GET" });
+  const clave = process.env.PANEL_CLAVE || "";
+  const dada = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  if (clave.length < 12) return res.status(503).json({ error: "Falta la variable PANEL_CLAVE en Vercel" });
+  if (!igual(dada, clave)) {
+    await new Promise(r => setTimeout(r, 600));
+    return res.status(401).json({ error: "Contraseña incorrecta" });
+  }
+  const q = req.query || Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  try {
+    if (q.accion === "recinto") {
+      const lon = Number(q.lon), lat = Number(q.lat);
+      if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
+      const lista = await recintos(`${SIGPAC}/recinfobypoint/4258/${lon.toFixed(7)}/${lat.toFixed(7)}.geojson`);
+      return res.status(200).json({ recintos: lista });
+    }
+    if (q.accion === "referencia") {
+      const ref = T.leerReferencia(q.ref);
+      if (!ref) return res.status(400).json({ error: "Referencia no válida: provincia:municipio:agregado:zona:polígono:parcela:recinto" });
+      const lista = await recintos(`${SIGPAC}/recinfo/${ref.join("/")}.geojson`);
+      return res.status(200).json({ recintos: lista });
+    }
+    if (q.accion === "mdt") {
+      const caja = T.leerCaja(q.caja);
+      const cols = entero(q.cols, 8, 256), rows = entero(q.rows, 8, 256);
+      if (!caja) return res.status(400).json({ error: "Zona no válida (máximo 5 km de lado)" });
+      if (!cols || !rows) return res.status(400).json({ error: "Tamaño de malla no válido (8–256)" });
+      return res.status(200).json(await mdt(caja, cols, rows));
+    }
+    if (q.accion === "orto") {
+      const caja = T.leerCaja(q.caja);
+      const ancho = entero(q.ancho, 64, 2048), alto = entero(q.alto, 64, 2048);
+      if (!caja || !ancho || !alto) return res.status(400).json({ error: "Petición de imagen no válida" });
+      const p = new URLSearchParams({ SERVICE: "WMS", VERSION: "1.1.1", REQUEST: "GetMap", LAYERS: "OI.OrthoimageCoverage", STYLES: "",
+        SRS: "EPSG:4326", BBOX: caja.join(","), WIDTH: String(ancho), HEIGHT: String(alto), FORMAT: "image/jpeg" });
+      const r = await traer(`${WMS_PNOA}?${p}`, 9000);
+      if (!r.ok || !/^image\/(jpeg|png)/i.test(r.tipo)) return res.status(502).json({ error: "El IGN no devolvió la ortofoto" });
+      res.setHeader("Content-Type", r.tipo.split(";")[0]);
+      res.setHeader("Cache-Control", "private, max-age=3600");
+      return res.status(200).send(r.buf);
+    }
+    return res.status(400).json({ error: "Acción desconocida" });
+  } catch (e) {
+    return res.status(502).json({ error: e.message || "Fallo del servicio oficial", detalle: e.detalle });
+  }
+}
+
+module.exports = manejador;

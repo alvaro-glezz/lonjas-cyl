@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://www.ign.es https://sigpac-hubcloud.es; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Terreno y drenaje (pruebas) · Lonjas CyL</title>
+<link rel="icon" href="../icons/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="terreno/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="terreno/terreno.css">
+<script src="terreno/vendor/leaflet/leaflet.js" defer></script>
+<script src="terreno/app.js" type="module"></script>
+</head>
+<body class="t-cuerpo">
+<header class="cab t-cab">
+  <div><h1>Terreno y drenaje <span class="t-prueba">En pruebas · privado</span></h1>
+    <p>Recintos SIGPAC, relieve LiDAR del IGN, curvas de nivel, escorrentía y lluvia en 3D</p></div>
+  <div class="controles"><span id="modo-datos" class="t-chip" hidden></span><a class="enlace" href="./">Panel</a>
+    <button type="button" class="sec" id="salir" hidden>Salir</button></div>
+</header>
+
+<form id="acceso" class="acceso" hidden>
+  <h2 class="t-h2">Acceso privado</h2>
+  <p class="nota">Esta herramienta aún no está en la web: solo funciona con la contraseña del panel.</p>
+  <label>Contraseña del panel <input id="clave" type="password" autocomplete="current-password" required minlength="12"></label>
+  <label class="recordar"><input id="recordar" type="checkbox"> Recordar en este dispositivo</label>
+  <button type="submit">Entrar</button>
+  <p id="acceso-error" class="error" role="alert"></p>
+  <button type="button" class="sec" id="simulado">Probar solo con relieve simulado</button>
+</form>
+
+<main id="app" class="t-app" hidden>
+  <section class="t-escena" aria-label="Mapa y vista 3D">
+    <div id="mapa" class="t-mapa" role="application" aria-label="Mapa: dibuja o elige una parcela"></div>
+    <div class="t-barra" id="barra-mapa">
+      <div class="t-grupo" id="herr-inicio">
+        <button type="button" id="b-dibujar" title="Dibujar un polígono punto a punto">✎ Dibujar</button>
+        <button type="button" id="b-sigpac" class="sec t-sobremapa" title="Toca una parcela para traer su recinto SIGPAC">⌖ Recinto SIGPAC</button>
+        <button type="button" id="b-ubicacion" class="sec t-sobremapa" title="Ir a mi ubicación">◎</button>
+      </div>
+      <div class="t-grupo" id="herr-dibujo" hidden>
+        <button type="button" id="b-deshacer" class="sec t-sobremapa">↶ Deshacer</button>
+        <button type="button" id="b-cancelar" class="sec t-sobremapa">✕ Cancelar</button>
+        <button type="button" id="b-terminar" disabled>✓ Terminar</button>
+      </div>
+      <p class="t-estado" id="estado" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="visor" class="t-visor" hidden>
+      <div class="t-visor-lienzo" id="visor-lienzo"></div>
+      <div class="t-barra t-barra3d">
+        <div class="t-grupo">
+          <button type="button" id="b-volver">← Mapa</button>
+          <button type="button" id="b-camara" class="sec t-sobremapa" title="Volver a la vista inicial">⟲ Vista</button>
+        </div>
+        <p class="t-estado t-ayuda">Arrastra para girar · rueda o pellizco para acercar · botón derecho o dos dedos para desplazar</p>
+      </div>
+      <div class="t-lluvia" id="panel-lluvia">
+        <div class="t-grupo">
+          <button type="button" id="b-lluvia" aria-pressed="false">▶ Empezar lluvia</button>
+          <button type="button" id="b-vaciar" class="sec t-sobremapa">Vaciar agua</button>
+        </div>
+        <details id="ajustes-lluvia" class="t-ajustes"><summary>Ajustes</summary>
+          <label><span>Intensidad</span><input id="r-intensidad" type="range" min="200" max="6000" step="100" value="1500"></label>
+          <label><span>Velocidad</span><input id="r-velocidad" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+          <label><span>Exageración <output id="o-exag">1×</output></span><input id="r-exag" type="range" min="0.5" max="20" step="0.5" value="2"></label>
+        </details>
+      </div>
+    </div>
+
+    <div id="cargando" class="t-cargando" hidden><span class="t-giro" aria-hidden="true"></span><span id="cargando-texto">Cargando…</span></div>
+  </section>
+
+  <aside class="t-panel" aria-label="Datos de la zona">
+    <section class="caja">
+      <h2>Buscar recinto SIGPAC</h2>
+      <form id="f-ref" class="t-fila">
+        <input id="ref" placeholder="47:900:0:0:1:23:1" inputmode="numeric" autocomplete="off" aria-label="Referencia SIGPAC: provincia, municipio, agregado, zona, polígono, parcela, recinto">
+        <button type="submit">Buscar</button>
+      </form>
+      <p class="nota">Provincia : municipio : agregado : zona : polígono : parcela : recinto. También puedes tocar «⌖ Recinto SIGPAC» y luego la parcela en el mapa.</p>
+    </section>
+
+    <section class="caja" id="zona" hidden>
+      <div class="caja-cab"><h2>Zona</h2><span id="aviso-simulado" class="t-chip t-chip-aviso" hidden>Relieve simulado</span></div>
+      <label class="t-nombre">Nombre <input id="nombre" maxlength="60" value="Zona 1"></label>
+      <dl id="sigpac" class="t-sigpac" hidden></dl>
+      <div class="tiles t-tiles" id="metricas"></div>
+      <p class="nota" id="fuente"></p>
+      <button type="button" id="b-3d" class="t-ancho" disabled>Ver en 3D y simular lluvia</button>
+    </section>
+
+    <section class="caja" id="capas" hidden>
+      <h2>Capas</h2>
+      <div class="t-control"><span>Color</span>
+        <div class="selector" role="group" aria-label="Color del mapa">
+          <button type="button" data-color="elevacion" aria-pressed="true">Elevación</button>
+          <button type="button" data-color="pendiente" aria-pressed="false">Pendiente</button>
+          <button type="button" data-color="no" aria-pressed="false">Sin color</button>
+        </div></div>
+      <div class="t-leyenda"><i id="leyenda-barra"></i><span id="leyenda-min"></span><span id="leyenda-max"></span></div>
+      <label class="t-control">Opacidad <input id="r-opacidad" type="range" min="0.2" max="1" step="0.05" value="0.75"></label>
+      <label class="t-check"><input type="checkbox" id="c-curvas" checked> Curvas de nivel
+        <select id="s-paso" aria-label="Separación entre curvas"><option value="auto">auto</option><option>0.25</option><option>0.5</option><option>1</option><option>2</option><option>5</option><option>10</option></select></label>
+      <label class="t-check"><input type="checkbox" id="c-drenaje" checked> Escorrentía (por dónde baja el agua)</label>
+      <label class="t-check"><input type="checkbox" id="c-bajos" checked> Puntos bajos donde se para el agua</label>
+      <label class="t-check"><input type="checkbox" id="c-nivel"> Nivel de agua</label>
+      <label class="t-control" id="fila-nivel" hidden><output id="o-nivel"></output><input id="r-nivel" type="range" step="0.1"></label>
+      <p class="nota" id="nota-nivel" hidden></p>
+    </section>
+
+    <p id="error" class="error t-error" role="alert"></p>
+    <div id="error-acciones" class="t-fila" hidden><button type="button" class="sec" id="b-simular">Usar relieve simulado para seguir probando</button></div>
+    <p class="nota t-creditos">Datos: SIGPAC © FEGA · MDT y ortofoto PNOA © Instituto Geográfico Nacional (CC BY 4.0). Herramienta orientativa: no sustituye un levantamiento topográfico.</p>
+  </aside>
+</main>
+</body>
+</html>

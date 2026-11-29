@@ -1,0 +1,86 @@
+/* Proveedores de datos topográficos. Los dos cumplen el mismo contrato:
+     recintoEnPunto(lon, lat)            → Promise<Recinto[]>
+     recintoPorReferencia("pr:mu:ag:zo:po:pa:re") → Promise<Recinto[]>
+     elevacion(caja, cols, rows)         → Promise<Rejilla>   { cols, rows, caja:[w,s,e,n], alturas:(number|null)[], fuente, simulado }
+     ortofoto(caja, ancho, alto)         → Promise<Blob|null>
+   - ProveedorReal: SIGPAC (FEGA) y MDT/PNOA (IGN) a través de /api/terreno, con la contraseña del panel.
+   - ProveedorSimulado: relieve determinista inventado para probar sin red. Todo lo que devuelve lleva simulado: true. */
+
+const API = "/api/terreno";
+
+export class ErrorClave extends Error {}
+
+export class ProveedorReal {
+  constructor(clave) { this.clave = clave; this.nombre = "real"; }
+
+  async pedir(params, comoBlob = false, senal) {
+    const r = await fetch(`${API}?${new URLSearchParams(params)}`, { headers: { authorization: "Bearer " + this.clave }, cache: "no-store", signal: senal });
+    if (r.status === 401) throw new ErrorClave("Contraseña incorrecta");
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const e = new Error(j.error || `Error ${r.status}`);
+      e.detalle = j.detalle;
+      throw e;
+    }
+    return comoBlob ? r.blob() : r.json();
+  }
+
+  async recintoEnPunto(lon, lat) { return (await this.pedir({ accion: "recinto", lon: lon.toFixed(7), lat: lat.toFixed(7) })).recintos || []; }
+  async recintoPorReferencia(ref) { return (await this.pedir({ accion: "referencia", ref })).recintos || []; }
+
+  async elevacion(caja, cols, rows, senal) {
+    const j = await this.pedir({ accion: "mdt", caja: caja.map(v => v.toFixed(7)).join(","), cols, rows }, false, senal);
+    if (!Array.isArray(j.alturas) || j.alturas.length !== j.cols * j.rows) throw new Error("Malla de elevación corrupta");
+    return { ...j, simulado: false };
+  }
+
+  async ortofoto(caja, ancho, alto, senal) {
+    try { return await this.pedir({ accion: "orto", caja: caja.map(v => v.toFixed(7)).join(","), ancho, alto }, true, senal); }
+    catch (e) { if (e.name === "AbortError" || e instanceof ErrorClave) throw e; return null; }
+  }
+
+  /** Comprueba la contraseña con una consulta barata (un punto en Valladolid). */
+  async comprobar() { await this.recintoEnPunto(-4.7245, 41.6523).catch(e => { if (e instanceof ErrorClave) throw e; }); }
+}
+
+/* ───────── Relieve de respaldo (pruebas y desarrollo) ───────── */
+
+function semilla(caja) {
+  let h = 2166136261;
+  for (const c of caja.map(v => Math.round(v * 1e4)).join(",")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function azar(n) { n = Math.imul(n ^ (n >>> 15), 2246822507); n = Math.imul(n ^ (n >>> 13), 3266489909); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+function ruido(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const v = (a, b) => azar(s + a * 374761393 + b * 668265263);
+  const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy);
+  return (v(xi, yi) * (1 - u) + v(xi + 1, yi) * u) * (1 - w) + (v(xi, yi + 1) * (1 - u) + v(xi + 1, yi + 1) * u) * w;
+}
+
+export class ProveedorSimulado {
+  constructor() { this.nombre = "simulado"; }
+
+  async recintoEnPunto(lon, lat) {
+    const d = 0.0012;
+    return [{ ref: { provincia: 0, municipio: 0, agregado: 0, zona: 0, poligono: 0, parcela: 0, recinto: 0 }, uso: "SIM", superficie: null,
+      pendiente: null, altitud: null, regadio: null, simulado: true,
+      anillo: [[lon - d, lat - d * 0.7], [lon + d * 1.1, lat - d * 0.8], [lon + d * 0.9, lat + d * 0.75], [lon - d * 0.8, lat + d * 0.6]] }];
+  }
+  async recintoPorReferencia() { throw new Error("La búsqueda por referencia necesita los datos reales de SIGPAC."); }
+
+  async elevacion(caja, cols, rows) {
+    const s = semilla(caja), alturas = new Array(cols * rows);
+    const ang = azar(s) * Math.PI * 2, base = 720 + azar(s + 1) * 180;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i / cols, y = j / rows;
+      const pendiente = (Math.cos(ang) * x + Math.sin(ang) * y) * 18;
+      const vaguada = -9 * Math.exp(-(((x - 0.5) * Math.cos(ang + 1) + (y - 0.5) * Math.sin(ang + 1)) ** 2) / 0.02);
+      const lomas = 10 * ruido(x * 3, y * 3, s) + 4 * ruido(x * 7, y * 7, s + 7) + 1.2 * ruido(x * 17, y * 17, s + 13);
+      alturas[j * cols + i] = Math.round((base + pendiente + vaguada + lomas) * 100) / 100;
+    }
+    return { cols, rows, caja, alturas, fuente: "Relieve SIMULADO (no son datos reales)", simulado: true };
+  }
+
+  async ortofoto() { return null; }
+}

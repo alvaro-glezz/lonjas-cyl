@@ -3,7 +3,7 @@
 name: Pruebas del robot
 on:
   pull_request:
-    paths: ["scraper/**", "api/**", ".github/workflows/**"]
+    paths: ["scraper/**", "api/**", "panel/terreno/**", ".github/workflows/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,3 +24,5 @@ jobs:
       - run: node scraper/pruebas/js/test_uso_api.js
       - run: node scraper/pruebas/js/test_tiempo_api.js
       - run: node scraper/pruebas/js/test_estudio_api.js
+      - run: node scraper/pruebas/js/test_terreno_api.js
+      - run: node scraper/pruebas/js/test_terreno_geometria.mjs
