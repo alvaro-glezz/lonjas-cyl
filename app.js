@@ -463,7 +463,10 @@ const METODO_LONJAS = {
   salamanca: "Datos abiertos de la Diputación de Salamanca: el archivo oficial de cotizaciones de la Lonja, en formato reutilizable y con licencia CC BY 4.0.",
   leon: "Web de la Lonja de León. Cada mesa publica su día, así que la app junta la última publicación de cada mesa de los 10 días anteriores: en una misma sesión puede haber mesas de días distintos.",
   segovia: "Boletín semanal en PDF de la Federación Empresarial Segoviana (FES). El robot lee el PDF y traduce cada producto a su nombre en la app; un producto que no conoce no se publica hasta revisarlo.",
-  lerma: "Tabla de cotizaciones de la web del Ayuntamiento de Lerma (sesión actual y anterior).",
+  lerma: "Tabla de cotizaciones de la web del Ayuntamiento de Lerma (sesión actual y anterior). Si su web no deja leerla, se toma del boletín semanal de la Junta de Castilla y León.",
+  "medina-del-campo": "Boletín semanal de precios de la Junta de Castilla y León, que recoge las sesiones de este mercado. Llega una o dos semanas después de cada sesión.",
+  "mercado-ganados-salamanca": "Boletín semanal de precios de la Junta de Castilla y León, que recoge las sesiones de este mercado. Llega una o dos semanas después de cada sesión.",
+  "mesa-lechazo": "Boletín semanal de precios de la Junta de Castilla y León, que recoge las sesiones de la Mesa del Lechazo. Llega una o dos semanas después de cada sesión.",
 };
 function vistaMetodo() {
   const lonjas = DATOS.lonjas.map(l => `<div class="fuente-fila${l.estado === "suspendida" ? " apagada" : ""}">

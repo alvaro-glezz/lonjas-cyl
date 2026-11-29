@@ -18,7 +18,7 @@ const estHist = { ambito: "cyl", sector: "Cereales y forrajes", grupo: null, lon
 // Productos clave de la app -> producto del cuadro de la Junta (misma lonja; la unidad es la que publica la Junta)
 const CLAVE_A_JUNTA = {
   trigo: "Cereales y forrajes|Trigo|€/t",
-  cebada: "Cereales y forrajes|Cebada (+64)|€/t",
+  cebada: "Cereales y forrajes|Cebada (más de 64 kg/hl)|€/t",
   maiz: "Cereales y forrajes|Maiz seco nac|€/t",
   avena: "Cereales y forrajes|Avena|€/t",
   centeno: "Cereales y forrajes|Centeno|€/t",
@@ -45,7 +45,8 @@ function sanearIndice(c) {
   }
   for (const [id, s] of Object.entries(c.series).slice(0, 5000)) {
     if (!RE_ID.test(id) || !s || typeof s !== "object" || !out.lonjas[s.l]) continue;
-    const p = texto(s.p, 120), u = texto(s.u, 24), sec = texto(s.s, 40);
+    // «Cebada (+64)» de la Junta = cebada de más de 64 kg/hl de peso específico: se dice con palabras
+    const p = texto(s.p, 120).replace(/^Cebada \(\+(\d{2})\)$/, "Cebada (más de $1 kg/hl)"), u = texto(s.u, 24), sec = texto(s.s, 40);
     if (!p || !u || !sec) continue;
     const conv = CONVERSION_UNIDAD[u];
     out.series[id] = { l: s.l, s: sec, p, u: conv ? conv.u : u, factor: conv ? conv.factor : 1, uJunta: u, dudosos: num(s.dudosos) || 0 };
