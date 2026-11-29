@@ -156,3 +156,23 @@ def test_lerma_desde_el_boletin_de_la_junta(tmp_path):
     assert por["Trigo tipo III"] == {"cat": "Cereales", "producto": "Trigo tipo III", "unidad": "€/t", "ant": 231.0, "act": 229.0}
     assert por["Cerdo normal"]["act"] == 1.1 and por["Cerdo normal"]["ant"] == 1.17
     assert "Vacas industria" not in por     # sin precio ese día: no se inventa
+
+
+def test_mercados_de_la_junta(act, tmp_path):
+    import json as _j
+    h = tmp_path / "data" / "historico"
+    h.mkdir(parents=True)
+    (h / "indice.json").write_text(_j.dumps({"series": {
+        "medina-del-campo--ovino-y-caprino--corderos-de-15-a-19-kg--kg-vivo": {"s": "Ovino y caprino", "p": "Corderos · de 15 a 19 kg", "u": "€/kg vivo"},
+        "medina-del-campo--ovino-y-caprino--lechazos-10-12-kgs--kg-vivo": {"s": "Ovino y caprino", "p": "Lechazos · 10-12 Kgs.", "u": "€/kg vivo"}}}))
+    from datetime import date as _d
+    (h / f"{_d.today().year}.json").write_text(_j.dumps({"series": {
+        "medina-del-campo--ovino-y-caprino--corderos-de-15-a-19-kg--kg-vivo": [["2026-11-15", "2026-W46", 7.57, 7.62], ["2026-11-22", "2026-W47", 7.67, 7.72]],
+        "medina-del-campo--ovino-y-caprino--lechazos-10-12-kgs--kg-vivo": [["2026-11-22", "2026-W47", 9.45]],
+        "segovia--x--y--kg": [["2026-11-26", "2026-W48", 1.0]]}}))
+    fecha, filas, pagina = act.leer_junta("medina-del-campo", raiz=tmp_path)
+    assert fecha == "2026-11-22" and "jcyl.es" in pagina
+    cord = next(f for f in filas if f["producto"].startswith("Corderos"))
+    assert cord == {"cat": "Ovino y caprino", "producto": "Corderos de 15 a 19 kg", "unidad": "€/kg vivo", "ant": 7.595, "act": 7.695, "rango": "7,67–7,72"}
+    lech = next(f for f in filas if f["producto"].startswith("Lechazos"))
+    assert lech["act"] == 9.45 and lech["ant"] is None and "rango" not in lech

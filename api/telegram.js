@@ -19,7 +19,8 @@ const PRODUCTOS = [
   ["cochinillo", "Cochinillo sin hierro", ["cochinillo", "cochinillos"]],
   ["lechazo", "Lechazo", ["lechazo", "lechazos"]],
 ];
-const LONJAS = { salamanca: "salamanca", leon: "leon", segovia: "segovia", lerma: "lerma", burgos: "lerma", zamora: "zamora" };
+const LONJAS = { salamanca: "salamanca", leon: "leon", segovia: "segovia", lerma: "lerma", burgos: "lerma", zamora: "zamora",
+  medina: "medina-del-campo", "medina del campo": "medina-del-campo" };
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const RE_ID = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const CACHE_MS = 5 * 60 * 1000;

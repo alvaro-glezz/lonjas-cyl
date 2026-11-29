@@ -34,6 +34,8 @@ function decimales(v, unidad) {
   return Math.max(2, Math.min(s.length, 5));
 }
 /* Campo con un número no válido: borde rojo y el motivo justo debajo; se quita al volver a escribir. */
+/** «Domingo» → «domingos», «Lunes» → «lunes». */
+const diaPlural = d => { const x = String(d || "").toLowerCase(); return /s$/.test(x) ? x : x + "s"; };
 function marcarInvalido(input, motivo) {
   input.setAttribute("aria-invalid", "true");
   let m = input.parentElement.querySelector(".motivo-err");
@@ -382,7 +384,7 @@ function listaLonjas() {
     const cotizados = l.precios.filter(f => f.act != null).length, sinCot = l.precios.length - cotizados;
     const prox = textoProxima(l);
     return `<button class="lonja" type="button" data-lonja="${esc(l.id)}">
-      <div><h3>${esc(l.nombre)}</h3><div class="meta">Sesión del ${fechaLarga(l.fecha)} · cotiza los ${esc(l.dia).toLowerCase()}</div>${prox ? `<div class="prox">${esc(prox)}</div>` : ""}</div>
+      <div><h3>${esc(l.nombre)}</h3><div class="meta">Sesión del ${fechaLarga(l.fecha)} · cotiza los ${esc(diaPlural(l.dia))}</div>${prox ? `<div class="prox">${esc(prox)}</div>` : ""}</div>
       <span class="pastilla ${e.clase}">${e.txt}</span>
       <div class="cifras"><span class="pastilla p-sube">▲ ${subes}</span><span class="pastilla p-baja">▼ ${bajas}</span><span class="pastilla p-igual">= ${iguales}</span><span class="pastilla p-igual">${cotizados} precios</span>${sinCot ? `<span class="pastilla p-off">${sinCot} sin cotizar</span>` : ""}</div>
     </button>`;
@@ -439,7 +441,7 @@ function vistaFuentes() {
       return `<div class="fuente-fila${l.estado === "suspendida" ? " apagada" : ""}">
         <div class="fuente-cab"><h3>${esc(l.nombre)}</h3><span class="pastilla ${e.clase}">${e.txt}</span></div>
         ${l.estado === "suspendida" ? `<p class="nota">${esc(l.nota || "Sin cotizaciones activas")}</p>` : `<dl>
-          <dt>Última sesión</dt><dd>${l.fecha ? fechaLarga(l.fecha) : "—"}${l.dia ? ` · cotiza los ${esc(l.dia).toLowerCase()}` : ""}</dd>
+          <dt>Última sesión</dt><dd>${l.fecha ? fechaLarga(l.fecha) : "—"}${l.dia ? ` · cotiza los ${esc(diaPlural(l.dia))}` : ""}</dd>
           ${textoProxima(l) ? `<dt>Próxima</dt><dd>${esc(textoProxima(l).replace(/^Próxima sesión: /, ""))}</dd>` : ""}
           <dt>Última lectura correcta</dt><dd>${cuando(l.ultimaLectura)}</dd>
           <dt>Origen</dt><dd>${tipoOrigen(l)}${l.fuente ? ` · <a href="${esc(l.fuente)}" target="_blank" rel="noopener noreferrer">${l.nota ? esc(l.nota) : "ver fuente"}</a>` : ""}</dd>

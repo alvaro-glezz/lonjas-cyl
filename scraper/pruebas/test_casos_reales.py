@@ -13,7 +13,8 @@ CASOS = sorted((Path(__file__).resolve().parent / "casos").glob("*/*.json"))
 
 def test_hay_casos_de_todas_las_lonjas_con_lector(act):
     lonjas = {c.parent.name for c in CASOS}
-    assert set(act.LECTORES) <= lonjas, f"Faltan casos reales de: {set(act.LECTORES) - lonjas}"
+    web = set(act.LECTORES) - set(act.JUNTA_MERCADOS)          # los mercados de la Junta no leen ninguna web
+    assert web <= lonjas, f"Faltan casos reales de: {web - lonjas}"
 
 
 @pytest.mark.parametrize("ruta", CASOS, ids=[f"{c.parent.name}-{c.stem}" for c in CASOS])

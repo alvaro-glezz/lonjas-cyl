@@ -741,6 +741,60 @@ def leer_lerma_junta(raiz: Path | None = None):
     return fecha, filas, PAGINA_JUNTA.format(anio=fecha[:4])
 
 
+# Mercados de Castilla y León que la app solo puede leer del Excel semanal de la Junta (data/historico, importar_jcyl.py).
+# Se toman todas sus series tal cual: nombre del producto, unidad y precio (o el centro de la horquilla mínimo–máximo).
+JUNTA_MERCADOS = {
+    "medina-del-campo": "Precios del boletín semanal de la Junta de Castilla y León (Mercado de Medina del Campo). "
+                        "Llegan con unos días de retraso respecto a la sesión. Con horquilla, el precio es el centro.",
+    "mercado-ganados-salamanca": "Precios del boletín semanal de la Junta de Castilla y León (Mercado Regional de "
+                                 "Ganados de Salamanca). Llegan con unos días de retraso respecto a la sesión.",
+    "mesa-lechazo": "Precios del boletín semanal de la Junta de Castilla y León (Mesa del Lechazo de Castilla y León). "
+                    "Llegan con unos días de retraso respecto a la sesión.",
+}
+MINIMO_FILAS_MERCADO = {"mesa-lechazo": 3}
+DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+
+
+def leer_junta(mercado: str, raiz: Path | None = None):
+    """Última sesión de un mercado de CyL según el Excel semanal de la Junta: (fecha, filas, página de la Junta)."""
+    raiz = raiz or Path(__file__).resolve().parent.parent
+    indice = json.loads((raiz / "data" / "historico" / "indice.json").read_text(encoding="utf-8")).get("series", {})
+    puntos: dict[str, list] = {}
+    for anio in (date.today().year - 1, date.today().year):
+        f = raiz / "data" / "historico" / f"{anio}.json"
+        if f.is_file():
+            for k, v in json.loads(f.read_text(encoding="utf-8")).get("series", {}).items():
+                if k.startswith(mercado + "--") and k in indice:
+                    puntos.setdefault(k, []).extend(x for x in v if x and x[0] and len(x) >= 3 and x[2] is not None)
+    fechas = sorted({p[0] for v in puntos.values() for p in v})
+    if not fechas:
+        raise RuntimeError(f"La Junta no tiene sesiones de {mercado}")
+    fecha = fechas[-1]
+
+    def valor(p):
+        if len(p) >= 4 and p[3] is not None and p[3] != p[2]:
+            return round((p[2] + p[3]) / 2, 3), f"{p[2]:.3f}".rstrip("0").rstrip(".").replace(".", ",") + "–" + \
+                f"{p[3]:.3f}".rstrip("0").rstrip(".").replace(".", ",")
+        return p[2], None
+
+    filas = []
+    for k, serie in sorted(puntos.items()):
+        serie = sorted({p[0]: p for p in serie}.values())
+        hoy_p = next((p for p in serie if p[0] == fecha), None)
+        if not hoy_p:
+            continue
+        previo = next((p for p in reversed(serie) if p[0] < fecha), None)
+        act, rango = valor(hoy_p)
+        meta = indice[k]
+        f = {"cat": meta.get("s") or "Ganado", "producto": meta["p"].replace(" · ", " ").strip()[:80], "unidad": meta["u"],
+             "ant": valor(previo)[0] if previo else None, "act": act}
+        if rango:
+            f["rango"] = rango
+        filas.append(f)
+    print(f"[{mercado}] sesión tomada de la Junta de Castilla y León: {fecha}, {len(filas)} filas")
+    return fecha, filas, PAGINA_JUNTA.format(anio=fecha[:4])
+
+
 def leer_lerma():
     """Lerma publica la sesión de cada semana como tabla en su página (actual y anterior). Los PDF anuales
     ('lonjahistoricoAAAA.pdf', una sesión por página) son su archivo: se usan solo si la tabla no se puede leer.
@@ -829,7 +883,8 @@ def guardar_caso(lid: str, fecha: str, filas: list[dict], origen: str) -> None:
         viejo.unlink()
 
 
-LECTORES = {"leon": leer_leon, "segovia": leer_segovia, "salamanca": leer_salamanca, "lerma": leer_lerma}
+LECTORES = {"leon": leer_leon, "segovia": leer_segovia, "salamanca": leer_salamanca, "lerma": leer_lerma,
+            **{m: (lambda m=m: leer_junta(m)) for m in JUNTA_MERCADOS}}
 
 
 # ---------------------------------------------------------------------------
@@ -928,7 +983,7 @@ def sin_cotizar(lonja: dict, historial: dict, nuevas: list[dict], enlazados: set
 
 def aplicar(lonja: dict, historial: dict, fecha: str, filas: list[dict], origen: str) -> bool:
     filas = [g for g in (limpiar_fila(f) for f in filas) if g]
-    if not fecha or len(filas) < MINIMO_FILAS:
+    if not fecha or len(filas) < MINIMO_FILAS_MERCADO.get(lonja.get("id"), MINIMO_FILAS):
         raise RuntimeError(f"Lectura incompleta: {len(filas)} filas válidas, fecha {fecha!r}")
     if not fecha_plausible(fecha):
         raise RuntimeError(f"Fecha de sesión fuera de rango: {fecha!r}")
@@ -1021,6 +1076,9 @@ def main(solo: list[str]) -> int:
                     guardar_caso(lid, lectura[0], lectura[1], lectura[2])
                 if lid == "salamanca" and lectura[2] == SALAMANCA_DATASET:
                     lonja["fuente"], lonja["nota"] = SALAMANCA_DATASET, SALAMANCA_NOTA  # atribución que pide la licencia
+                if lid in JUNTA_MERCADOS:
+                    lonja["nota"], lonja["fuente"] = JUNTA_MERCADOS[lid], lectura[2]
+                    lonja["dia"] = DIAS_SEMANA[date.fromisoformat(lectura[0]).weekday()]
                 if lid == "lerma":   # si su web no deja leerla, los precios vienen del boletín de la Junta: se dice
                     lonja["nota"] = LERMA_NOTA_JUNTA if "jcyl.es" in (lectura[2] or "") else None
             except Exception as exc:  # noqa: BLE001

@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-29T18:30+00:00",
+ "generado": "2026-11-29T19:44+01:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -1363,6 +1363,221 @@
    "ultima_lectura": "2026-11-29T18:29+00:00",
    "fallos": 0,
    "fallo_desde": null
+  },
+  {
+   "id": "medina-del-campo",
+   "nombre": "Mercado de Medina del Campo",
+   "provincia": "Valladolid",
+   "dia": "Domingo",
+   "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
+   "estado": "activa",
+   "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mercado de Medina del Campo). Llegan con unos días de retraso respecto a la sesión. Con horquilla, el precio es el centro.",
+   "fecha": "2026-11-22",
+   "precios": [
+    {
+     "id": "medina-del-campo-caprino-cabra-vida",
+     "cat": "Ovino y caprino",
+     "producto": "Caprino cabra vida",
+     "unidad": "€/unidad",
+     "ant": 1.675,
+     "act": 1.775,
+     "rango": "1,75–1,8"
+    },
+    {
+     "id": "medina-del-campo-caprino-cabrito-lechal",
+     "cat": "Ovino y caprino",
+     "producto": "Caprino cabrito lechal",
+     "unidad": "€/kg vivo",
+     "ant": 9.475,
+     "act": 9.475,
+     "rango": "9,45–9,5"
+    },
+    {
+     "id": "medina-del-campo-corderos-de-15-a-19-kg",
+     "cat": "Ovino y caprino",
+     "producto": "Corderos de 15 a 19 kg",
+     "unidad": "€/kg vivo",
+     "ant": 7.595,
+     "act": 7.695,
+     "rango": "7,67–7,72"
+    },
+    {
+     "id": "medina-del-campo-corderos-de-19-a-23",
+     "cat": "Ovino y caprino",
+     "producto": "Corderos de 19 a 23",
+     "unidad": "€/kg vivo",
+     "ant": 6.64,
+     "act": 6.755,
+     "rango": "6,73–6,78"
+    },
+    {
+     "id": "medina-del-campo-corderos-de-23-1-a-25-4-kgs",
+     "cat": "Ovino y caprino",
+     "producto": "Corderos de 23,1 a 25,4 Kgs.",
+     "unidad": "€/kg vivo",
+     "ant": 6.315,
+     "act": 6.415,
+     "rango": "6,39–6,44"
+    },
+    {
+     "id": "medina-del-campo-ganado-sacrificio-extra",
+     "cat": "Ovino y caprino",
+     "producto": "Ganado sacrificio Extra",
+     "unidad": "€/unidad",
+     "ant": 1.675,
+     "act": 1.775,
+     "rango": "1,75–1,8"
+    },
+    {
+     "id": "medina-del-campo-ganado-sacrificio-industrial",
+     "cat": "Ovino y caprino",
+     "producto": "Ganado sacrificio Industrial",
+     "unidad": "€/unidad",
+     "ant": 1.075,
+     "act": 1.175,
+     "rango": "1,15–1,2"
+    },
+    {
+     "id": "medina-del-campo-ganado-sacrificio-primera",
+     "cat": "Ovino y caprino",
+     "producto": "Ganado sacrificio Primera",
+     "unidad": "€/unidad",
+     "ant": 1.675,
+     "act": 1.775,
+     "rango": "1,75–1,8"
+    },
+    {
+     "id": "medina-del-campo-lechazos-10-12-kgs",
+     "cat": "Ovino y caprino",
+     "producto": "Lechazos 10-12 Kgs.",
+     "unidad": "€/kg vivo",
+     "ant": 9.475,
+     "act": 9.475,
+     "rango": "9,45–9,5"
+    },
+    {
+     "id": "medina-del-campo-lechazos-12-1-15-kgs",
+     "cat": "Ovino y caprino",
+     "producto": "Lechazos 12,1-15 Kgs.",
+     "unidad": "€/kg vivo",
+     "ant": 8.595,
+     "act": 8.695,
+     "rango": "8,67–8,72"
+    }
+   ],
+   "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
+   "error": null,
+   "ultima_lectura": "2026-11-29T19:44+01:00"
+  },
+  {
+   "id": "mercado-ganados-salamanca",
+   "nombre": "Mercado Regional de Ganados de Salamanca",
+   "provincia": "Salamanca",
+   "dia": "Lunes",
+   "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
+   "estado": "activa",
+   "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mercado Regional de Ganados de Salamanca). Llegan con unos días de retraso respecto a la sesión.",
+   "fecha": "2026-11-16",
+   "precios": [
+    {
+     "id": "mercado-ganados-salamanca-vacuno-de-carne-anojos",
+     "cat": "Vacuno",
+     "producto": "Vacuno de carne Añojos",
+     "unidad": "€/kg vivo",
+     "ant": 3.68,
+     "act": 3.7
+    },
+    {
+     "id": "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados",
+     "cat": "Vacuno",
+     "producto": "Vacuno de carne Terneros/as cruzados",
+     "unidad": "€/kg vivo",
+     "ant": 4.19,
+     "act": 4.19
+    },
+    {
+     "id": "mercado-ganados-salamanca-vacuno-de-carne-toros",
+     "cat": "Vacuno",
+     "producto": "Vacuno de carne Toros",
+     "unidad": "€/kg vivo",
+     "ant": 2.77,
+     "act": 2.77
+    },
+    {
+     "id": "mercado-ganados-salamanca-vacuno-de-carne-vacas",
+     "cat": "Vacuno",
+     "producto": "Vacuno de carne Vacas",
+     "unidad": "€/kg vivo",
+     "ant": 3.17,
+     "act": 3.17
+    },
+    {
+     "id": "mercado-ganados-salamanca-vacuno-de-vida-hembras-cruzadas-destetadas-cebadero",
+     "cat": "Vacuno",
+     "producto": "Vacuno de vida Hembras cruzadas destetadas, cebadero,",
+     "unidad": "€/unidad",
+     "ant": 936.0,
+     "act": 936.0
+    },
+    {
+     "id": "mercado-ganados-salamanca-vacuno-de-vida-machos-cruzados-destetados-para-cebadero-200-kg",
+     "cat": "Vacuno",
+     "producto": "Vacuno de vida Machos cruzados destetados para cebadero(200 Kg)",
+     "unidad": "€/unidad",
+     "ant": 982.0,
+     "act": 982.0
+    },
+    {
+     "id": "mercado-ganados-salamanca-vacuno-de-vida-machos-morucha-para-cebadero",
+     "cat": "Vacuno",
+     "producto": "Vacuno de vida Machos Morucha para cebadero",
+     "unidad": "€/unidad",
+     "ant": 798.0,
+     "act": 798.0
+    }
+   ],
+   "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
+   "error": null,
+   "ultima_lectura": "2026-11-29T19:44+01:00"
+  },
+  {
+   "id": "mesa-lechazo",
+   "nombre": "Mesa del Lechazo de Castilla y León",
+   "provincia": "Castilla y León",
+   "dia": "Viernes",
+   "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
+   "estado": "activa",
+   "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mesa del Lechazo de Castilla y León). Llegan con unos días de retraso respecto a la sesión.",
+   "fecha": "2026-11-13",
+   "precios": [
+    {
+     "id": "mesa-lechazo-lechazos-igp-10-12-kgs",
+     "cat": "Ovino y caprino",
+     "producto": "Lechazos IGP 10-12 Kgs.",
+     "unidad": "€/kg",
+     "ant": 7.5,
+     "act": 7.5
+    },
+    {
+     "id": "mesa-lechazo-lechazos-sacrificio-10-12-kgs",
+     "cat": "Ovino y caprino",
+     "producto": "Lechazos sacrificio 10-12 Kgs.",
+     "unidad": "€/kg",
+     "ant": 8.15,
+     "act": 8.15
+    },
+    {
+     "id": "mesa-lechazo-lechazos-tierra-de-sabor-10-12-kgs",
+     "cat": "Ovino y caprino",
+     "producto": "Lechazos Tierra de Sabor 10-12 Kgs.",
+     "unidad": "€/kg",
+     "ant": 7.6,
+     "act": 7.6
+    }
+   ],
+   "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
+   "error": null,
+   "ultima_lectura": "2026-11-29T19:44+01:00"
   },
   {
    "id": "zamora",
@@ -4726,6 +4941,126 @@
    [
     "2026-11-26",
     252.0
+   ]
+  ],
+  "medina-del-campo-caprino-cabra-vida": [
+   [
+    "2026-11-22",
+    1.775
+   ]
+  ],
+  "medina-del-campo-caprino-cabrito-lechal": [
+   [
+    "2026-11-22",
+    9.475
+   ]
+  ],
+  "medina-del-campo-corderos-de-15-a-19-kg": [
+   [
+    "2026-11-22",
+    7.695
+   ]
+  ],
+  "medina-del-campo-corderos-de-19-a-23": [
+   [
+    "2026-11-22",
+    6.755
+   ]
+  ],
+  "medina-del-campo-corderos-de-23-1-a-25-4-kgs": [
+   [
+    "2026-11-22",
+    6.415
+   ]
+  ],
+  "medina-del-campo-ganado-sacrificio-extra": [
+   [
+    "2026-11-22",
+    1.775
+   ]
+  ],
+  "medina-del-campo-ganado-sacrificio-industrial": [
+   [
+    "2026-11-22",
+    1.175
+   ]
+  ],
+  "medina-del-campo-ganado-sacrificio-primera": [
+   [
+    "2026-11-22",
+    1.775
+   ]
+  ],
+  "medina-del-campo-lechazos-10-12-kgs": [
+   [
+    "2026-11-22",
+    9.475
+   ]
+  ],
+  "medina-del-campo-lechazos-12-1-15-kgs": [
+   [
+    "2026-11-22",
+    8.695
+   ]
+  ],
+  "mercado-ganados-salamanca-vacuno-de-carne-anojos": [
+   [
+    "2026-11-16",
+    3.7
+   ]
+  ],
+  "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados": [
+   [
+    "2026-11-16",
+    4.19
+   ]
+  ],
+  "mercado-ganados-salamanca-vacuno-de-carne-toros": [
+   [
+    "2026-11-16",
+    2.77
+   ]
+  ],
+  "mercado-ganados-salamanca-vacuno-de-carne-vacas": [
+   [
+    "2026-11-16",
+    3.17
+   ]
+  ],
+  "mercado-ganados-salamanca-vacuno-de-vida-hembras-cruzadas-destetadas-cebadero": [
+   [
+    "2026-11-16",
+    936.0
+   ]
+  ],
+  "mercado-ganados-salamanca-vacuno-de-vida-machos-cruzados-destetados-para-cebadero-200-kg": [
+   [
+    "2026-11-16",
+    982.0
+   ]
+  ],
+  "mercado-ganados-salamanca-vacuno-de-vida-machos-morucha-para-cebadero": [
+   [
+    "2026-11-16",
+    798.0
+   ]
+  ],
+  "mesa-lechazo-lechazos-igp-10-12-kgs": [
+   [
+    "2026-11-13",
+    7.5
+   ]
+  ],
+  "mesa-lechazo-lechazos-sacrificio-10-12-kgs": [
+   [
+    "2026-11-13",
+    8.15
+   ]
+  ],
+  "mesa-lechazo-lechazos-tierra-de-sabor-10-12-kgs": [
+   [
+    "2026-11-13",
+    7.6
    ]
   ]
  }
