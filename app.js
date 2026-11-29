@@ -734,10 +734,10 @@ function cerrarDetalle(porHistorial = false) {
 window.addEventListener("popstate", () => { if (!$("#velo").hidden) cerrarDetalle(true); });
 
 /* ---------- navegación ----------
-   Hoy · Mercado (lonjas, comparar, histórico, comentario) · Campo (tiempo, gasóleo, plazos) · Calcular · Mío. */
+   Hoy · Mercado (lonjas, comparar, histórico, comentario) · Campo (tiempo, gasóleo, plazos, normativa, guías) · Calcular · Mío. */
 const SUBSECCIONES = {
   mercado: { nombre: "Mercado", tabs: [["lonjas", "Lonjas"], ["comparar", "Comparar"], ["historico", "Histórico"], ["comentario", "Comentario"]] },
-  campo: { nombre: "Campo", tabs: [["tiempo", "Tiempo"], ["gasoleo", "Gasóleo"], ["plazos", "Plazos"]] },
+  campo: { nombre: "Campo", tabs: [["tiempo", "Tiempo"], ["gasoleo", "Gasóleo"], ["plazos", "Plazos"], ["normativa", "Normativa"], ["guias", "Guías"]] },
   calcular: { nombre: "Calcular", tabs: [["calcular", "Todas"], ["calculadora", "Venta"], ["explotacion", "Mi explotación"], ["oferta", "¿Me pagan bien?"], ["termometro", "¿Caro o barato?"], ["caldo", "Caldo"]] },
 };
 function seccionDe(h) {
@@ -745,7 +745,8 @@ function seccionDe(h) {
   if (h.startsWith("comparar")) return { seccion: "mercado", sub: "comparar" };
   if (h.startsWith("historico")) return { seccion: "mercado", sub: "historico" };
   if (h === "comentario") return { seccion: "mercado", sub: "comentario" };
-  if (["tiempo", "gasoleo", "plazos"].includes(h)) return { seccion: "campo", sub: h };
+  if (["tiempo", "gasoleo", "plazos", "normativa", "guias"].includes(h)) return { seccion: "campo", sub: h };
+  if (h.startsWith("guia-")) return { seccion: "campo", sub: "guias" };
   if (["calcular", "calculadora", "explotacion", "oferta", "termometro", "caldo"].includes(h)) return { seccion: "calcular", sub: h };
   if (h === "favoritos") return { seccion: "mio", sub: "" };
   return { seccion: "hoy", sub: "" };
@@ -792,6 +793,8 @@ function router() {
   else if (h === "metodo") { html = vistaMetodo(); seccion = "lonjas"; }
   else if (h === "ayuda" && typeof vistaAyuda === "function") { html = vistaAyuda(); seccion = "hoy"; }
   else if (h === "plazos" && typeof vistaPlazos === "function") { html = vistaPlazos(); seccion = "hoy"; }
+  else if (h === "normativa" && typeof vistaNormativa === "function") { html = vistaNormativa(); seccion = "hoy"; }
+  else if ((h === "guias" || h.startsWith("guia-")) && typeof vistaGuias === "function") { html = vistaGuias(); seccion = "hoy"; }
   else if (h === "gasoleo" && typeof vistaGasoleo === "function") { html = vistaGasoleo(); seccion = "hoy"; }
   else if (h === "tiempo" && typeof vistaTiempo === "function") { html = vistaTiempo(); seccion = "hoy"; }
   else if (h === "comentario" && typeof vistaComentario === "function") { html = vistaComentario(); seccion = "comentario"; }
@@ -812,6 +815,9 @@ function router() {
   const sec = seccionDe(h);
   seccion = sec.seccion;
   $("#vista").innerHTML = subnav(sec) + html;
+  // Con muchas pestañas (Campo, Calcular) la activa puede quedar fuera por la derecha: se desplaza la barra, no la página.
+  const pest = $("#vista .subnav [aria-current]"), barra = pest?.parentElement;
+  if (pest && barra.scrollWidth > barra.clientWidth) barra.scrollLeft = Math.max(0, pest.offsetLeft - barra.offsetLeft - 16);
   // En pantallas anchas (ordenador) estas pantallas usan dos columnas; las de mucho texto siguen en una (estilos.css).
   const vista = h.startsWith("lonja-") ? "lonja" : h.startsWith("comparar") ? "comparar" : h;
   $("#vista").dataset.vista = vista;
