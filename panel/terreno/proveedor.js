@@ -19,7 +19,7 @@ export class ProveedorReal {
     if (!r.ok) {
       const j = await r.json().catch(() => ({}));
       const e = new Error(j.error || `Error ${r.status}`);
-      e.detalle = j.detalle;
+      e.detalle = j.detalle; e.estado = r.status;
       throw e;
     }
     return comoBlob ? r.blob() : r.json();
@@ -40,7 +40,12 @@ export class ProveedorReal {
   }
 
   /** Comprueba la contraseña con una consulta barata (un punto en Valladolid). */
-  async comprobar() { await this.recintoEnPunto(-4.7245, 41.6523).catch(e => { if (e instanceof ErrorClave) throw e; }); }
+  async comprobar() {
+    await this.recintoEnPunto(-4.7245, 41.6523).catch(e => {
+      if (e instanceof ErrorClave) throw e;
+      if (e.estado === 503) throw new Error(e.message + ": en Vercel, marca «Preview» en esa variable y vuelve a desplegar.");
+    });
+  }
 }
 
 /* ───────── Relieve de respaldo (pruebas y desarrollo) ───────── */

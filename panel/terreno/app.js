@@ -46,7 +46,7 @@ async function entrar(clave, recordar) {
     arrancar(p, false);
   } catch (e) {
     $("acceso").hidden = false;
-    $("acceso-error").textContent = e instanceof ErrorClave ? "Contraseña incorrecta." : "No hay conexión con la web: " + e.message;
+    $("acceso-error").textContent = e instanceof ErrorClave ? "Contraseña incorrecta." : /PANEL_CLAVE/.test(e.message) ? e.message : "No hay conexión con la web: " + e.message;
     if (e instanceof ErrorClave) borrarClave();
   }
 }
@@ -210,7 +210,7 @@ async function traerRecinto(consulta, punto) {
     ponerZona(r.anillo, r);
   } catch (e) {
     if (e instanceof ErrorClave) return volverAlAcceso();
-    error("SIGPAC no respondió: " + e.message);
+    error(e.estado === 503 ? e.message : "SIGPAC no respondió: " + e.message);
   } finally { cargando(""); }
 }
 
