@@ -25,7 +25,9 @@ def bajar(url: str, **kw):
     except requests.exceptions.SSLError as e:
         if "unable to get local issuer" not in str(e):
             raise
-        return requests.get(url, headers={**CABECERAS, **kw.pop("headers", {})}, timeout=60, verify=_bundle_con_intermedio(url), **kw)
+        fallo = getattr(e, "request", None)
+        return requests.get(url, headers={**CABECERAS, **kw.pop("headers", {})}, timeout=60,
+                            verify=_bundle_con_intermedio(fallo.url if fallo is not None else url), **kw)
 
 
 _BUNDLES: dict[str, str] = {}
@@ -55,11 +57,18 @@ def _bundle_con_intermedio(url: str) -> str:
         if not urls:
             break
         der = requests.get(urls[0], timeout=30).content
-        try:
-            cert = x509.load_der_x509_certificate(der)
-        except ValueError:
-            cert = x509.load_pem_x509_certificate(der)
-        extra.append(cert.public_bytes(Encoding.PEM).decode())
+        from cryptography.hazmat.primitives.serialization import pkcs7
+        for cargar in (lambda b: [x509.load_der_x509_certificate(b)], lambda b: [x509.load_pem_x509_certificate(b)],
+                       pkcs7.load_der_pkcs7_certificates, pkcs7.load_pem_pkcs7_certificates):
+            try:
+                lote = cargar(der)
+                break
+            except ValueError:
+                lote = []
+        if not lote:
+            break
+        extra += [c.public_bytes(Encoding.PEM).decode() for c in lote]
+        cert = lote[-1]
         if cert.issuer == cert.subject:
             break
     f = tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False)
