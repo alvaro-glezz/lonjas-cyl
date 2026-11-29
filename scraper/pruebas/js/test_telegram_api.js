@@ -12,7 +12,7 @@ const PLAN = { franjas: [
   { id: "manana", hora: "07:43", nombre: "Publicación de la mañana", dias: [0, 1, 2, 3, 4, 5, 6] },
   { id: "reel", hora: "13:13", nombre: "Reel del día", dias: [0, 1, 2, 3, 4, 5, 6] }] };
 let ESTADO = { franjas: {} };
-const redis = new Map(), sets = new Map();
+const redis = new Map(), sets = new Map(), hashes = new Map();
 const REDIS_URL = "https://redis.example";
 global.fetch = async (url, op = {}) => {
   if (String(url) === REDIS_URL) {                       // Upstash simulado (API REST: ["CMD", ...args])
@@ -25,7 +25,15 @@ global.fetch = async (url, op = {}) => {
     else if (c === "SADD") { (sets.get(k) || sets.set(k, new Set()).get(k)).add(v); result = 1; }
     else if (c === "SREM") { sets.get(k)?.delete(v); result = 1; }
     else if (c === "SCARD") { result = sets.get(k)?.size || 0; }
+    else if (c === "HSET") { (hashes.get(k) || hashes.set(k, new Map()).get(k)).set(v, JSON.parse(op.body)[3]); result = 1; }
+    else if (c === "HDEL") { hashes.get(k)?.delete(v); result = 1; }
+    else if (c === "HLEN") { result = hashes.get(k)?.size || 0; }
     return { ok: true, json: async () => ({ result }) };
+  }
+  if (String(url).startsWith("https://geocoding-api.open-meteo.com/")) {
+    const q = new URL(String(url)).searchParams.get("name");
+    const res = q === "Peñafiel" ? [{ name: "Peñafiel", admin1: "Castilla y León", admin2: "Valladolid", latitude: 41.5996, longitude: -4.1172 }] : [{ name: q, admin1: "Galicia", latitude: 42, longitude: -8 }];
+    return { ok: true, json: async () => ({ results: res }) };
   }
   if (String(url) === "https://lonjas.example/data/estudio-plan.json") return { ok: true, json: async () => PLAN };
   if (String(url) === "https://lonjas.example/data/instagram.json") return { ok: true, json: async () => ESTADO };
@@ -124,6 +132,12 @@ const msg = (text, type = "private") => ({ update_id: 1, message: { message_id: 
   r = await llamar(msg("Avísame de los seguros"), ok); assert.match(r.j.text, /Te escribiré por aquí/);
   assert.ok(sets.get("seguros:chats").has("42"));
   r = await llamar(msg("baja seguros"), ok); assert.match(r.j.text, /ya no te avisaré/); assert.ok(!sets.get("seguros:chats").has("42"));
+
+  // ---- aviso de buenas horas para tratar ----
+  r = await llamar(msg("Avísame para tratar en Peñafiel"), ok); assert.match(r.j.text, /Peñafiel<\/b> \(Valladolid\)/);
+  assert.deepStrictEqual(JSON.parse(hashes.get("tratar:chats").get("42")), { n: "Peñafiel", p: "Valladolid", lat: 41.6, lon: -4.117 });
+  r = await llamar(msg("avisame para tratar en Lugo"), ok); assert.match(r.j.text, /No encuentro/);
+  r = await llamar(msg("baja tratar"), ok); assert.ok(!hashes.get("tratar:chats").has("42"));
 
   for (const t of ["trigo", "lechazo", "salamanca", "alubia", "vacas", "ovejas"]) {
     const x = (await llamar(msg(t), ok)).j.text; assert.ok(x.length < 4000, t); console.log(`— ${t}\n${x}\n`);

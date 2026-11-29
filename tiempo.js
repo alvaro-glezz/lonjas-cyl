@@ -115,6 +115,14 @@ function cargarPrevision(forzar = false) {
 }
 
 /* ---------- calificar cada hora ---------- */
+/* Delta T = temperatura − temperatura de bulbo húmedo (fórmula de Stull, 2011). Orientativo para pulverizar:
+   2–8 °C bien; 8–10 regular (la gota se evapora antes); > 10 mal; < 2 regular (gota fina que se queda en el aire). */
+function deltaT(t, hr) {
+  if (!isFinite(t) || !isFinite(hr) || hr <= 0) return null;
+  const tw = t * Math.atan(0.151977 * Math.sqrt(hr + 8.313659)) + Math.atan(t + hr) - Math.atan(hr - 1.676331)
+    + 0.00391838 * Math.pow(hr, 1.5) * Math.atan(0.023101 * hr) - 4.686035;
+  return Math.max(0, t - tw);
+}
 function calificarHoras(d, u = umbrales()) {
   const H = d.hourly, n = H.time.length, horas = [];
   for (let i = 0; i < n; i++) {
@@ -136,6 +144,10 @@ function calificarHoras(d, u = umbrales()) {
     else if (probSig >= 30 || x.prob >= 30) regulares.push(`posible lluvia (${Math.max(probSig, x.prob)} %)`);
     if (x.temp < u.tmin || x.temp > u.tmax + 3) malos.push(`${Math.round(x.temp)} °C`);
     else if (x.temp > u.tmax || x.temp < u.tmin + 2) regulares.push(`${Math.round(x.temp)} °C`);
+    x.dt = deltaT(x.temp, x.hum);
+    if (x.dt != null && x.dt > 10) malos.push(`delta T ${num1(x.dt)} °C (mucha evaporación)`);
+    else if (x.dt != null && x.dt > 8) regulares.push(`delta T ${num1(x.dt)} °C`);
+    else if (x.dt != null && x.dt < 2 && x.temp > 2) regulares.push(`delta T ${num1(x.dt)} °C (aire muy húmedo)`);
     if (x.hum < u.hmin - 15) malos.push(`humedad ${Math.round(x.hum)} %`);
     else if (x.hum < u.hmin) regulares.push(`humedad ${Math.round(x.hum)} %`);
     else if (x.hum > 95) regulares.push(`humedad ${Math.round(x.hum)} % (rocío)`);
@@ -241,7 +253,7 @@ function vistaTiempo() {
       <header><b>${nombreDia(dia, k)}</b><span>${j >= 0 ? `${CIELO(D.weather_code?.[j])} · ${Math.round(D.temperature_2m_max[j])}° / ${Math.round(D.temperature_2m_min[j])}° · ${num1(D.precipitation_sum[j])} mm · viento hasta ${Math.round(D.wind_speed_10m_max[j])} km/h` : ""}</span></header>
       <p class="tiempo-ventana ${v.length ? "si" : "no"}">${v.length ? `✅ Mejor ventana para tratar: <b>${textoVentana(v[0])}</b>${v[1] ? ` · también ${textoVentana(v[1])}` : ""}` : "❌ Sin horas buenas para tratar"}</p>
       <div class="horas">${celdas}</div>
-      ${sel ? `<p class="hora-detalle"><b>${sel.hora}:00 h · ${sel.nota}</b> — ${Math.round(sel.temp)} °C, humedad ${Math.round(sel.hum)} %, viento ${Math.round(sel.viento)} km/h (rachas ${Math.round(sel.rachas)}), lluvia ${num1(sel.lluvia)} mm (${sel.prob} %).${sel.motivos.length ? ` <span>Motivo: ${esc(sel.motivos.join("; "))}.</span>` : ""}</p>` : ""}
+      ${sel ? `<p class="hora-detalle"><b>${sel.hora}:00 h · ${sel.nota}</b> — ${Math.round(sel.temp)} °C, humedad ${Math.round(sel.hum)} %${sel.dt != null ? `, delta T ${num1(sel.dt)} °C` : ""}, viento ${Math.round(sel.viento)} km/h (rachas ${Math.round(sel.rachas)}), lluvia ${num1(sel.lluvia)} mm (${sel.prob} %).${sel.motivos.length ? ` <span>Motivo: ${esc(sel.motivos.join("; "))}.</span>` : ""}</p>` : ""}
     </article>`;
   }).join("");
   // Días que AEMET aún no da por horas: resumen del día y si pinta bien o mal con tus límites
@@ -263,9 +275,9 @@ function vistaTiempo() {
     }).join("");
   const campo = (k, txt, min, max, paso) => `<label>${txt}<input type="number" data-umbral="${k}" value="${u[k]}" min="${min}" max="${max}" step="${paso}" inputmode="numeric"></label>`;
   return `<section class="seccion">${cab}
-    <p class="leyenda"><span class="h-buena">buena</span><span class="h-regular">regular</span><span class="h-mala">mala</span> Toca una hora para ver el detalle.</p>
+    <p class="leyenda"><span class="h-buena">buena</span><span class="h-regular">regular</span><span class="h-mala">mala</span> Toca una hora para ver el detalle. Se tiene en cuenta viento, rachas, lluvia, temperatura, humedad y delta T (evaporación de la gota).</p>
     ${bloques}${resumen}
-    <details class="tiempo-ajustes"><summary>Ajustar los límites (${u.viento} km/h de viento, ${u.tmin}–${u.tmax} °C, humedad ≥ ${u.hmin} %, ${u.horasSinLluvia} h sin lluvia)</summary>
+    <details class="tiempo-ajustes"><summary>Ajustar los límites (${u.viento} km/h de viento, ${u.tmin}–${u.tmax} °C, humedad ≥ ${u.hmin} %, ${u.horasSinLluvia} h sin lluvia; delta T entre 2 y 8 °C)</summary>
       <div class="ajustes-rejilla">
         ${campo("viento", "Viento máximo (km/h)", 3, 40, 1)}${campo("rachas", "Rachas máximas (km/h)", 5, 60, 1)}
         ${campo("tmin", "Temperatura mínima (°C)", -5, 20, 1)}${campo("tmax", "Temperatura máxima (°C)", 10, 40, 1)}

@@ -74,7 +74,8 @@ function ayuda(web) {
     "• Cualquier otra palabra: <b>cordero</b>, <b>alubia</b>, <b>vacas</b>…", "",
     "🔔 <b>Avisos</b>: /aviso trigo salamanca 240 te escribe cuando el trigo de Salamanca llegue a 240 €/t. /avisos para verlos.",
     "📅 <b>Plazos</b>: escribe <b>seguros</b> (seguros agrarios) o <b>pac</b> para ver las fechas con su cuenta atrás.",
-    "🛡️ <b>avísame de los seguros</b>: te escribo antes de que cierre cada plazo de contratación.", "",
+    "🛡️ <b>avísame de los seguros</b>: te escribo antes de que cierre cada plazo de contratación.",
+    "🌱 <b>avísame para tratar en</b> y tu municipio: cada tarde, las buenas horas para tratar al día siguiente.", "",
     `Toda la información, avisos y calculadora: ${web}`, "Precios orientativos de cada lonja."].join("\n");
 }
 
@@ -230,6 +231,19 @@ async function procesarAdmin(t, web, alm) {
     "", "Escribe <b>ordenes</b> para ver lo que puedes pedirme."].filter(x => x !== "").join("\n");
 }
 
+/** Municipio de Castilla y León por su nombre (geocodificador de Open-Meteo, gratuito): { n, p, lat, lon } o null. */
+async function buscarMunicipio(nombre) {
+  const url = "https://geocoding-api.open-meteo.com/v1/search?count=10&language=es&format=json&countryCode=ES&name=" + encodeURIComponent(nombre.slice(0, 60));
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 6000);
+  try {
+    const r = await fetch(url, { signal: c.signal });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const l = (Array.isArray(j.results) ? j.results : []).find(x => x && x.admin1 === "Castilla y León" && isFinite(x.latitude) && isFinite(x.longitude));
+    return l ? { n: String(l.name).slice(0, 60), p: String(l.admin2 || "").slice(0, 30), lat: Math.round(l.latitude * 1000) / 1000, lon: Math.round(l.longitude * 1000) / 1000 } : null;
+  } catch { return null; } finally { clearTimeout(tm); }
+}
+
 /** Plazos de la PAC y de los seguros agrarios (data/plazos.json): los en curso y los próximos, con su cuenta atrás. */
 function textoPlazos(crudo, filtro, hoy, web) {
   const dias = (a, b) => Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 86400000);
@@ -362,6 +376,31 @@ async function procesar(textoCrudo, msg, lonjas, web, alm) {
     if (!alm) return "Ahora mismo no puedo cambiar tus avisos. Prueba en unos minutos.";
     try { await alm.cmd("SREM", "seguros:chats", String(msg.chat.id)); return "Hecho: ya no te avisaré de los plazos de los seguros. Si cambias de idea: <b>avísame de los seguros</b>."; }
     catch { return "No he podido cambiar tus avisos ahora mismo. Prueba en unos minutos."; }
+  }
+  // Aviso diario (19:00) de las buenas horas para tratar mañana en un municipio (lo manda scraper/tratar.py)
+  const mTratar = /^(?:alta tratar|avisame (?:para|de cuando|cuando) (?:se puede |pueda |puedo )?tratar|tratar avisame)(?: en)? (.{2,60})$/.exec(t);
+  if (mTratar) {
+    if (!alm) return "Ahora mismo no puedo guardar avisos. Prueba en unos minutos.";
+    try {
+      const crudo = String(textoCrudo || "").trim();
+      const pedido = ((/tratar\s+en\s+(.{2,60})$/i.exec(crudo) || /tratar\s+(.{2,60})$/i.exec(crudo) || [])[1] || mTratar[1]).trim();
+      const lugar = await buscarMunicipio(pedido);
+      if (!lugar) return `No encuentro «${esc(pedido)}» en Castilla y León. Prueba con el nombre del municipio, por ejemplo: <b>avísame para tratar en Peñafiel</b>.`;
+      if ((await alm.cmd("HLEN", "tratar:chats")) >= 5000) return "Ahora mismo no admito más avisos de tratamiento. Mira las horas en la web.";
+      await alm.cmd("HSET", "tratar:chats", String(msg.chat.id), JSON.stringify(lugar));
+      return [`✅ <b>Hecho.</b> Cada tarde, hacia las 19:00, te diré las buenas horas para tratar <b>al día siguiente</b> en <b>${esc(lugar.n)}</b> (${esc(lugar.p)}).`,
+        "Se mira el viento, las rachas, la lluvia, la temperatura, la humedad y el delta T. Es orientativo: manda la etiqueta del producto.", "",
+        "Para cambiar de municipio, vuelve a escribirlo. Para dejarlo: <b>baja tratar</b>."].join("\n");
+    } catch { return "No he podido guardar tu aviso ahora mismo. Prueba en unos minutos."; }
+  }
+  if (/^(baja tratar|no me avises (de|para) tratar)\b/.test(t)) {
+    if (!alm) return "Ahora mismo no puedo cambiar tus avisos. Prueba en unos minutos.";
+    try { await alm.cmd("HDEL", "tratar:chats", String(msg.chat.id)); return "Hecho: ya no te mandaré las horas para tratar. Si cambias de idea: <b>avísame para tratar en</b> y tu municipio."; }
+    catch { return "No he podido cambiar tus avisos ahora mismo. Prueba en unos minutos."; }
+  }
+  if (/^(tratar|tratamientos?|cuando trato|puedo tratar)\b/.test(t)) {
+    return ["🌱 <b>¿Cuándo puedes tratar?</b>", "Te aviso cada tarde de las buenas horas del día siguiente en tu municipio.",
+      "Escribe, por ejemplo: <b>avísame para tratar en Peñafiel</b>.", `Hora a hora y con tus propios límites: ${web}#tiempo`].join("\n");
   }
   if (/^(plazos|seguros?|seguros agrarios|pac|calendario)\b/.test(t)) {
     try { return textoPlazos(await leerJSON(web, "data/plazos.json"), /^seguro/.test(t) ? "seguro" : /^pac\b/.test(t) ? "pac" : "", diaMadrid(0), web); }

@@ -736,7 +736,7 @@ window.addEventListener("popstate", () => { if (!$("#velo").hidden) cerrarDetall
 const SUBSECCIONES = {
   mercado: { nombre: "Mercado", tabs: [["lonjas", "Lonjas"], ["comparar", "Comparar"], ["historico", "Histórico"], ["comentario", "Comentario"]] },
   campo: { nombre: "Campo", tabs: [["tiempo", "Tiempo"], ["gasoleo", "Gasóleo"], ["plazos", "Plazos"]] },
-  calcular: { nombre: "Calcular", tabs: [["calcular", "Todas"], ["calculadora", "Venta"], ["explotacion", "Mi explotación"], ["oferta", "¿Me pagan bien?"], ["termometro", "¿Caro o barato?"]] },
+  calcular: { nombre: "Calcular", tabs: [["calcular", "Todas"], ["calculadora", "Venta"], ["explotacion", "Mi explotación"], ["oferta", "¿Me pagan bien?"], ["termometro", "¿Caro o barato?"], ["caldo", "Caldo"]] },
 };
 function seccionDe(h) {
   if (h === "lonjas" || h.startsWith("lonja-") || ["fuentes", "metodo", "datos"].includes(h)) return { seccion: "mercado", sub: "lonjas" };
@@ -744,7 +744,7 @@ function seccionDe(h) {
   if (h.startsWith("historico")) return { seccion: "mercado", sub: "historico" };
   if (h === "comentario") return { seccion: "mercado", sub: "comentario" };
   if (["tiempo", "gasoleo", "plazos"].includes(h)) return { seccion: "campo", sub: h };
-  if (["calcular", "calculadora", "explotacion", "oferta", "termometro"].includes(h)) return { seccion: "calcular", sub: h };
+  if (["calcular", "calculadora", "explotacion", "oferta", "termometro", "caldo"].includes(h)) return { seccion: "calcular", sub: h };
   if (h === "favoritos") return { seccion: "mio", sub: "" };
   return { seccion: "hoy", sub: "" };
 }
@@ -762,6 +762,7 @@ function vistaCalcular() {
     explotacion: svg('<path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6M4 21h16"/>'),
     oferta: svg('<path d="M3 12l4-4 4 3 3-2 7 5"/><path d="M3 12v6h18v-2"/><circle cx="17" cy="6" r="2.5"/>'),
     termometro: svg('<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>'),
+    caldo: svg('<path d="M7 7h10l-1 13H8z"/><path d="M9 7V4h6v3M10 12h4"/>'),
   };
   const fila = (ruta, titulo, texto) => `<button class="fila-mod" type="button" data-ir="${ruta}"><span class="fm-ico">${ICO[ruta]}</span><span><b>${titulo}</b><small>${texto}</small></span><span class="fm-ir" aria-hidden="true">›</span></button>`;
   return `<section class="modulo">
@@ -770,6 +771,7 @@ function vistaCalcular() {
     ${fila("explotacion", "Mi explotación", tot ? `Lo que tienes almacenado vale <b class="num">${euros(tot.valor)}</b> a precios de hoy` : "Lo que vale lo que tienes almacenado, a precios de hoy")}
     ${fila("oferta", "¿Me están pagando bien?", "Tu oferta del almacén o la cooperativa frente a las lonjas")}
     ${fila("termometro", "¿Caro o barato?", "El precio de hoy frente al de otros años")}
+    ${fila("caldo", "Calculadora de caldo", "Cuántas cargas del tanque y cuánto producto en cada una")}
   </section>
   <p class="nota">Cálculos orientativos con los precios publicados por las lonjas. Lo que escribes se guarda solo en este teléfono.</p>`;
 }
@@ -796,6 +798,7 @@ function router() {
   else if (h === "oferta" && typeof vistaOferta === "function") { html = vistaOferta(); seccion = "hoy"; }
   else if (h === "explotacion" && typeof vistaExplotacion === "function") { html = vistaExplotacion(); seccion = "hoy"; }
   else if (h === "termometro" && typeof vistaTermometro === "function") { html = vistaTermometro(); seccion = "hoy"; }
+  else if (h === "caldo" && typeof vistaCaldo === "function") { html = vistaCaldo(); seccion = "hoy"; }
   else if (h === "comparar") html = vistaComparar();
   else if (h.startsWith("comparar-")) { estado.clave = h.slice(9); html = vistaComparar(); seccion = "comparar"; }  // enlace directo desde las páginas de precios
   else if (h === "favoritos") html = vistaFavoritos();

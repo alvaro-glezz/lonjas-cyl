@@ -354,3 +354,64 @@ document.addEventListener("click", e => {
   guardarLS("lonjas-explotacion", leerPartidas().filter(p => p.id !== b.dataset.partidaBorrar));
   router();
 });
+
+/* ---------- Calculadora de caldo: cuántas cargas del tanque y cuánto producto en cada una ---------- */
+const CALDO_DEF = { ha: 10, dosis: 1, unidad: "l", volumen: 200, tanque: 1000 };
+function leerCaldo() {
+  const c = { ...CALDO_DEF, ...leerLS("lonjas-caldo", {}) };
+  for (const k of ["ha", "dosis", "volumen", "tanque"]) if (!(typeof c[k] === "number" && c[k] > 0 && c[k] < 1e6)) c[k] = CALDO_DEF[k];
+  if (!["l", "kg"].includes(c.unidad)) c.unidad = "l";
+  return c;
+}
+/** Reparto en cargas: todas llenas menos, quizá, la última. Devuelve null si los datos no sirven. */
+function calcularCaldo(c) {
+  if (!(c.ha > 0 && c.dosis > 0 && c.volumen > 0 && c.tanque > 0)) return null;
+  const caldo = c.ha * c.volumen, producto = c.ha * c.dosis;
+  const llenas = Math.floor(caldo / c.tanque + 1e-9), resto = caldo - llenas * c.tanque;
+  const haCarga = c.tanque / c.volumen;
+  const cargas = [];
+  if (llenas) cargas.push({ n: llenas, caldo: c.tanque, ha: haCarga, producto: haCarga * c.dosis });
+  if (resto > 0.5) cargas.push({ n: 1, caldo: resto, ha: resto / c.volumen, producto: resto / c.volumen * c.dosis });
+  return { caldo, producto, cargas, total: llenas + (resto > 0.5 ? 1 : 0) };
+}
+const n1 = v => (Math.round(v * 100) / 100).toLocaleString("es-ES");
+function htmlCaldo(c) {
+  const r = calcularCaldo(c);
+  if (!r) return `<div class="vacio">Escribe hectáreas, dosis, caldo por hectárea y tamaño del tanque.</div>`;
+  const u = c.unidad;
+  return `<div class="caldo-total"><b class="num">${r.total}</b> carga${r.total === 1 ? "" : "s"} · ${n1(r.caldo)} l de caldo · ${n1(r.producto)} ${u} de producto en total</div>
+    <ul class="caldo-cargas">${r.cargas.map((k, i) => `<li><b>${i === 1 ? "Última carga" : k.n > 1 ? `${k.n} cargas llenas` : r.cargas.length > 1 ? "1 carga llena" : "1 carga"}</b> de ${n1(k.caldo)} l${k.n > 1 ? " cada una" : ""}:
+      <span><b class="num">${n1(k.producto)} ${u}</b> de producto + ${n1(Math.max(0, k.caldo - (u === "l" ? k.producto : 0)))} l de agua · cubre ${n1(k.ha)} ha</span></li>`).join("")}</ul>`;
+}
+function vistaCaldo() {
+  const c = leerCaldo();
+  const campo = (k, txt, paso) => `<label>${txt}<input id="caldo-${k}" type="text" inputmode="decimal" autocomplete="off" value="${String(c[k]).replace(".", ",")}" data-caldo="${k}" step="${paso}"></label>`;
+  return `<section class="modulo">
+    ${cabModulo("", "Calculadora de caldo", "<span>Producto y agua por carga</span>")}
+    <p class="gasoleo-lead">Pon la dosis de la etiqueta y el caldo que echas por hectárea: te dice cuántas cargas del tanque y cuánto producto va en cada una.</p>
+    <div class="ajustes-rejilla">
+      ${campo("ha", "Hectáreas a tratar", "any")}
+      <label>Dosis por hectárea<span class="caldo-dosis"><input id="caldo-dosis" type="text" inputmode="decimal" autocomplete="off" value="${String(c.dosis).replace(".", ",")}" data-caldo="dosis">
+        <select id="caldo-unidad" aria-label="Unidad de la dosis"><option value="l"${c.unidad === "l" ? " selected" : ""}>l/ha</option><option value="kg"${c.unidad === "kg" ? " selected" : ""}>kg/ha</option></select></span></label>
+      ${campo("volumen", "Caldo por hectárea (l/ha)", "any")}
+      ${campo("tanque", "Tamaño del tanque (l)", "any")}
+    </div>
+    <div id="caldo-resultado" aria-live="polite">${htmlCaldo(c)}</div>
+    <p class="nota">Cálculo orientativo. La dosis y el volumen de caldo son los de la <b>etiqueta del producto</b>: respétalos, igual que el plazo de seguridad y las condiciones de uso. Con producto sólido (kg) el agua no se descuenta. Lo que escribes se guarda solo en este teléfono.</p>
+  </section>`;
+}
+function pintarCaldo() {
+  const c = leerCaldo();
+  for (const k of ["ha", "dosis", "volumen", "tanque"]) {
+    const i = document.getElementById("caldo-" + k);
+    const v = i ? numero(i.value) : NaN;
+    if (v > 0 && v < 1e6) c[k] = v;
+  }
+  const u = document.getElementById("caldo-unidad");
+  if (u) c.unidad = u.value === "kg" ? "kg" : "l";
+  try { localStorage.setItem("lonjas-caldo", JSON.stringify(c)); } catch { /* sin almacenamiento */ }
+  const out = document.getElementById("caldo-resultado");
+  if (out) out.innerHTML = htmlCaldo(c);
+}
+document.addEventListener("input", e => { if (e.target.dataset && "caldo" in e.target.dataset) pintarCaldo(); });
+document.addEventListener("change", e => { if (e.target.id === "caldo-unidad") pintarCaldo(); });
