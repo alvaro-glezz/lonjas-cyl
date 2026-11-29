@@ -112,6 +112,63 @@
       <p class="nota" id="nota-nivel" hidden></p>
     </section>
 
+
+    <section class="caja" id="riego" hidden>
+      <div class="caja-cab"><h2>Simular riego</h2><span class="t-chip">Fase 1</span></div>
+      <form id="f-riego" class="t-form" novalidate>
+        <label class="t-campo t-ancho2">Sistema
+          <select id="rg-tipo">
+            <option value="aspersion">Aspersión en cobertura</option>
+            <option value="goteo">Goteo</option>
+            <option disabled>Pivot (próximamente)</option>
+            <option disabled>Microaspersión (próximamente)</option>
+            <option disabled>Surcos o inundación (próximamente)</option>
+          </select></label>
+
+        <fieldset id="rg-asp" class="t-grupo-campos">
+          <label class="t-campo t-ancho2">Aspersor <select id="rg-aspersor"></select></label>
+          <label class="t-campo">Entre laterales (m) <input id="rg-sl" type="number" min="6" max="40" step="0.5" value="18"></label>
+          <label class="t-campo">Entre aspersores (m) <input id="rg-se" type="number" min="6" max="40" step="0.5" value="18"></label>
+          <label class="t-campo">Disposición <select id="rg-disp"><option value="rect">Rectangular</option><option value="tres">Tresbolillo</option></select></label>
+          <label class="t-campo">Tubería lateral <select id="rg-tubo-asp"></select></label>
+          <label class="t-campo">Viento (m/s) <input id="rg-viento" type="number" min="0" max="12" step="0.5" value="2"></label>
+          <label class="t-campo">Sopla hacia <select id="rg-viento-dir"><option value="0">Norte</option><option value="45">Noreste</option><option value="90">Este</option><option value="135">Sureste</option><option value="180">Sur</option><option value="225">Suroeste</option><option value="270">Oeste</option><option value="315">Noroeste</option></select></label>
+          <label class="t-campo">Horario <select id="rg-horario"><option value="noche">Noche</option><option value="dia">Día</option></select></label>
+        </fieldset>
+
+        <fieldset id="rg-got" class="t-grupo-campos" hidden>
+          <label class="t-campo t-ancho2">Gotero <select id="rg-gotero"></select></label>
+          <label class="t-campo">Entre líneas (m) <input id="rg-sll" type="number" min="0.2" max="10" step="0.1" value="1.5"></label>
+          <label class="t-campo">Entre goteros (m) <input id="rg-sg" type="number" min="0.1" max="5" step="0.05" value="0.5"></label>
+          <label class="t-campo">Tubo <select id="rg-tubo-got"></select></label>
+          <label class="t-campo">Goteros por planta <input id="rg-porplanta" type="number" min="1" max="12" step="1" value="1"></label>
+        </fieldset>
+
+        <fieldset class="t-grupo-campos">
+          <label class="t-campo">Presión (bar) <input id="rg-presion" type="number" min="0.3" max="8" step="0.1" value="3.8"></label>
+          <label class="t-check t-campo"><input type="checkbox" id="rg-regulador"> Regulador en cada lateral</label>
+          <label class="t-campo">Lateral máx. (m) <input id="rg-lmax" type="number" min="10" max="400" step="1" value="108"></label>
+          <label class="t-campo">Entra el agua por <select id="rg-entrada"><option value="alto">el extremo alto</option><option value="bajo">el extremo bajo</option><option value="centro">el centro</option></select></label>
+          <label class="t-campo t-ancho2">Orientación de las líneas (0° = este–oeste, 90° = norte–sur) <output id="rg-ang-o">0°</output><input id="rg-ang" type="range" min="0" max="179" step="1" value="0"></label>
+          <label class="t-campo">Suelo <select id="rg-suelo"></select></label>
+          <label class="t-campo">Dosis (mm) <input id="rg-dosis" type="number" min="1" max="100" step="1" value="20"></label>
+        </fieldset>
+        <div class="t-fila">
+          <button type="button" class="sec" id="rg-toma">⊕ Mover toma</button>
+          <span class="nota" id="rg-toma-txt"></span>
+        </div>
+        <button type="submit" class="t-ancho" id="rg-simular">Simular riego</button>
+      </form>
+      <div id="rg-res" hidden>
+        <div class="tiles t-tiles" id="rg-metricas"></div>
+        <div class="t-leyenda" id="rg-leyenda"><i id="rg-leyenda-barra"></i><span id="rg-leyenda-min"></span><span id="rg-leyenda-max"></span></div>
+        <ul class="t-avisos" id="rg-avisos"></ul>
+        <p class="nota" id="rg-nota"></p>
+        <div class="t-fila"><button type="button" id="rg-3d">Ver el riego en 3D</button><button type="button" class="sec" id="rg-quitar">Quitar</button></div>
+      </div>
+      <p class="nota">Modelo orientativo con datos típicos de catálogo: sirve para comparar marcos, presiones y emisores sobre el relieve real, no para dimensionar una instalación.</p>
+    </section>
+
     <p id="error" class="error t-error" role="alert"></p>
     <div id="error-acciones" class="t-fila" hidden><button type="button" class="sec" id="b-simular">Usar relieve simulado para seguir probando</button></div>
     <p class="nota t-creditos">Datos: SIGPAC © FEGA · MDT y ortofoto PNOA © Instituto Geográfico Nacional (CC BY 4.0). Herramienta orientativa: no sustituye un levantamiento topográfico.</p>

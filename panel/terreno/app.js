@@ -4,6 +4,7 @@ import * as G from "./geometria.js";
 import * as A from "./analisis.js";
 import { ProveedorReal, ProveedorSimulado, ErrorClave } from "./proveedor.js";
 import { crearVisor, webglDisponible } from "./visor3d.js";
+import * as RG from "./riego.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -18,9 +19,11 @@ const E = {
   analisis: null,               // { rejilla, h, masc, pend, stats, dren, bajos }
   color: "elevacion",
   visor: null, peticion: null, turno3d: 0,
+  toma: null,                   // punto de toma de agua [lon, lat] del simulador de riego
+  riego: null,                  // último resultado del simulador
 };
 
-let mapa, capaPoligono, capaBorrador, capaAsas, capaCalor, capaCurvas, capaDrenaje, capaBajos;
+let mapa, capaPoligono, capaBorrador, capaAsas, capaCalor, capaCurvas, capaDrenaje, capaBajos, capaRiego, marcadorToma;
 
 /* ───────── Mensajes y carga ───────── */
 
@@ -84,6 +87,7 @@ function iniciarMapa() {
   capaCurvas = L.layerGroup().addTo(mapa);
   capaDrenaje = L.layerGroup().addTo(mapa);
   capaBajos = L.layerGroup().addTo(mapa);
+  capaRiego = L.layerGroup().addTo(mapa);
   mapa.on("click", alTocarMapa);
   estado("Dibuja una zona o toca «⌖ Recinto SIGPAC» y elige una parcela.");
 }
@@ -92,6 +96,13 @@ async function alTocarMapa(ev) {
   if (E.modo === "dibujo") {
     E.borrador.push([ev.latlng.lng, ev.latlng.lat]);
     pintarBorrador();
+    return;
+  }
+  if (E.modo === "toma") {
+    ponerModo("nada");
+    const p = [ev.latlng.lng, ev.latlng.lat];
+    if (!E.anillo || !G.dentro(p, E.anillo)) { estado("La toma tiene que estar dentro de la zona."); return; }
+    ponerToma(p); estado("Toma colocada. Pulsa «Simular riego».");
     return;
   }
   if (E.modo === "sigpac") {
@@ -108,6 +119,7 @@ function ponerModo(m) {
   if (mapa) m === "dibujo" ? mapa.doubleClickZoom.disable() : mapa.doubleClickZoom.enable();
   $("b-sigpac").setAttribute("aria-pressed", String(m === "sigpac"));
   if (m === "sigpac") estado("Toca dentro de la parcela que quieres analizar.");
+  if (m === "toma") estado("Toca dentro de la zona donde está la toma de agua (hidrante o cabezal).");
 }
 
 /* ───────── Dibujo y edición ───────── */
@@ -243,6 +255,8 @@ async function analizar(forzarSimulado = false) {
     E.analisis = { rejilla, h, masc, pend, stats, dren, bajos: A.puntosBajos(rejilla, h, masc, dren) };
     const nivel = $("r-nivel");
     nivel.min = stats.min.toFixed(1); nivel.max = stats.max.toFixed(1); nivel.value = (stats.min + stats.desnivel * 0.15).toFixed(1);
+    quitarRiego();
+    if (!E.toma || !G.dentro(E.toma, E.anillo)) ponerToma(tomaPorDefecto()); else ponerToma(E.toma);
     pintarCapas(); pintarPanel();
     $("b-3d").disabled = false;
   } catch (e) {
@@ -304,7 +318,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis;
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -359,7 +373,7 @@ async function texturaPara(a, senal) {
   return { lienzo: c, conFoto: !!foto };
 }
 
-async function abrir3d() {
+async function abrir3d(conRiego = false) {
   const a = E.analisis;
   if (!a) return;
   if (!webglDisponible()) { error("Este navegador o dispositivo no permite WebGL: no se puede mostrar el 3D."); return; }
@@ -371,7 +385,13 @@ async function abrir3d() {
     if (turno !== E.turno3d) return;
     $("barra-mapa").hidden = true; $("visor").hidden = false;
     cerrarVisor();
-    E.visor = crearVisor($("visor-lienzo"), { rejilla: a.rejilla, h: a.h, masc: a.masc, textura: lienzo });
+    let riego = null;
+    if (conRiego && E.riego) {
+      const suelo = RG.SUELOS[$("rg-suelo").value];
+      riego = { ...RG.aRejilla(E.riego, a.rejilla, suelo.infil, a.masc), goteo: E.riego.tipo === "goteo" };
+    }
+    E.modo3d = riego ? (riego.goteo ? "goteo" : "aspersion") : "lluvia";
+    E.visor = crearVisor($("visor-lienzo"), { rejilla: a.rejilla, h: a.h, masc: a.masc, textura: lienzo, riego });
     $("r-exag").value = String(Math.round(E.visor.exageracion * 2) / 2); $("o-exag").textContent = `${fmt(E.visor.exageracion)}×`;
     E.visor.intensidad = $("r-intensidad").value; E.visor.velocidad = $("r-velocidad").value;
     marcarLluvia(false);
@@ -397,7 +417,174 @@ function cerrar3d() {
 function marcarLluvia(on) {
   if (E.visor) E.visor.lluvia = on;
   $("b-lluvia").setAttribute("aria-pressed", String(on));
-  $("b-lluvia").textContent = on ? "■ Parar lluvia" : "▶ Empezar lluvia";
+  const que = E.modo3d === "lluvia" || !E.modo3d ? "lluvia" : "riego";
+  $("b-lluvia").textContent = on ? `■ Parar ${que}` : `▶ Empezar ${que}`;
+}
+
+/* ───────── Simulador de riego ───────── */
+
+const fmtH = h => !Number.isFinite(h) ? "—" : h < 1 ? `${Math.round(h * 60)} min` : `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, "0")} min`;
+const DEFECTOS = { aspersion: { presion: 3.8, regulador: false, lmax: 108, entrada: "alto" }, goteo: { presion: 1.5, regulador: true, lmax: 100, entrada: "alto" } };
+
+function poblarRiego() {
+  const llenar = (id, obj, def) => { const sel = $(id); sel.replaceChildren(...Object.entries(obj).map(([k, v]) => new Option(v.nombre, k, k === def, k === def))); };
+  llenar("rg-aspersor", RG.ASPERSORES, "imp44");
+  llenar("rg-gotero", RG.GOTEROS, "pc22");
+  llenar("rg-tubo-asp", RG.TUBOS.aspersion, "pe50");
+  llenar("rg-tubo-got", RG.TUBOS.goteo, "g16");
+  $("rg-suelo").replaceChildren(...Object.entries(RG.SUELOS).map(([k, v]) => new Option(`${v.nombre} (≈ ${v.infil} mm/h)`, k, k === "franco", k === "franco")));
+  cambiarTipoRiego();
+}
+
+function cambiarTipoRiego() {
+  const tipo = $("rg-tipo").value, d = DEFECTOS[tipo];
+  $("rg-asp").hidden = tipo !== "aspersion"; $("rg-got").hidden = tipo !== "goteo";
+  $("rg-presion").value = d.presion; $("rg-regulador").checked = d.regulador; $("rg-lmax").value = d.lmax; $("rg-entrada").value = d.entrada;
+  quitarRiego();
+}
+
+function tomaPorDefecto() {
+  const c = E.anillo.reduce((s, p) => [s[0] + p[0] / E.anillo.length, s[1] + p[1] / E.anillo.length], [0, 0]);
+  if (G.dentro(c, E.anillo)) return c;
+  const a = E.anillo[0], b = E.anillo[Math.floor(E.anillo.length / 2)];         // punto interior aproximado
+  const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return G.dentro(m, E.anillo) ? m : a;
+}
+
+function ponerToma(p) {
+  E.toma = p;
+  if (marcadorToma) marcadorToma.remove();
+  marcadorToma = L.marker([p[1], p[0]], { draggable: true, icon: L.divIcon({ className: "t-toma", iconSize: [18, 18] }), title: "Toma de agua (arrastra para moverla)", zIndexOffset: 500 }).addTo(mapa);
+  marcadorToma.on("dragend", () => {
+    const ll = marcadorToma.getLatLng(), q = [ll.lng, ll.lat];
+    if (!G.dentro(q, E.anillo)) { estado("La toma tiene que estar dentro de la zona."); marcadorToma.setLatLng([E.toma[1], E.toma[0]]); return; }
+    E.toma = q; actualizarTomaTxt(); if (E.riego) simularRiego();
+  });
+  actualizarTomaTxt();
+}
+function actualizarTomaTxt() {
+  if (!E.analisis || !E.toma) return;
+  const ctx = RG.crearContexto(E.analisis.rejilla, E.analisis.h, E.toma);
+  $("rg-toma-txt").textContent = `Toma a ${fmt(ctx.cota(E.toma[0], E.toma[1]))} m (marcador azul)`;
+}
+
+function leerNumero(id, min, max, nombre) {
+  const v = Number(String($(id).value).replace(",", "."));
+  if (!Number.isFinite(v) || v < min || v > max) throw new Error(`${nombre}: escribe un valor entre ${String(min).replace(".", ",")} y ${String(max).replace(".", ",")}.`);
+  return v;
+}
+
+function leerConfigRiego() {
+  const tipo = $("rg-tipo").value;
+  const comun = {
+    angulo: Number($("rg-ang").value), lMax: leerNumero("rg-lmax", 10, 400, "Lateral máximo"), alimentacion: $("rg-entrada").value,
+    presion: leerNumero("rg-presion", 0.3, 8, "Presión"), regulador: $("rg-regulador").checked, dosis: leerNumero("rg-dosis", 1, 100, "Dosis"),
+    toma: E.toma, suelo: RG.SUELOS[$("rg-suelo").value],
+  };
+  if (tipo === "aspersion") return { tipo, ...comun, aspersor: RG.ASPERSORES[$("rg-aspersor").value],
+    sepLaterales: leerNumero("rg-sl", 6, 40, "Separación entre laterales"), sepAspersores: leerNumero("rg-se", 6, 40, "Separación entre aspersores"),
+    tresbolillo: $("rg-disp").value === "tres", tubo: RG.TUBOS.aspersion[$("rg-tubo-asp").value],
+    viento: leerNumero("rg-viento", 0, 12, "Viento"), vientoHacia: Number($("rg-viento-dir").value), nocturno: $("rg-horario").value === "noche" };
+  return { tipo, ...comun, gotero: RG.GOTEROS[$("rg-gotero").value], sepLineas: leerNumero("rg-sll", 0.2, 10, "Separación entre líneas"),
+    sepGoteros: leerNumero("rg-sg", 0.1, 5, "Separación entre goteros"), tubo: RG.TUBOS.goteo[$("rg-tubo-got").value], porPlanta: leerNumero("rg-porplanta", 1, 12, "Goteros por planta") };
+}
+
+function simularRiego() {
+  if (!E.analisis || !E.anillo) return;
+  let cfg;
+  try { cfg = leerConfigRiego(); } catch (e) { error(e.message); return; }
+  error("");
+  cargando("Calculando presiones y reparto del agua…");
+  setTimeout(() => {                                   // deja pintar el aviso de carga antes del cálculo
+    try {
+      const { rejilla, h } = E.analisis;
+      E.riego = cfg.tipo === "aspersion" ? RG.simularAspersion(E.anillo, rejilla, h, cfg) : RG.simularGoteo(E.anillo, rejilla, h, cfg);
+      E.riego.cfg = cfg;
+      pintarRiego();
+    } catch (e) {
+      E.riego = null; capaRiego.clearLayers(); $("rg-res").hidden = true;
+      error("No se pudo simular el riego: " + e.message);
+    } finally { cargando(""); }
+  }, 30);
+}
+
+function quitarRiego() {
+  E.riego = null;
+  if (capaRiego) capaRiego.clearLayers();
+  $("rg-res").hidden = true;
+}
+
+const RAMPA_AGUA = [[0, [255, 255, 204]], [0.35, [161, 218, 180]], [0.6, [65, 182, 196]], [0.8, [44, 127, 184]], [1, [37, 52, 148]]];
+function colorAgua(t) {
+  t = Math.min(1, Math.max(0, t));
+  for (let i = 1; i < RAMPA_AGUA.length; i++) if (t <= RAMPA_AGUA[i][0]) {
+    const [a, ca] = RAMPA_AGUA[i - 1], [b, cb] = RAMPA_AGUA[i], f = (t - a) / (b - a);
+    return ca.map((c, k) => Math.round(c + (cb[k] - c) * f));
+  }
+  return RAMPA_AGUA.at(-1)[1];
+}
+
+function pintarRiego() {
+  const r = E.riego, m = r.metricas, cfg = r.cfg;
+  capaRiego.clearLayers();
+  const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+  const pct = v => `${fmt(v, 0)} %`, bar = v => fmt(v, 2);
+  let filas, maxLeyenda, nota;
+  if (r.tipo === "aspersion") {
+    const g = r.malla, c = document.createElement("canvas");
+    c.width = g.nx; c.height = g.ny;
+    const ctx2 = c.getContext("2d"), img = ctx2.createImageData(g.nx, g.ny);
+    maxLeyenda = Math.max(1, m.pluviometria * 2);
+    for (let k = 0; k < g.lamina.length; k++) if (g.dentro[k]) img.data.set([...colorAgua(g.lamina[k] / maxLeyenda), 235], k * 4);
+    ctx2.putImageData(img, 0, 0);
+    const nw = r.ctx.aGeo([g.x0, g.y1]), se = r.ctx.aGeo([g.x0 + g.nx * g.celda, g.y1 - g.ny * g.celda]);
+    L.imageOverlay(c.toDataURL(), [[se[1], nw[0]], [nw[1], se[0]]], { opacity: 0.85, interactive: false }).addTo(capaRiego);
+    const asp = cfg.aspersor, hmin = asp.pmin * RG.BAR, hmax = asp.pmax * RG.BAR, hn = asp.pn * RG.BAR;
+    for (const s of r.aspersores) {
+      const color = s.H < hmin || s.H > hmax ? "#d62828" : Math.abs(s.H - hn) / hn > 0.1 ? "#f4a261" : "#2a9d4b";
+      L.circleMarker([s.lat, s.lon], { radius: 3.5, color: "#fff", weight: 1, fillColor: color, fillOpacity: 1 })
+        .bindTooltip(`${bar(s.H / RG.BAR)} bar · ${fmt(s.q, 0)} l/h · alcance ${fmt(s.R)} m`).addTo(capaRiego);
+    }
+    filas = [tile("Aspersores", fmt(m.n, 0), `${m.tramos} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, "todo a la vez"),
+      tile("Pluviometría", `${fmt(m.pluviometria, 1)} mm/h`, `suelo ≈ ${m.infil} mm/h`), tile("Uniformidad CU", pct(m.cu), m.interior ? "interior de la parcela" : "toda la parcela"),
+      tile("Presión", `${bar(m.presionMin)}–${bar(m.presionMax)} bar`, `media ${bar(m.presionMedia)}`), tile("Cuarto más seco (DU)", pct(m.du)),
+      tile(`Tiempo para ${fmt(cfg.dosis, 0)} mm`, fmtH(m.tiempo)), tile("Evaporación y arrastre", pct(m.pea), cfg.nocturno ? "riego nocturno" : "riego diurno")];
+    nota = `Puntos: aspersores (verde ±10 % de ${fmt(asp.pn, 1)} bar, naranja más desviados, rojo fuera de ${fmt(asp.pmin, 1)}–${fmt(asp.pmax, 1)} bar). El color de fondo es el agua que llega a cada punto. Los bordes llevarían aspersores sectoriales, que no se simulan. El caudal total supone regar toda la zona a la vez: en la realidad se divide en sectores.`;
+  } else {
+    maxLeyenda = null;
+    const qref = m.qmed, paso = Math.max(1, Math.ceil(r.tramos.length / 2500));
+    r.tramos.forEach((t, it) => {
+      if (it % paso) return;
+      const e = t.emisores, trozo = Math.max(2, Math.ceil(e.length / 12));
+      for (let i = 0; i < e.length; i += trozo) {
+        const fin = Math.min(e.length - 1, i + trozo);
+        let qm = 0; for (let k = i; k <= fin; k++) qm += t.res[k]; qm /= fin - i + 1;
+        const dev = Math.abs(qm - qref) / qref;
+        const color = dev <= 0.05 ? "#2a9d4b" : dev <= 0.1 ? "#f4a261" : "#d62828";
+        const pts = (i === 0 ? [[t.entrada.lat, t.entrada.lon]] : []).concat(e.slice(i, fin + 1).map(p => [p.lat, p.lon]));
+        L.polyline(pts, { color, weight: 2, opacity: 0.9, interactive: false }).addTo(capaRiego);
+      }
+      L.circleMarker([t.entrada.lat, t.entrada.lon], { radius: 2.5, color: "#1f6fb5", weight: 1, fillOpacity: 1, interactive: false }).addTo(capaRiego);
+    });
+    filas = [tile("Goteros", fmt(m.goteros, 0), `${fmt(m.tramos, 0)} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, "todo a la vez"),
+      tile("Pluviometría", `${fmt(m.pluviometria, 2)} mm/h`, "equivalente"), tile("Uniformidad UE", pct(m.ue), `CV fabricación ${fmt(m.cv, 1)} %`),
+      tile("Variación de caudal", pct(m.variacionQ * 100), "máx. en un lateral"), tile("Presión", `${bar(m.presionMin)}–${bar(m.presionMax)} bar`),
+      tile(`Tiempo para ${fmt(cfg.dosis, 0)} mm`, fmtH(m.tiempo)), tile("Velocidad entrada", `${fmt(m.velMax, 2)} m/s`, "máx. 1,5")];
+    nota = `Líneas: verde si el caudal está a ±5 % de la media (${fmt(m.qmed, 2)} l/h), naranja hasta ±10 %, rojo más. Punto azul: entrada de cada lateral.` +
+      (m.muestreo > 1 ? ` Para no bloquear el navegador se calcula 1 de cada ${m.muestreo} líneas (el resultado estadístico es el mismo).` : "") +
+      (r.agrupar > 1 ? ` Los goteros se agrupan de ${r.agrupar} en ${r.agrupar}.` : "") + " El caudal total supone regar toda la zona a la vez.";
+  }
+  $("rg-metricas").innerHTML = filas.join("");
+  const lista = r.avisos.length ? r.avisos : ["Cumple los criterios de diseño comprobados."];
+  $("rg-avisos").replaceChildren(...lista.map(t => { const li = document.createElement("li"); li.textContent = t; if (!r.avisos.length) li.className = "t-ok"; return li; }));
+  $("rg-leyenda").hidden = !maxLeyenda;
+  if (maxLeyenda) {
+    $("rg-leyenda-barra").style.background = `linear-gradient(90deg, ${RAMPA_AGUA.map(([t, c]) => `rgb(${c}) ${t * 100}%`).join(", ")})`;
+    $("rg-leyenda-min").textContent = "0 mm/h"; $("rg-leyenda-max").textContent = `${fmt(maxLeyenda, 1)} mm/h`;
+  }
+  $("rg-nota").textContent = nota;
+  $("rg-res").hidden = false;
+  if (marcadorToma) marcadorToma.setZIndexOffset(1000);
 }
 
 /* ───────── Sesión ───────── */
@@ -432,7 +619,7 @@ function conectar() {
     traerRecinto(() => E.proveedor.recintoPorReferencia(ref));
   });
   $("b-simular").addEventListener("click", () => { error(""); analizar(true); });
-  $("b-3d").addEventListener("click", abrir3d);
+  $("b-3d").addEventListener("click", () => abrir3d(false));
   $("b-volver").addEventListener("click", cerrar3d);
   $("b-camara").addEventListener("click", () => E.visor && E.visor.reiniciarCamara());
   $("b-lluvia").addEventListener("click", () => marcarLluvia(!(E.visor && E.visor.lluvia)));
@@ -458,6 +645,13 @@ function conectar() {
     else if (E.modo === "sigpac" && ev.key === "Escape") { ponerModo("nada"); estado(""); }
   });
   window.addEventListener("pagehide", cerrarVisor);
+  poblarRiego();
+  $("rg-tipo").addEventListener("change", cambiarTipoRiego);
+  $("f-riego").addEventListener("submit", ev => { ev.preventDefault(); simularRiego(); });
+  $("rg-toma").addEventListener("click", () => ponerModo(E.modo === "toma" ? "nada" : "toma"));
+  $("rg-ang").addEventListener("input", () => { $("rg-ang-o").textContent = `${$("rg-ang").value}°`; });
+  $("rg-3d").addEventListener("click", () => abrir3d(true));
+  $("rg-quitar").addEventListener("click", quitarRiego);
 }
 
 conectar();

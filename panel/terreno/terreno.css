@@ -77,3 +77,17 @@ input[type=range]{width:100%;accent-color:var(--pino-medio)}
   .t-lluvia label{grid-template-columns:110px 1fr}
   .t-lluvia{padding:8px 10px;gap:6px}
 }
+
+/* Simulador de riego */
+.t-form{display:grid;gap:6px}
+.t-grupo-campos{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.t-campo{display:grid;gap:3px;font-size:12.5px;color:var(--sec);align-content:start}
+.t-campo select,.t-campo input[type=number]{background:var(--hoja);border:1px solid var(--linea);border-radius:9px;padding:6px 8px;font-size:14px;color:var(--tinta);min-width:0;width:100%}
+.t-campo output{font-weight:600;color:var(--tinta)}
+.t-campo.t-check{display:flex;align-items:center;margin:0;padding-top:16px}
+.t-ancho2{grid-column:1/-1}
+.t-avisos{margin:6px 0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:#8a4500}
+.t-avisos:empty{display:none}
+.t-avisos li.t-ok{color:var(--pino);list-style:"✓  "}
+.t-toma{background:#1f6fb5;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35);cursor:grab}
+@media (prefers-color-scheme:dark){.t-avisos{color:#f3b16b}}

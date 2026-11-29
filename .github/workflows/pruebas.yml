@@ -26,3 +26,4 @@ jobs:
       - run: node scraper/pruebas/js/test_estudio_api.js
       - run: node scraper/pruebas/js/test_terreno_api.js
       - run: node scraper/pruebas/js/test_terreno_geometria.mjs
+      - run: node scraper/pruebas/js/test_terreno_riego.mjs

@@ -10,7 +10,8 @@ export function webglDisponible() {
   try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
 }
 
-export function crearVisor(contenedor, { rejilla, h, masc, textura }) {
+export function crearVisor(contenedor, { rejilla, h, masc, textura, riego = null }) {
+  // riego: { peso: Float32Array (mm/h por celda), escorre: Float32Array (0–1), goteo: bool } → el agua sale del sistema de riego, no del cielo
   const { cols, rows } = rejilla, { dx, dy } = celdaM(rejilla);
   const ancho = dx * (cols - 1), alto = dy * (rows - 1);           // distancia entre los centros de las celdas de los bordes
   let min = Infinity, max = -Infinity;
@@ -92,8 +93,26 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura }) {
   escena.add(gotas);
 
   const dentroIdx = []; for (let k = 0; k < n; k++) if (masc[k]) dentroIdx.push(k);
+  let acumulado = null, celdasRiego = null;                       // reparto de gotas proporcional a la lámina aplicada
+  if (riego) {
+    celdasRiego = []; const pesos = [];
+    for (let k = 0; k < n; k++) if (riego.peso[k] > 0) { celdasRiego.push(k); pesos.push(riego.peso[k]); }
+    acumulado = new Float64Array(pesos.length);
+    pesos.reduce((s, w, i) => (acumulado[i] = s + w), 0);
+  }
+  const elegirCelda = () => {
+    if (celdasRiego && celdasRiego.length) {
+      const r = Math.random() * acumulado[acumulado.length - 1];
+      let lo = 0, hi = acumulado.length - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (acumulado[m] < r) lo = m + 1; else hi = m; }
+      return celdasRiego[lo];
+    }
+    return dentroIdx.length ? dentroIdx[(Math.random() * dentroIdx.length) | 0] : (Math.random() * n) | 0;
+  };
+  const celdaDe = p => Math.min(rows - 1, Math.max(0, Math.round(pz[p] / alto * (rows - 1)))) * cols + Math.min(cols - 1, Math.max(0, Math.round(px[p] / ancho * (cols - 1))));
   const nacer = (p, arriba = true) => {
-    const k = dentroIdx.length ? dentroIdx[(Math.random() * dentroIdx.length) | 0] : (Math.random() * n) | 0;
+    const k = elegirCelda();
+    if (riego && riego.goteo) arriba = false;
     px[p] = Math.min(ancho, Math.max(0, ((k % cols) + Math.random() - 0.5) / (cols - 1) * ancho));
     pz[p] = Math.min(alto, Math.max(0, (Math.floor(k / cols) + Math.random() - 0.5) / (rows - 1) * alto));
     py[p] = arriba ? desnivel * (1 + Math.random() * 1.5) : 0;
@@ -108,12 +127,19 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura }) {
       const k6 = p * 6;
       if (cayendo[p]) {
         py[p] -= caida * dt;
-        if (py[p] <= 0) { py[p] = 0; cayendo[p] = 0; }
+        if (py[p] <= 0) {
+          py[p] = 0; cayendo[p] = 0;
+          if (riego) {                                              // se infiltra donde cae salvo lo que excede la infiltración
+            const kc = celdaDe(p);
+            if (Math.random() >= riego.escorre[kc]) { agua[kc] += 0.05; nacer(p, true); segs.fill(0, k6, k6 + 6); continue; }
+          }
+        }
         const yb = yVisual(alturaEn(px[p], pz[p]));
         const x = px[p] - ancho / 2, z = pz[p] - alto / 2, y = yb + py[p] * estado.exag;
         segs.set([x, y + desnivel * 0.08 * estado.exag, z, x, y, z], k6);
         continue;
       }
+      if (riego && riego.goteo) { const kc = celdaDe(p); agua[kc] += 0.03; nacer(p, false); segs.fill(0, k6, k6 + 6); continue; }
       const e = Math.max(dx, dy);
       const gx = (alturaEn(px[p] + e, pz[p]) - alturaEn(px[p] - e, pz[p])) / (2 * e);
       const gz = (alturaEn(px[p], pz[p] + e) - alturaEn(px[p], pz[p] - e)) / (2 * e);
