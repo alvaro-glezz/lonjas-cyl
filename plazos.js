@@ -88,7 +88,7 @@ function vistaPlazos() {
     (lista.length ? `<div class="fuentes">${lista.map(ficha).join("")}</div>` : `<div class="vacio sin-borde">${vacio}</div>`);
   const pac = vivos.filter(x => x.p.tipo !== "seguro"), seguros = vivos.filter(x => x.p.tipo === "seguro");
   return `<section class="seccion">
-    <div class="cab-lonja"><button class="volver" type="button" data-ir="hoy">‹ Volver</button><h2>Plazos del campo</h2>
+    <div class="cab-lonja"><h2>Plazos del campo</h2>
       <div class="meta">PAC y seguros agrarios, con su cuenta atrás.${PLAZOS.actualizado ? ` Calendario revisado el ${fechaLarga(PLAZOS.actualizado)}.` : ""}</div></div>
     ${grupo("PAC", pac, "No hay plazos de la PAC próximos en el calendario.")}
     ${grupo("Seguros agrarios", seguros, "No hay plazos de seguros próximos en el calendario.")}

@@ -317,7 +317,7 @@ button.prod { font: inherit; color: inherit; background: none; border: 0; paddin
 .chip .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
 .chip:disabled { opacity: .45; cursor: not-allowed; }
 .tira { width: 100%; height: 20px; display: block; overflow: visible; }
-.cmp-fila.viejo { border-style: dashed; }   /* sesión antigua: borde discontinuo (con transparencia no se leía bien) */
+.cmp-fila.viejo { border-bottom-style: dashed; }   /* sesión antigua: borde discontinuo (con transparencia no se leía bien) */
 .cmp-fila.viejo b, .cmp-fila.viejo .num { color: var(--tenue); }
 .tarjeta-hist.ampliado {
   position: fixed; inset: 0; z-index: 40; border-radius: 0; border: 0; overflow: auto; align-content: start;
@@ -579,6 +579,8 @@ input[aria-invalid="true"] { border-color: var(--baja, #b3261e) !important; box-
   main[data-ancho] { max-width: 1180px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 28px; }
   main[data-ancho] > .mi-pizarra, main[data-ancho] > .mi-pizarra-vacia, main[data-ancho] > .seccion:has(.pizarra),
   main[data-ancho] > .aviso-red, main[data-ancho] > p, main[data-ancho] > :only-child { grid-column: 1 / -1; }
+  main[data-vista="lonjas"] > .seccion:has(.lonjas) { grid-column: 1 / -1; }
+  main[data-vista="lonjas"] .lonjas { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   main[data-vista="lonja"] .tablilla { columns: 2; column-gap: 0; column-rule: 1px solid var(--linea); }
   main[data-vista="lonja"] .tablilla .mesa { break-after: avoid; }
   main[data-vista="lonja"] .tablilla .fila { break-inside: avoid; }
@@ -604,14 +606,14 @@ input[aria-invalid="true"] { border-color: var(--baja, #b3261e) !important; box-
 .tiempo-ventana.no { color: var(--baja); }
 .horas { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
 .hora { font: 600 13px var(--texto); border: 0; border-radius: 8px; padding: 8px 0; cursor: pointer; color: #fff; }
-.hora.h-buena, .leyenda .h-buena { background: #23774a; }
-.hora.h-regular, .leyenda .h-regular { background: #c18a17; }
-.hora.h-mala, .leyenda .h-mala { background: #b3402a; }
+.hora.h-buena, .leyenda-horas .h-buena { background: #23774a; }
+.hora.h-regular, .leyenda-horas .h-regular { background: #c18a17; }
+.hora.h-mala, .leyenda-horas .h-mala { background: #b3402a; }
 .hora.noche { opacity: .55; }
 .hora.pasada { opacity: .3; }
 .hora.sel { outline: 3px solid var(--tinta); outline-offset: 1px; }
-.leyenda { font-size: 12.5px; color: var(--tenue); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
-.leyenda span { color: #fff; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+.leyenda-horas { font-size: 12.5px; color: var(--tenue); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+.leyenda-horas span { color: #fff; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
 .hora-detalle { font-size: 13px; margin: 8px 0 0; padding: 8px 10px; background: var(--fondo); border-radius: 8px; }
 .hora-detalle span { color: var(--baja); }
 .tiempo-ajustes { margin: 12px 0; background: var(--hoja); border: 1px solid var(--linea); border-radius: 12px; padding: 4px 14px; }
@@ -841,7 +843,7 @@ button.lj-fila:hover { background: var(--pino-suave); }
 .fm-barra { height: 8px; background: var(--linea); border-radius: 4px; overflow: hidden; }
 .fm-barra i { display: block; height: 100%; background: var(--paja); border-radius: 4px; }
 .fm-precio { font: 700 18px/1 var(--cifra); text-align: right; font-variant-numeric: tabular-nums; }
-.etq-cyl { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--pino); color: #fff; vertical-align: 1px; }
+.etq-cyl { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--pino); color: var(--hoja); vertical-align: 1px; }
 .cifras-mundo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
 .cifras-mundo > div { background: var(--hoja); border: 1px solid var(--linea); border-radius: 10px; padding: 12px; display: grid; gap: 4px; }
 .cifras-mundo b.num { font: 700 30px/1 var(--cifra); }

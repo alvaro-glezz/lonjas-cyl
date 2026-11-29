@@ -36,7 +36,7 @@ function vistaOferta() {
   const [, nombreCant] = unidadCant(unidad);
   const med = filas.length ? redondeoU(mediaDe(filas.map(f => f.act)), unidad) : null;
   return `<section class="seccion herramienta">
-    <div class="cab-lonja"><button class="volver" type="button" data-ir="hoy">‹ Volver</button><h2>¿Me están pagando bien?</h2>
+    <div class="cab-lonja"><button class="volver" type="button" data-ir="calcular">‹ Todas las calculadoras</button><h2>¿Me están pagando bien?</h2>
       <div class="meta">Escribe lo que te ofrece tu almacén, cooperativa o tratante y compáralo con lo que han pagado las lonjas esta semana.</div></div>
     ${disp.length ? `<div class="panel-filtros calc-form">
       <label class="campo"><span class="etiqueta">Producto</span><select id="of-clave">${disp.map(([k, n]) => `<option value="${esc(k)}"${k === o.clave ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
@@ -149,7 +149,7 @@ function vistaExplotacion() {
   }).join("");
   const ganado = /€\/kg/.test(unidad) && /vivo|canal/.test(unidad);
   return `<section class="seccion herramienta">
-    <div class="cab-lonja"><button class="volver" type="button" data-ir="hoy">‹ Volver</button><h2>Mi explotación</h2>
+    <div class="cab-lonja"><button class="volver" type="button" data-ir="calcular">‹ Todas las calculadoras</button><h2>Mi explotación</h2>
       <div class="meta">Apunta lo que tienes almacenado o en la granja y mira cuánto vale con los precios de esta semana. Se guarda solo en este teléfono.</div></div>
     ${tot ? `<div class="veredicto ${tot.cambio > 0 ? "bien" : tot.cambio < 0 ? "mal" : "igual"}">
         <span class="etiqueta">Vale esta semana</span><b class="num grande">${euros(tot.valor)}</b>
@@ -229,7 +229,7 @@ function asegurarHistorico(rutas) {
 }
 function lonjasAppActivas() { return DATOS.lonjas.filter(l => l.estado !== "suspendida"); }
 function vistaTermometro() {
-  const cab = `<div class="cab-lonja"><button class="volver" type="button" data-ir="hoy">‹ Volver</button><h2>¿Caro o barato?</h2>
+  const cab = `<div class="cab-lonja"><button class="volver" type="button" data-ir="calcular">‹ Todas las calculadoras</button><h2>¿Caro o barato?</h2>
     <div class="meta">El último precio de cada lonja comparado con todas las semanas del histórico oficial de la Junta de Castilla y León y las sesiones recientes.</div></div>`;
   if (!asegurarHistorico(["termometro"])) {
     return `<section class="seccion herramienta">${cab}${HIST.error ? '<div class="vacio"><b>No se ha podido cargar el histórico</b>Comprueba la conexión y vuelve a intentarlo.</div>' : '<div class="vacio sin-borde">Cargando el histórico oficial…</div>'}</section>`;

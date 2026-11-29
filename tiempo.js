@@ -275,7 +275,7 @@ function vistaTiempo() {
     }).join("");
   const campo = (k, txt, min, max, paso) => `<label>${txt}<input type="number" data-umbral="${k}" value="${u[k]}" min="${min}" max="${max}" step="${paso}" inputmode="numeric"></label>`;
   return `<section class="seccion">${cab}
-    <p class="leyenda"><span class="h-buena">buena</span><span class="h-regular">regular</span><span class="h-mala">mala</span> Toca una hora para ver el detalle. Se tiene en cuenta viento, rachas, lluvia, temperatura, humedad y delta T (evaporación de la gota).</p>
+    <p class="leyenda-horas"><span class="h-buena">buena</span><span class="h-regular">regular</span><span class="h-mala">mala</span> Toca una hora para ver el detalle. Se tiene en cuenta viento, rachas, lluvia, temperatura, humedad y delta T (evaporación de la gota).</p>
     ${bloques}${resumen}
     <details class="tiempo-ajustes"><summary>Ajustar los límites (${u.viento} km/h de viento, ${u.tmin}–${u.tmax} °C, humedad ≥ ${u.hmin} %, ${u.horasSinLluvia} h sin lluvia; delta T entre 2 y 8 °C)</summary>
       <div class="ajustes-rejilla">

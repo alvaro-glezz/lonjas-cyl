@@ -286,7 +286,7 @@ function vistaCalculadora() {
   const { unidad, filas, otras } = filasCalc(c.clave);
   const [, nombreCant, abrev] = UNIDAD_CALC.find(([re]) => re.test(unidad)) || [null, "unidades", "ud"];
   return `<section class="seccion">
-    <div class="cab-lonja"><button class="volver" type="button" data-ir="hoy">‹ Volver</button><h2>Calculadora de venta</h2>
+    <div class="cab-lonja"><button class="volver" type="button" data-ir="calcular">‹ Todas las calculadoras</button><h2>Calculadora de venta</h2>
       <div class="meta">Cuánto te pagaría cada lonja por tu partida, con su último precio y descontando el porte.</div></div>
     <div class="panel-filtros calc-form">
       <label class="campo"><span class="etiqueta">Producto</span><select id="calc-clave">${disponibles.map(([k, n]) => `<option value="${esc(k)}"${k === c.clave ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>

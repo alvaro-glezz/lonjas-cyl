@@ -72,8 +72,12 @@ function variacion(f) {
   return { txt, clase: d > 0 ? "s" : "b", d };
 }
 function diasDesde(iso) { return Math.floor((Date.now() - new Date(iso + "T12:00:00")) / 86400000); }
+/** Mercados que solo publican a través del boletín semanal de la Junta (Medina, Ganados de Salamanca, Mesa del
+    Lechazo): sus precios llegan siempre una o dos semanas después de la sesión. Lerma no: ella tiene web propia. */
+function viaBoletin(l) { return /boletín semanal de la Junta/.test(l.nota || "") && !/no deja/.test(l.nota || ""); }
 function estadoLonja(l) {
   if (l.estado === "suspendida") return { txt: "Sin cotizar", clase: "p-off" };
+  if (viaBoletin(l) && l.fecha && !l.error) return diasDesde(l.fecha) <= 21 ? { txt: "Semanal · Junta", clase: "p-dia" } : { txt: "Pendiente", clase: "p-pend" };
   if (l.error && ((l.fallos || 0) >= 2 || diasDesde(l.fecha) > 8)) return { txt: "Revisar fuente", clase: "p-err" };
   if (!l.fecha) return { txt: "Sin datos", clase: "p-off" };
   return diasDesde(l.fecha) <= 7 ? { txt: "Al día", clase: "p-dia" } : { txt: "Pendiente", clase: "p-pend" };
@@ -86,7 +90,7 @@ function hoyISO() { const h = new Date(); return `${h.getFullYear()}-${String(h.
 function sumarDias(iso, n) { const f = new Date(iso + "T12:00:00"); f.setDate(f.getDate() + n); return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`; }
 function difDias(a, b) { return Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 86400000); }
 function proximaSesion(l, hoy = hoyISO()) {
-  if (l.estado === "suspendida") return null;
+  if (l.estado === "suspendida" || viaBoletin(l)) return null;
   const n = DIA_NUM[(l.dia || "").toLowerCase()];
   if (n == null) return null;
   let c = sumarDias(l.fecha || sumarDias(hoy, -1), 1);
@@ -95,6 +99,7 @@ function proximaSesion(l, hoy = hoyISO()) {
   return { fecha: c, dias: difDias(c, hoy) };
 }
 function textoProxima(l) {
+  if (viaBoletin(l) && l.estado !== "suspendida") return "Llega con el boletín semanal de la Junta, unos días después de cada sesión";
   const p = proximaSesion(l);
   if (!p) return "";
   if (p.dias < 0) return `Sesión del ${DIAS[new Date(p.fecha + "T12:00:00").getDay()]} ${fechaCorta(p.fecha)}: pendiente de publicar`;
@@ -111,7 +116,7 @@ function notaPendiente(l) {
   const lect = l.ultimaLectura ? new Date(l.ultimaLectura) : null;
   const cuando = lect && !isNaN(lect) ? ` La última vez, ${fechaCorta(hoyISO()) === fechaCorta(`${lect.getFullYear()}-${String(lect.getMonth() + 1).padStart(2, "0")}-${String(lect.getDate()).padStart(2, "0")}`) ? "hoy" : "el " + lect.getDate() + " " + MESES[lect.getMonth()]} a las ${String(lect.getHours()).padStart(2, "0")}:${String(lect.getMinutes()).padStart(2, "0")} h.` : "";
   const sesiones = saltadas.length === 1 ? "la sesión del " + saltadas[0] : "las sesiones del " + saltadas.join(" y ");
-  if (/Junta/.test(l.nota || "")) return `<p class="aviso-red">Los precios de esta lonja se toman del boletín semanal de la Junta de Castilla y León, porque su web no deja entrar al robot. ${sesiones.charAt(0).toUpperCase() + sesiones.slice(1)} aún no ha salido en ese boletín (suele tardar unos días); en cuanto salga, aparecerá aquí sola.${cuando} <a href="${esc(l.fuente || "#")}" target="_blank" rel="noopener noreferrer">Ver la web de la lonja</a></p>`;
+  if (/Junta/.test(l.nota || "")) return `<p class="aviso-red">Los precios de esta lonja se toman del boletín semanal de la Junta de Castilla y León${/no deja/.test(l.nota || "") ? ", porque su web no deja entrar al robot" : ""}. ${sesiones.charAt(0).toUpperCase() + sesiones.slice(1)} aún no ha salido en ese boletín (suele tardar unos días); en cuanto salga, aparecerá aquí sola.${cuando} <a href="${esc(l.fuente || "#")}" target="_blank" rel="noopener noreferrer">${viaBoletin(l) ? "Ver el boletín de la Junta" : "Ver la web de la lonja"}</a></p>`;
   return `<p class="aviso-red">La lonja no ha publicado en su web ${sesiones}: puede que no la hubiera (un festivo, por ejemplo) o que aún no la haya subido. El robot revisa su web tres veces al día.${cuando} <a href="${esc(l.fuente || l.origen || "#")}" target="_blank" rel="noopener noreferrer">Ver su web</a></p>`;
 }
 /** «último 2,80 · 29 oct» para un producto que no cotizó en la última sesión. */
@@ -570,7 +575,7 @@ function vistaLonja(id) {
   const visibles = filtradas.map((f, i) => ({ f, i })).sort((a, b) =>
     ordenCat.indexOf(a.f.cat) - ordenCat.indexOf(b.f.cat) || (a.f.act == null) - (b.f.act == null) || a.i - b.i).map(x => x.f);
   const sinCot = l.precios.filter(f => f.act == null).length;
-  const prox = textoProxima(l);
+  const prox = viaBoletin(l) ? "" : textoProxima(l);   // en la ficha ya lo explica la nota de la Junta
   let cuerpo = "", catActual = null;
   for (const f of visibles) {
     if (f.cat !== catActual) { catActual = f.cat; cuerpo += `<h3 class="mesa">${esc(f.cat)}</h3>`; }
@@ -590,7 +595,7 @@ function vistaLonja(id) {
   return `
     <section class="seccion">
       <div class="cab-lonja">
-        <button class="volver" type="button" data-ir="hoy">‹ Volver</button>
+        <button class="volver" type="button" data-ir="lonjas">‹ Todas las lonjas</button>
         <h2>${esc(l.nombre)}</h2>
         <div class="meta"><span class="pastilla ${e.clase}">${e.txt}</span> &nbsp;Sesión del ${fechaLarga(l.fecha)}</div>
         ${prox ? `<div class="prox">${esc(prox)}</div>` : ""}
@@ -601,7 +606,7 @@ function vistaLonja(id) {
       <input id="buscar-producto" class="buscar" type="search" placeholder="Buscar producto (trigo, cordero, vacas…)" value="${esc(estado.texto)}" aria-label="Buscar producto">
       <div class="tablilla">${cuerpo || '<div class="vacio sin-borde"><b>Nada coincide</b>Prueba con otra palabra o elige «Todas».</div>'}</div>
       <p class="fuente">Fuente: ${/Junta/.test(l.nota || "") && /^https:\/\/[^"<>\s]+jcyl\.es\//.test(l.origen || "")
-        ? `<a href="${esc(l.origen)}" target="_blank" rel="noopener noreferrer">boletín semanal de la Junta de Castilla y León</a> (la web de la lonja no deja entrar al robot) · <a href="${esc(l.fuente)}" target="_blank" rel="noopener noreferrer">web de la lonja</a>`
+        ? `<a href="${esc(l.origen)}" target="_blank" rel="noopener noreferrer">boletín semanal de la Junta de Castilla y León</a>${/no deja/.test(l.nota || "") ? " (la web de la lonja no deja entrar al robot)" : ""}${l.fuente && l.fuente !== l.origen ? ` · <a href="${esc(l.fuente)}" target="_blank" rel="noopener noreferrer">web de la lonja</a>` : ""}`
         : l.fuente ? `<a href="${esc(l.fuente)}" target="_blank" rel="noopener noreferrer">${l.nota ? esc(l.nota) : "publicación oficial de la lonja"}</a>` : "lonja"}${l.origen === "carga manual" ? " · cargado a mano" : ""}${l.error ? " · La última lectura automática falló; se muestran los precios de la sesión indicada." : ""} · <a href="#fuentes">Estado de las fuentes</a> · <a href="#metodo">Fuentes y método</a></p>
     </section>`;
 }
