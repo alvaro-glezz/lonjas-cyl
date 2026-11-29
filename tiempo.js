@@ -116,7 +116,7 @@ function cargarPrevision(forzar = false) {
 
 /* ---------- calificar cada hora ---------- */
 /* Delta T = temperatura − temperatura de bulbo húmedo (fórmula de Stull, 2011). Orientativo para pulverizar:
-   2–8 °C bien; 8–10 regular (la gota se evapora antes); > 10 mal; < 2 regular (gota fina que se queda en el aire). */
+   2–8 °C bien; 8–10 regular (la gota se evapora antes); > 10 mal; < 2 con calma regular (la gota fina se queda en el aire). */
 function deltaT(t, hr) {
   if (!isFinite(t) || !isFinite(hr) || hr <= 0) return null;
   const tw = t * Math.atan(0.151977 * Math.sqrt(hr + 8.313659)) + Math.atan(t + hr) - Math.atan(hr - 1.676331)
@@ -147,7 +147,7 @@ function calificarHoras(d, u = umbrales()) {
     x.dt = deltaT(x.temp, x.hum);
     if (x.dt != null && x.dt > 10) malos.push(`delta T ${num1(x.dt)} °C (mucha evaporación)`);
     else if (x.dt != null && x.dt > 8) regulares.push(`delta T ${num1(x.dt)} °C`);
-    else if (x.dt != null && x.dt < 2 && x.temp > 2) regulares.push(`delta T ${num1(x.dt)} °C (aire muy húmedo)`);
+    else if (x.dt != null && x.dt < 2 && x.viento < 4 && x.temp > 2) regulares.push(`delta T ${num1(x.dt)} °C con calma (la gota fina se queda en el aire)`);
     if (x.hum < u.hmin - 15) malos.push(`humedad ${Math.round(x.hum)} %`);
     else if (x.hum < u.hmin) regulares.push(`humedad ${Math.round(x.hum)} %`);
     else if (x.hum > 95) regulares.push(`humedad ${Math.round(x.hum)} % (rocío)`);

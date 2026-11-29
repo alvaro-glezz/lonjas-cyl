@@ -51,7 +51,7 @@ def calificar(H: dict) -> list[dict]:
         elif x["viento"] > U["viento"] or x["rachas"] > U["rachas"]:
             regulares.append("viento")
         elif x["viento"] < 2:
-            regulares.append("calma")
+            regulares.append("calma (posible inversión térmica)")
         if x["lluvia"] > 0.1:
             malos.append("lluvia")
         elif sig > 0.5 or prob_sig >= 60:
@@ -60,17 +60,23 @@ def calificar(H: dict) -> list[dict]:
             regulares.append("lluvia")
         if x["temp"] < U["tmin"] or x["temp"] > U["tmax"] + 3:
             malos.append("frío" if x["temp"] < U["tmin"] else "calor")
-        elif x["temp"] > U["tmax"] or x["temp"] < U["tmin"] + 2:
-            regulares.append("temperatura")
+        elif x["temp"] > U["tmax"]:
+            regulares.append("calor")
+        elif x["temp"] < U["tmin"] + 2:
+            regulares.append("frío")
         dt = delta_t(x["temp"], x["hum"])
         if dt is not None and dt > 10:
             malos.append("evaporación (delta T)")
-        elif dt is not None and (dt > 8 or (dt < 2 and x["temp"] > 2)):
-            regulares.append("delta T")
+        elif dt is not None and dt > 8:
+            regulares.append("evaporación (delta T)")
+        elif dt is not None and dt < 2 and x["viento"] < 4 and x["temp"] > 2:
+            regulares.append("aire muy húmedo y en calma")
         if x["hum"] < U["hmin"] - 15:
             malos.append("aire seco")
-        elif x["hum"] < U["hmin"] or x["hum"] > 95:
-            regulares.append("humedad")
+        elif x["hum"] < U["hmin"]:
+            regulares.append("aire seco")
+        elif x["hum"] > 95:
+            regulares.append("rocío (humedad muy alta)")
         x["nota"] = "mala" if malos else "regular" if regulares else "buena"
         x["motivos"] = malos or regulares
         horas.append(x)
