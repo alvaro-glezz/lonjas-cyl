@@ -14,12 +14,31 @@ const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
 const WMS_PNOA = "https://www.ign.es/wms-inspire/pnoa-ma";
 const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es"]);
 const COBERTURAS = [["Elevacion4258_5", "MDT05 (IGN, 5 m, LiDAR PNOA)"], ["Elevacion4258_25", "MDT25 (IGN, 25 m)"]];
-const FORMATOS = ["application/asc", "image/tiff", "ArcGrid", "GeoTIFF"];
+const FORMATOS = ["application/asc", "ArcGrid", "GEOTIFFINT16"];   // comprobado 29-11-2026: asc da decímetros; INT16 solo metros enteros
 let formatoBueno = null;                              // se recuerda mientras la función siga caliente
+
+/* Claves de invitado: SOLO abren esta herramienta (nunca el panel ni el Estudio). Aquí va la huella scrypt, no la clave:
+   la clave (≈79 bits al azar) no está en el repositorio. Para cortar todos los accesos de invitados sin tocar código:
+   variable TERRENO_SIN_INVITADOS=1 en Vercel (y volver a desplegar). Para quitar uno: borrar su línea. */
+const INVITADOS = [
+  { nombre: "amigo-1", sal: "639cfd4c05f75e4e22ff9601aa9892ea", huella: "48b90751bccb3c177a4b801ecafea27c696a57848408ebd865060d86b879ce8a" },
+];
 
 function igual(a, b) {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+/** "dueño" (PANEL_CLAVE), "invitado" (clave de INVITADOS) o null. */
+function quienEs(dada, invitados = INVITADOS) {
+  const clave = process.env.PANEL_CLAVE || "";
+  if (clave.length >= 12 && igual(dada, clave)) return "dueño";
+  if (process.env.TERRENO_SIN_INVITADOS === "1" || !/^[a-z0-9-]{12,40}$/.test(dada)) return null;
+  for (const inv of invitados) {
+    const h = crypto.scryptSync(dada, Buffer.from(inv.sal, "hex"), 32, { N: 16384, r: 8, p: 1 });
+    if (igual(h.toString("hex"), inv.huella)) return "invitado";
+  }
+  return null;
 }
 
 async function traer(url, ms = 9000) {
@@ -81,13 +100,14 @@ async function manejador(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
   if (req.method !== "GET") return res.status(405).json({ error: "solo GET" });
-  const clave = process.env.PANEL_CLAVE || "";
-  const dada = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (clave.length < 12) return res.status(503).json({ error: "Falta la variable PANEL_CLAVE en Vercel" });
-  if (!igual(dada, clave)) {
+  const dada = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim().slice(0, 200);
+  const quien = quienEs(dada, module.exports._invitados || INVITADOS);
+  if (!quien) {
+    if ((process.env.PANEL_CLAVE || "").length < 12 && !dada) return res.status(503).json({ error: "Falta la variable PANEL_CLAVE en Vercel" });
     await new Promise(r => setTimeout(r, 600));
     return res.status(401).json({ error: "Contraseña incorrecta" });
   }
+  res.setHeader("X-Terreno-Acceso", quien === "dueño" ? "propietario" : "invitado");
   const q = req.query || Object.fromEntries(new URL(req.url, "http://x").searchParams);
   try {
     if (q.accion === "recinto") {

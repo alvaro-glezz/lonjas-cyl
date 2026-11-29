@@ -52,3 +52,15 @@ const hv = A.alturasLlenas(v), mv = new Uint8Array(441).fill(1), dv = A.drenaje(
 let mayor = 0; for (let k = 1; k < 441; k++) if (dv.acum[k] > dv.acum[mayor]) mayor = k;
 assert.strictEqual(mayor % 21, 10);
 console.log("terreno geometría: todo bien");
+
+/* Simplificación: un rectángulo con 400 puntos alineados queda en 4 y conserva el área */
+const lleno = [];
+for (let k = 0; k < 100; k++) lleno.push([-4.72 + dLon * k / 100, lat]);
+for (let k = 0; k < 100; k++) lleno.push([-4.72 + dLon, lat + dLat * k / 100]);
+for (let k = 0; k < 100; k++) lleno.push([-4.72 + dLon * (1 - k / 100), lat + dLat]);
+for (let k = 0; k < 100; k++) lleno.push([-4.72, lat + dLat * (1 - k / 100)]);
+const simple = G.paraEditar(lleno);
+assert.ok(simple.length <= 6, `quedan ${simple.length}`);
+assert.ok(Math.abs(G.area(simple) - G.area(lleno)) < 20);
+assert.ok(!G.autointersecta(simple));
+console.log("simplificación: todo bien");

@@ -18,18 +18,18 @@
 <header class="cab t-cab">
   <div><h1>Terreno y drenaje <span class="t-prueba">En pruebas · privado</span></h1>
     <p>Recintos SIGPAC, relieve LiDAR del IGN, curvas de nivel, escorrentía y lluvia en 3D</p></div>
-  <div class="controles"><span id="modo-datos" class="t-chip" hidden></span><a class="enlace" href="./">Panel</a>
+  <div class="controles"><span id="modo-datos" class="t-chip" hidden></span><a class="enlace" id="enlace-panel" href="./">Panel</a>
     <button type="button" class="sec" id="salir" hidden>Salir</button></div>
 </header>
 
 <form id="acceso" class="acceso" hidden>
   <h2 class="t-h2">Acceso privado</h2>
-  <p class="nota">Esta herramienta aún no está en la web: solo funciona con la contraseña del panel.</p>
-  <label>Contraseña del panel <input id="clave" type="password" autocomplete="current-password" required minlength="12"></label>
+  <p class="nota">Herramienta en pruebas, aún no publicada: entra con la contraseña o la clave de invitado que te han dado.</p>
+  <label>Contraseña o clave de invitado <input id="clave" type="password" autocomplete="current-password" required minlength="12"></label>
   <label class="recordar"><input id="recordar" type="checkbox"> Recordar en este dispositivo</label>
   <button type="submit">Entrar</button>
   <p id="acceso-error" class="error" role="alert"></p>
-  <button type="button" class="sec" id="simulado">Probar solo con relieve simulado</button>
+  <button type="button" class="sec" id="simulado">Probar sin clave (relieve simulado, sin datos reales)</button>
 </form>
 
 <main id="app" class="t-app" hidden>

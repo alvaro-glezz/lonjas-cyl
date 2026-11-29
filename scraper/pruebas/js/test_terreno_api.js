@@ -78,7 +78,8 @@ function tiff(cols, rows, vals, deflate = false) {
     api({ method: metodo, headers: { authorization: "Bearer " + clave }, query }, res);
   });
   delete process.env.PANEL_CLAVE;
-  assert.strictEqual((await llamar({ accion: "recinto" })).s, 503);
+  assert.strictEqual((await llamar({ accion: "recinto" }, "")).s, 503);
+  assert.strictEqual((await llamar({ accion: "recinto" })).s, 401);
   process.env.PANEL_CLAVE = "c".repeat(16);
   assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.7", lat: "41.6" }, "otra-clave-larga")).s, 401);
   assert.strictEqual(pedidas.length, 0);                                 // sin contraseña no se llama a nadie
@@ -97,6 +98,27 @@ function tiff(cols, rows, vals, deflate = false) {
   x = await llamar({ accion: "orto", caja: "-4.72,41.65,-4.71,41.66", ancho: "512", alto: "512" });
   assert.strictEqual(x.s, 200); assert.strictEqual(x.h["Content-Type"], "image/jpeg"); assert.ok(Buffer.isBuffer(x.b));
   assert.strictEqual((await llamar({ accion: "orto", caja: "-4.72,41.65,-4.71,41.66", ancho: "99999", alto: "5" })).s, 400);
+  /* Clave de invitado (huella de prueba, no la real) */
+  const crypto = require("crypto");
+  const sal = "00112233445566778899aabbccddeeff", invitada = "abcd-efgh-jkmn-pqrs";
+  api._invitados = [{ nombre: "prueba", sal, huella: crypto.scryptSync(invitada, Buffer.from(sal, "hex"), 32, { N: 16384, r: 8, p: 1 }).toString("hex") }];
+  x = await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, invitada);
+  assert.strictEqual(x.s, 200); assert.strictEqual(x.h["X-Terreno-Acceso"], "invitado");
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, "abcd-efgh-jkmn-pqrt")).s, 401);
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" })).h["X-Terreno-Acceso"], "propietario");
+  process.env.TERRENO_SIN_INVITADOS = "1";
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, invitada)).s, 401);
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" })).s, 200);   // el dueño sigue entrando
+  delete process.env.TERRENO_SIN_INVITADOS;
+  /* La clave de invitado NO abre el Estudio ni el panel de visitas */
+  for (const otra of ["estudio.js", "estadisticas.js"]) {
+    const f = require(path.join(raiz, otra));
+    const r2 = await new Promise(resolve => {
+      const res = { _s: 200, setHeader() {}, status(s) { this._s = s; return this; }, json(j) { resolve(this._s); return this; } };
+      f({ method: "GET", headers: { authorization: "Bearer " + invitada }, query: {} }, res);
+    });
+    assert.strictEqual(r2, 401, otra);
+  }
   assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es"].includes(u.hostname)));
   assert.ok(pedidas.every(u => !String(u).includes("c".repeat(16))));    // la contraseña nunca sale hacia fuera
   console.log("terreno: todo bien");

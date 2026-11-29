@@ -55,7 +55,9 @@ function arrancar(proveedor, simulado) {
   E.proveedor = proveedor; E.simulado = simulado;
   $("acceso").hidden = true; $("app").hidden = false; $("salir").hidden = false;
   $("modo-datos").hidden = false;
-  $("modo-datos").textContent = simulado ? "Datos simulados" : "Datos reales SIGPAC + IGN";
+  const invitado = !simulado && proveedor.acceso === "invitado";
+  $("modo-datos").textContent = simulado ? "Datos simulados" : invitado ? "Invitado · datos reales SIGPAC + IGN" : "Datos reales SIGPAC + IGN";
+  $("enlace-panel").hidden = simulado || invitado;
   $("modo-datos").classList.toggle("t-chip-aviso", simulado);
   iniciarMapa();
 }
@@ -72,7 +74,7 @@ function iniciarMapa() {
     { maxZoom: 20, maxNativeZoom: 19, attribution: "PNOA © IGN" }).addTo(mapa);
   const base = L.tileLayer(wmts("ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/png"),
     { maxZoom: 20, maxNativeZoom: 17, attribution: "IGN Base © IGN" });
-  const recintos = L.tileLayer.wms("https://sigpac-hubcloud.es/wms", { layers: "recinto", format: "image/png", transparent: true, minZoom: 15, maxZoom: 20, attribution: "SIGPAC © FEGA" });
+  const recintos = L.tileLayer.wms("https://sigpac-hubcloud.es/wms", { layers: "AU.Sigpac:recinto", version: "1.3.0", format: "image/png", transparent: true, minZoom: 15, maxZoom: 20, attribution: "SIGPAC © FEGA" });
   L.control.layers({ "Ortofoto PNOA": orto, "Mapa IGN": base }, { "Linderos SIGPAC (WMS)": recintos }, { position: "bottomright" }).addTo(mapa);
   L.control.scale({ imperial: false, position: "bottomleft" }).addTo(mapa);
 
@@ -146,7 +148,8 @@ function cancelarDibujo() {
 }
 
 function ponerZona(anillo, recinto) {
-  E.anillo = anillo.map(p => [...p]);
+  const limpio = recinto ? G.paraEditar(anillo) : anillo;
+  E.anillo = limpio.map(p => [...p]);
   E.sigpac = recinto;
   if (recinto) $("nombre").value = recinto.simulado ? "Recinto de prueba" : `Recinto ${refTexto(recinto.ref)}`;
   pintarPoligono();
@@ -164,6 +167,7 @@ function pintarPoligono(anilloTemporal) {
 
 function pintarAsas() {
   capaAsas.clearLayers();
+  if (E.anillo.length > 200) { estado(`Contorno de ${E.anillo.length} vértices: se analiza tal cual, pero no se puede editar a mano.`); return; }
   const icono = cls => L.divIcon({ className: cls, iconSize: cls === "t-vertice" ? [16, 16] : [12, 12] });
   E.anillo.forEach((p, i) => {
     const m = L.marker(aLatLng(p), { draggable: true, icon: icono("t-vertice"), keyboard: false, title: "Arrastra para mover · doble clic para quitar" }).addTo(capaAsas);
@@ -317,7 +321,7 @@ function pintarPanel() {
   dl.hidden = !r || r.simulado;
   if (r && !r.simulado) {
     const supSig = r.superficie === null ? null : (r.superficie > sup / 10000 * 50 ? r.superficie / 10000 : r.superficie);
-    const datos = [["Referencia", refTexto(r.ref)], ["Uso SIGPAC", r.uso || "—"], ["Superficie SIGPAC", supSig === null ? "—" : `${fmt(supSig, 4)} ha`],
+    const datos = [["Referencia", refTexto(r.ref)], ["Uso SIGPAC", r.uso || "—"], ["Superficie oficial SIGPAC", supSig === null ? "—" : `${fmt(supSig, 4)} ha`],
       ["Pendiente SIGPAC", r.pendiente === null ? "—" : `${fmt(r.pendiente > 100 ? r.pendiente / 10 : r.pendiente)} %`],
       ["Coef. regadío", r.regadio === null ? "—" : String(r.regadio)]];
     if (r.editado) datos.push(["Aviso", "polígono modificado a mano"]);

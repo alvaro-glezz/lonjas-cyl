@@ -16,6 +16,7 @@ export class ProveedorReal {
   async pedir(params, comoBlob = false, senal) {
     const r = await fetch(`${API}?${new URLSearchParams(params)}`, { headers: { authorization: "Bearer " + this.clave }, cache: "no-store", signal: senal });
     if (r.status === 401) throw new ErrorClave("Contraseña incorrecta");
+    if (r.headers.get("x-terreno-acceso")) this.acceso = r.headers.get("x-terreno-acceso");
     if (!r.ok) {
       const j = await r.json().catch(() => ({}));
       const e = new Error(j.error || `Error ${r.status}`);

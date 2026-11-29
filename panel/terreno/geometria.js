@@ -105,3 +105,39 @@ export function mascara(rejilla, anillo) {
 export const formatoArea = m2 => m2 >= 10000
   ? `${(m2 / 10000).toLocaleString("es-ES", { maximumFractionDigits: 2 })} ha`
   : `${Math.round(m2).toLocaleString("es-ES")} m²`;
+
+/** Quita vértices sobrantes (Douglas-Peucker) con una tolerancia en metros. Los recintos SIGPAC traen cientos de puntos casi alineados. */
+export function simplificar(anillo, tolM = 0.5) {
+  if (!anillo || anillo.length <= 4) return anillo;
+  const lat0 = anillo[0][1] * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110574;
+  const p = anillo.map(([x, y]) => [x * kx, y * ky]);
+  const guardar = new Uint8Array(p.length);
+  const dist = (q, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l)) : 0;
+    return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+  };
+  // se parte en dos tramos por el vértice más lejano al primero, para que el anillo cerrado no degenere
+  let lejos = 1;
+  for (let i = 1; i < p.length; i++) if (Math.hypot(p[i][0] - p[0][0], p[i][1] - p[0][1]) > Math.hypot(p[lejos][0] - p[0][0], p[lejos][1] - p[0][1])) lejos = i;
+  const pila = [[0, lejos], [lejos, p.length]];
+  guardar[0] = guardar[lejos] = 1;
+  while (pila.length) {
+    const [a, b] = pila.pop(), pb = p[b % p.length];
+    let max = 0, idx = -1;
+    for (let i = a + 1; i < b; i++) { const d = dist(p[i], p[a], pb); if (d > max) { max = d; idx = i; } }
+    if (idx >= 0 && max > tolM) { guardar[idx] = 1; pila.push([a, idx], [idx, b]); }
+  }
+  const r = anillo.filter((_, i) => guardar[i]);
+  return r.length >= 3 ? r : anillo;
+}
+
+/** Simplifica lo justo para que el contorno se pueda editar a mano (≤ maxV vértices). */
+export function paraEditar(anillo, maxV = 150) {
+  let r = anillo;
+  for (const tol of [0.25, 0.5, 1, 2]) {
+    r = simplificar(anillo, tol);
+    if (r.length <= maxV && !autointersecta(r)) return r;
+  }
+  return autointersecta(r) ? anillo : r;
+}
