@@ -40,3 +40,29 @@ def test_boe():
                                                                  "item": {"identificador": "BOE-A-2026-4", "titulo": "Ceses", "url_html": "x"}}}]}]}}}
     filas = n.leer_boe(j, date(2026, 11, 28))
     assert [f["url"] for f in filas] == ["https://boe/1"] and filas[0]["tema"] == "Ayudas y PAC"
+
+
+def test_filtro_quita_ruido():
+    import normativa as n
+    ruido = [
+        "RESOLUCIÓN de 3 de noviembre, por la que se hace pública la declaración de impacto ambiental de una explotación porcina",
+        "ANUNCIO relativo a la ocupación temporal de la vía pecuaria «Cañada Real»",
+        "Resolución por la que se publica el Convenio con la Comunidad Foral de Navarra en materia de sanidad animal",
+        "ANUNCIO por el que se da publicidad a la relación de personas beneficiarias de las ayudas agroambientales",
+        "ORDEN MAE/1170/2026, por la que se declaran de utilidad pública y se incluyen en el monte «X» unas parcelas",
+    ]
+    for t in ruido:
+        assert n.tema(t) is None, t
+    buenos = [
+        "Real Decreto 1059/2026, por el que se modifica el Real Decreto 1047/2022 de ayudas de la PAC",
+        "Orden APA/1265/2026, por la que se definen los bienes y los rendimientos asegurables del seguro de cultivos herbáceos",
+    ]
+    for t in buenos:
+        assert n.tema(t), t
+
+
+def test_sigue_valido_descarta_otros_que_no_son_de_agricultura():
+    import normativa as n
+    it = {"titulo": "RESOLUCIÓN de la Dirección General de Tributos sobre la tasa de explotaciones agrarias",
+          "organismo": "Consejería de Economía y Hacienda", "rango": "RESOLUCIÓN"}
+    assert n.sigue_valido(it) is (n.tema(it["titulo"]) not in (None, "Otros asuntos agrarios"))

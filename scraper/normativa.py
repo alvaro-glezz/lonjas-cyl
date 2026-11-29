@@ -96,7 +96,7 @@ TEMAS = [
                                    r"gripe aviar|influenza aviar|peste porcina|bienestar animal|porcino|bovino|ovino|caprino|explotaciones ganaderas|"
                                    r"identificacion animal|trashumancia|pastos"),
     ("Fitosanitarios y sanidad vegetal", r"fitosanitari|sanidad vegetal|plaga|xylella|langosta|topillo|cuaderno de explotacion|siex"),
-    ("Regadío y agua", r"regadio|riego|comunidad de regantes|hidrograf|embalse|aguas? (superficiales|subterraneas)"),
+    ("Regadío y agua", r"modernizacion de regadio|regadios?\b.*(ayuda|plan|obras de interes)|comunidades? de regantes|regadio social"),
     ("Concentración parcelaria", r"concentracion parcelaria|reemplazo"),
     ("Desarrollo rural", r"desarrollo rural|leader|grupos de accion local|zonas rurales"),
     ("Industria y mercados agrarios", r"lonja|mercados? de productos agrarios|cooperativa|industria agroalimentaria|denominacion de origen|"
@@ -104,12 +104,29 @@ TEMAS = [
 ]
 AGRARIO = r"agrari|agricol|agricult|ganad|rural|explotacion|cultivo|cosecha|forestal|montes? |regadio|fitosanit|veterinar|pecuari|semilla|abono|fertiliz"
 EXCLUIR = r"oposicion|concurso de traslados|nombramiento|nombra |cese |proceso selectivo|bolsa de empleo|plazas? de personal|pesca maritima|" \
-          r"buques?|caladero|acuicultura marina|flota pesquera|puertos? pesquer"
+          r"buques?|caladero|acuicultura marina|flota pesquera|puertos? pesquer|recursos pesqueros|impacto ambiental|informe ambiental|" \
+          r"autorizacion ambiental|cambio de titularidad|vias? pecuarias?|suelo rustico|sondeo|catalogacion|utilidad publica|recurso interpuesto|universidad|agregacion de parcelas|" \
+          r"correccion de errores|confederacion hidrografica|emplazamiento|recurso contencioso|actas previas|expropiacion|" \
+          r"relacion de personas beneficiarias|decaen|convenio|adenda|icex|consorcio|aprobacion inicial|tramite de audiencia de|" \
+          r"normas urbanisticas|estudio de detalle|evaluacion ambiental|plan de restauracion|explotacion minera|aprovechamiento cinegetico|coto"
 
 
 def _norm(t: str) -> str:
     import unicodedata
     return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+
+def sigue_valido(it: dict) -> bool:
+    """Vuelve a pasar el filtro a lo guardado en ejecuciones anteriores (por si el filtro ha cambiado)."""
+    import re
+    t = tema(it.get("titulo", ""))
+    if not t:
+        return False
+    it["tema"] = t
+    if t == "Otros asuntos agrarios":
+        org, rango = _norm(it.get("organismo", "")), _norm(it.get("rango", ""))
+        return bool(re.search(r"agricultura", org) and re.match(r"(ley|decreto|orden|real decreto)", rango or _norm(it["titulo"])))
+    return True
 
 
 def tema(titulo: str) -> str | None:
@@ -145,15 +162,18 @@ def leer_bocyl(texto: str, desde: date) -> list[dict]:
             continue
         if f < desde:
             continue
+        sec = _norm(fila[i_sec]) if i_sec is not None else ""
         sub = _norm(fila[i_sub]) if i_sub is not None else ""
-        if "autoridades y personal" in sub:
-            continue
+        if not sec.startswith("i. ") or not (sub.startswith("a.") or sub.startswith("c.")):
+            continue                       # solo disposiciones generales y otras disposiciones de la Junta
         titulo, org = fila[i_tit].strip(), fila[i_org].strip()
         t = tema(titulo)
         es_agri = "agricultura" in _norm(org)
-        if not t and not es_agri:
+        rango = _norm(fila[i_rango]) if i_rango is not None else ""
+        if t == "Otros asuntos agrarios" and not (es_agri and re.match(r"(ley|decreto|orden)", rango)
+                                                  and re.search(r"ayuda|subvencion|convoca|regula|bases|establece|aprueba", _norm(titulo))):
             continue
-        if not t and es_agri and re.search(EXCLUIR, _norm(titulo)):
+        if not t:
             continue
         url = (fila[i_html] if i_html is not None and len(fila) > i_html else "") or (fila[i_pdf] if i_pdf is not None and len(fila) > i_pdf else "")
         out.append({"fecha": f.isoformat(), "boletin": "BOCYL", "titulo": titulo[:400], "organismo": org.title()[:120],
@@ -182,20 +202,23 @@ def leer_boe(j: dict, fecha: date) -> list[dict]:
     out = []
     for seccion, depto, it in _items_boe(j):
         s, d = _norm(seccion), _norm(depto)
-        if "autoridades y personal" in s or "anuncios" in s or "administracion de justicia" in s:
-            continue
+        if not (s.startswith("i.") or s.startswith("iii.")):
+            continue                       # disposiciones generales y otras disposiciones
         titulo = str(it.get("titulo", "")).strip()
         t = tema(titulo)
         es_mapa = "agricultura, pesca y alimentacion" in d
         if not t and not es_mapa:
             continue
+        import re
+        tn = _norm(titulo)
         if es_mapa and not t:
-            import re
-            if re.search(EXCLUIR, _norm(titulo)) or re.search(r"\bpesc", _norm(titulo)):
+            if re.search(EXCLUIR, tn) or re.search(r"\bpesc|convenio|marino|marisq", tn):
                 continue
             t = "Otros asuntos agrarios"
-        if not es_mapa and "castilla y leon" not in _norm(titulo) and t == "Otros asuntos agrarios":
-            continue                       # de otros ministerios, solo lo claramente agrario
+        if t == "Otros asuntos agrarios" and not (es_mapa and re.search(r"real decreto|^orden|^ley", tn)):
+            continue                       # «otros»: solo normas del Ministerio de Agricultura
+        if re.search(r"convenio|adenda", tn) and "castilla y leon" not in tn:
+            continue
         pdf = it.get("url_pdf")
         url = it.get("url_html") or (pdf.get("texto", "") if isinstance(pdf, dict) else pdf) or ""
         out.append({"fecha": fecha.isoformat(), "boletin": "BOE", "titulo": titulo[:400], "organismo": depto.title()[:120],
@@ -207,7 +230,8 @@ def actualizar(hoy: date | None = None) -> dict:
     hoy = hoy or date.today()
     desde = hoy - timedelta(days=DIAS)
     previo = json.loads(SALIDA.read_text(encoding="utf-8")) if SALIDA.is_file() else {"items": []}
-    items = {it["url"] or it["titulo"]: it for it in previo.get("items", []) if it.get("fecha", "") >= desde.isoformat()}
+    items = {it["url"] or it["titulo"]: it for it in previo.get("items", [])
+             if it.get("fecha", "") >= desde.isoformat() and sigue_valido(it)}
     r = bajar(BOCYL_CSV)
     r.raise_for_status()
     bocyl = leer_bocyl(r.content.decode("cp1252", errors="replace"), desde)
