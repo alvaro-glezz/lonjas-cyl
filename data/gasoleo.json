@@ -1,5 +1,5 @@
 {
- "fecha": "2026-11-29T19:59",
+ "fecha": "2026-11-29T20:04",
  "fuente": "Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de gasolineras)",
  "fuente_url": "https://geoportalgasolineras.es/geoportal-instalaciones/Inicio",
  "unidad": "€/l",
@@ -68,7 +68,7 @@
    "nombre": "Álava",
    "cyl": false,
    "n": 16,
-   "media": 1.653,
+   "media": 1.652,
    "mediana": 1.689,
    "min": 1.459,
    "max": 1.749,
@@ -1002,7 +1002,7 @@
     {
      "id": "5043",
      "nombre": "Galp",
-     "precio": 1.594,
+     "precio": 1.589,
      "municipio": "Valle de Losa",
      "direccion": "Carretera Bu-550 Km. 27",
      "localidad": "Quincoces de Yuso",
@@ -1151,8 +1151,8 @@
    "nombre": "Cádiz",
    "cyl": false,
    "n": 32,
-   "media": 1.621,
-   "mediana": 1.659,
+   "media": 1.62,
+   "mediana": 1.657,
    "min": 1.35,
    "max": 1.762,
    "descartados": 0,
@@ -1282,7 +1282,7 @@
     {
      "id": "3499",
      "nombre": "Galp",
-     "precio": 1.464,
+     "precio": 1.459,
      "municipio": "Nules",
      "direccion": "Carretera Cv226 Km. 26,6",
      "localidad": "Nules",
@@ -1527,7 +1527,7 @@
     {
      "id": "1636",
      "nombre": "Galp",
-     "precio": 1.484,
+     "precio": 1.479,
      "municipio": "La Jonquera",
      "direccion": "Carretera N-ii Km. 774",
      "localidad": "La Jonquera",
@@ -2240,14 +2240,14 @@
    "n": 51,
    "media": 1.644,
    "mediana": 1.615,
-   "min": 1.474,
+   "min": 1.469,
    "max": 1.798,
    "descartados": 0,
    "baratas": [
     {
      "id": "543",
      "nombre": "Galp",
-     "precio": 1.474,
+     "precio": 1.469,
      "municipio": "Lourenzá",
      "direccion": "Carretera N-634 Km. 578",
      "localidad": "Lourenza (casco Urbano)",
@@ -2288,7 +2288,7 @@
    "cyl": false,
    "n": 42,
    "media": 1.653,
-   "mediana": 1.675,
+   "mediana": 1.674,
    "min": 1.469,
    "max": 1.769,
    "descartados": 0,
@@ -3079,8 +3079,8 @@
    "nombre": "Segovia",
    "cyl": true,
    "n": 20,
-   "media": 1.609,
-   "mediana": 1.619,
+   "media": 1.608,
+   "mediana": 1.614,
    "min": 1.372,
    "max": 1.795,
    "descartados": 0,
@@ -3234,7 +3234,7 @@
     {
      "id": "6177",
      "nombre": "Galp",
-     "precio": 1.619,
+     "precio": 1.614,
      "municipio": "Villacastín",
      "direccion": "Autopista A6 Km. 0",
      "localidad": "Villacastin",
@@ -3246,7 +3246,7 @@
     {
      "id": "6401",
      "nombre": "Galp",
-     "precio": 1.619,
+     "precio": 1.614,
      "municipio": "Villacastín",
      "direccion": "Autopista A6 Km. 0",
      "localidad": "Villacastin",
@@ -3647,18 +3647,6 @@
      "lon": -3.82825
     },
     {
-     "id": "4388",
-     "nombre": "Hnos.fernandez",
-     "precio": 1.39,
-     "municipio": "Mora",
-     "direccion": "CL/ TOLEDO 85 (C-400 km 30,7)",
-     "localidad": "Mora",
-     "cp": "45400",
-     "horario": "L-V: 06:00-21:00; S: 08:00-21:00; D: 08:00-14:00",
-     "lat": 39.689194,
-     "lon": -3.77725
-    },
-    {
      "id": "4384",
      "nombre": "Hnos.fernandez",
      "precio": 1.39,
@@ -3669,6 +3657,18 @@
      "horario": "L-D: 24H",
      "lat": 39.678028,
      "lon": -3.774583
+    },
+    {
+     "id": "4388",
+     "nombre": "Hnos.fernandez",
+     "precio": 1.39,
+     "municipio": "Mora",
+     "direccion": "CL/ TOLEDO 85 (C-400 km 30,7)",
+     "localidad": "Mora",
+     "cp": "45400",
+     "horario": "L-V: 06:00-21:00; S: 08:00-21:00; D: 08:00-14:00",
+     "lat": 39.689194,
+     "lon": -3.77725
     }
    ]
   },
