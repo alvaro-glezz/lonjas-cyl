@@ -30,3 +30,16 @@ jobs:
       - name: Muestra de las fuentes
         if: inputs.modo == 'muestra'
         run: python scraper/normativa.py --muestra
+      - name: Actualizar data/normativa.json
+        if: inputs.modo != 'muestra'
+        run: python scraper/normativa.py
+      - name: Guardar
+        if: inputs.modo != 'muestra'
+        run: |
+          git config user.name "lonjas-bot"
+          git config user.email "lonjas-bot@users.noreply.github.com"
+          git add data/normativa.json
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git commit -m "Normativa agraria: $(date -u +%F)"
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep $((i * 10)); done
+          exit 1
