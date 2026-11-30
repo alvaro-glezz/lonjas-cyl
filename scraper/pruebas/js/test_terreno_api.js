@@ -70,6 +70,8 @@ function tiff(cols, rows, vals, deflate = false) {
       return resp(200, "image/tiff", tiff(2, 2, [700, 701, 702, 703]));
     }
     if (u.hostname === "www.ign.es") return resp(200, "image/jpeg", "\xff\xd8jpeg");
+    if (u.hostname === "archive-api.open-meteo.com") return resp(200, "application/json", JSON.stringify({ latitude: 41.65, longitude: -4.72,
+      daily: { time: ["2025-06-01", "2025-06-02", "2025-06-03"], et0_fao_evapotranspiration: [5.12, null, 6.3], precipitation_sum: [0, 12.4, -3] } }));
     throw new Error("host inesperado " + u.hostname);
   };
   const llamar = (query, clave = "c".repeat(16), metodo = "GET") => new Promise(resolve => {
@@ -98,6 +100,14 @@ function tiff(cols, rows, vals, deflate = false) {
   x = await llamar({ accion: "orto", caja: "-4.72,41.65,-4.71,41.66", ancho: "512", alto: "512" });
   assert.strictEqual(x.s, 200); assert.strictEqual(x.h["Content-Type"], "image/jpeg"); assert.ok(Buffer.isBuffer(x.b));
   assert.strictEqual((await llamar({ accion: "orto", caja: "-4.72,41.65,-4.71,41.66", ancho: "99999", alto: "5" })).s, 400);
+  x = await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2025-06-01", hasta: "2025-06-03" });
+  assert.strictEqual(x.s, 200); assert.deepStrictEqual(x.j.fechas, ["2025-06-01", "2025-06-02", "2025-06-03"]);
+  assert.deepStrictEqual(x.j.et0, [5.12, null, 6.3]); assert.deepStrictEqual(x.j.lluvia, [0, 12.4, null], "valores imposibles → hueco");
+  assert.strictEqual(pedidas.at(-1).searchParams.get("daily"), "et0_fao_evapotranspiration,precipitation_sum");
+  assert.strictEqual((await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2025-02-30", hasta: "2025-06-03" })).s, 400, "30 de febrero");
+  assert.strictEqual((await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2023-01-01", hasta: "2025-06-03" })).s, 400, "más de 400 días");
+  assert.strictEqual((await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2099-01-01", hasta: "2099-02-01" })).s, 400, "futuro");
+  assert.ok(T.leerFechas("2025-06-03", "2025-06-01") === null && T.leerFechas("2025-6-1", "2025-06-03") === null);
   /* Clave de invitado (huella de prueba, no la real) */
   const crypto = require("crypto");
   const sal = "00112233445566778899aabbccddeeff", invitada = "abcd-efgh-jkmn-pqrs";
@@ -119,7 +129,7 @@ function tiff(cols, rows, vals, deflate = false) {
     });
     assert.strictEqual(r2, 401, otra);
   }
-  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es"].includes(u.hostname)));
+  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com"].includes(u.hostname)));
   assert.ok(pedidas.every(u => !String(u).includes("c".repeat(16))));    // la contraseña nunca sale hacia fuera
   console.log("terreno: todo bien");
 })().catch(e => { console.error(e); process.exit(1); });

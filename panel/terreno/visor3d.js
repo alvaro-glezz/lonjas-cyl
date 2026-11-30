@@ -207,9 +207,12 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura, riego = null
   }
 
   let cuadro = 0;
+  // El agua acumulada se va secando a ritmo constante por segundo, no por cuadro: igual en pantallas de 60 y de 144 Hz.
+  let secadoPendiente = 0;
   function pintarAgua() {
+    const factor = Math.pow(0.9985, secadoPendiente * 10); secadoPendiente = 0;
     let tope = 0.0001;
-    for (let k = 0; k < n; k++) { agua[k] *= 0.9985; if (agua[k] > tope) tope = agua[k]; }
+    for (let k = 0; k < n; k++) { agua[k] *= factor; if (agua[k] > tope) tope = agua[k]; }
     const escala = Math.max(1.5, tope * 0.6);
     for (let k = 0; k < n; k++) colAgua[k * 4 + 3] = Math.min(0.85, agua[k] / escala);
     geoAgua.attributes.color.needsUpdate = true;
@@ -237,7 +240,7 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura, riego = null
     raf = requestAnimationFrame(bucle);
     const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
     if (estado.lluvia) { moverBrazo(dt); pasoGotas(dt); } else if (piv && !piv.dibujado) { moverBrazo(0); piv.dibujado = true; }
-    if (estado.lluvia && ++cuadro % 6 === 0) pintarAgua();
+    if (estado.lluvia) { secadoPendiente += dt; if (++cuadro % 6 === 0) pintarAgua(); }
     controles.update();
     renderer.render(escena, camara);
   }

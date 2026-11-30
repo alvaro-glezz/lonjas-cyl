@@ -5,6 +5,8 @@
      GET ?accion=referencia&ref=47:900:0:0:1:23:1        Recinto SIGPAC por su referencia
      GET ?accion=mdt&caja=w,s,e,n&cols=120&rows=90       Malla de elevación MDT del IGN (5 m, o 25 m de reserva)
      GET ?accion=orto&caja=w,s,e,n&ancho=1024&alto=768   Ortofoto PNOA (JPEG) para la textura 3D
+     GET ?accion=clima&lon=-4.72&lat=41.65&desde=2025-04-01&hasta=2025-10-31
+                                                         ET0 FAO-56 y lluvia diarias (Open-Meteo, reanálisis ERA5)
    Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
 const crypto = require("crypto");
 const T = require("./_terreno");
@@ -12,7 +14,8 @@ const T = require("./_terreno");
 const SIGPAC = "https://sigpac-hubcloud.es/servicioconsultassigpac/query";
 const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
 const WMS_PNOA = "https://www.ign.es/wms-inspire/pnoa-ma";
-const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es"]);
+const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com"]);
+const CLIMA = "https://archive-api.open-meteo.com/v1/archive";
 const COBERTURAS = [["Elevacion4258_5", "MDT05 (IGN, 5 m, LiDAR PNOA)"], ["Elevacion4258_25", "MDT25 (IGN, 25 m)"]];
 const FORMATOS = ["application/asc", "ArcGrid", "GEOTIFFINT16"];   // comprobado 29-11-2026: asc da decímetros; INT16 solo metros enteros
 let formatoBueno = null;                              // se recuerda mientras la función siga caliente
@@ -140,6 +143,19 @@ async function manejador(req, res) {
       res.setHeader("Content-Type", r.tipo.split(";")[0]);
       res.setHeader("Cache-Control", "private, max-age=3600");
       return res.status(200).send(r.buf);
+    }
+    if (q.accion === "clima") {
+      const lon = Number(q.lon), lat = Number(q.lat), fechas = T.leerFechas(q.desde, q.hasta);
+      if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
+      if (!fechas) return res.status(400).json({ error: "Fechas no válidas (AAAA-MM-DD, desde 1950, máximo 400 días)" });
+      const p = new URLSearchParams({ latitude: lat.toFixed(4), longitude: lon.toFixed(4), start_date: fechas[0], end_date: fechas[1],
+        daily: "et0_fao_evapotranspiration,precipitation_sum", timezone: "Europe/Madrid" });
+      const r = await traer(`${CLIMA}?${p}`, 12000);
+      let datos;
+      try { datos = JSON.parse(r.buf.toString("utf8")); } catch { throw new Error("Open-Meteo devolvió algo que no es JSON"); }
+      if (!r.ok) throw new Error(`Open-Meteo respondió ${r.estado}${datos && datos.reason ? `: ${String(datos.reason).slice(0, 120)}` : ""}`);
+      res.setHeader("Cache-Control", "private, max-age=21600");
+      return res.status(200).json(T.normalizarClima(datos));
     }
     return res.status(400).json({ error: "Acción desconocida" });
   } catch (e) {

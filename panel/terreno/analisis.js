@@ -130,12 +130,13 @@ export function curvas(rejilla, h, masc, paso) {
   return { menores, mayores };
 }
 
-/* ───────── Drenaje (D8) ───────── */
+/* ───────── Recorrido del agua por la superficie (D8) ─────────
+   Ojo: es escorrentía superficial siguiendo la pendiente, NO el drenaje profundo del suelo (ese está en balance.js). */
 
 const VEC = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
 /** Dirección de bajada (índice destino o -1) y área drenada (en celdas) de cada celda de la máscara. */
-export function drenaje(rejilla, h, masc) {
+export function flujoSuperficial(rejilla, h, masc) {
   const { cols, rows } = rejilla, { dx, dy } = celdaM(rejilla);
   const n = cols * rows, baja = new Int32Array(n).fill(-1), acum = new Float32Array(n);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
@@ -176,3 +177,6 @@ export function puntosBajos(rejilla, h, masc, d) {
   return lista.sort((a, b) => d.acum[b] - d.acum[a]).slice(0, 12)
     .map(k => { const [lon, lat] = centroCelda(rejilla, k % rejilla.cols, Math.floor(k / rejilla.cols)); return { lat, lon, celdas: d.acum[k], altura: h[k] }; });
 }
+
+/** Nombre antiguo, se mantiene por compatibilidad. */
+export const drenaje = flujoSuperficial;

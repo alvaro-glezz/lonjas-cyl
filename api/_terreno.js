@@ -258,4 +258,31 @@ function leerReferencia(t) {
   return v;
 }
 
-module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia };
+/* ───────── Clima diario (Open-Meteo archive) ───────── */
+const FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
+function fechaUTC(txt) {
+  const m = FECHA.exec(String(txt || ""));
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
+}
+/** Rango de fechas válido para el archivo histórico: [desde, hasta] como texto, o null. */
+function leerFechas(desde, hasta, hoy = new Date()) {
+  const a = fechaUTC(desde), b = fechaUTC(hasta);
+  if (!a || !b || b < a || a.getUTCFullYear() < 1950) return null;
+  if ((b - a) / 864e5 > 400 || b > hoy) return null;
+  return [desde, hasta];
+}
+/** Deja solo lo que usa el balance: fechas, ET0 (mm) y lluvia (mm); los huecos quedan como null. */
+function normalizarClima(datos) {
+  const d = (datos && datos.daily) || {};
+  const fechas = Array.isArray(d.time) ? d.time.filter(t => FECHA.test(t)) : [];
+  const num = v => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 500 ? Math.round(v * 100) / 100 : null);
+  const et0 = fechas.map((_, i) => num((d.et0_fao_evapotranspiration || [])[i]));
+  const lluvia = fechas.map((_, i) => num((d.precipitation_sum || [])[i]));
+  if (!fechas.length) throw new Error("Open-Meteo no devolvió días");
+  return { fechas, et0, lluvia, fuente: "Open-Meteo (reanálisis ERA5/ERA5-Land)", lat: datos.latitude, lon: datos.longitude };
+}
+
+module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia,
+  leerFechas, normalizarClima };

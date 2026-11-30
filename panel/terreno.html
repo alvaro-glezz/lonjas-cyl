@@ -161,13 +161,16 @@
         </fieldset>
 
         <fieldset class="t-grupo-campos">
-          <label class="t-campo">Presión (bar) <input id="rg-presion" type="number" min="0.3" max="8" step="0.1" value="3.8"></label>
+          <label class="t-campo"><span id="rg-presion-txt">Presión en la toma (bar)</span> <input id="rg-presion" type="number" min="0.3" max="8" step="0.1" value="4.5"></label>
           <label class="t-check t-campo"><input type="checkbox" id="rg-regulador"> <span id="rg-regulador-txt">Regulador en cada lateral</span></label>
+          <label class="t-campo solo-lineas" id="fila-regulada">Presión regulada (bar) <input id="rg-regulada" type="number" min="0.3" max="6" step="0.1" value="3.5"></label>
+          <label class="t-campo solo-lineas">Caudal disponible en la toma (m³/h) <input id="rg-qdisp" type="number" min="1" max="5000" step="1" value="150"></label>
+          <label class="t-campo solo-lineas">Tubería principal <select id="rg-red"></select></label>
           <label class="t-campo solo-lineas">Lateral máx. (m) <input id="rg-lmax" type="number" min="10" max="400" step="1" value="108"></label>
           <label class="t-campo solo-lineas">Entra el agua por <select id="rg-entrada"><option value="alto">el extremo alto</option><option value="bajo">el extremo bajo</option><option value="centro">el centro</option></select></label>
           <label class="t-campo t-ancho2 solo-lineas">Orientación de las líneas (0° = este–oeste, 90° = norte–sur) <output id="rg-ang-o">0°</output><input id="rg-ang" type="range" min="0" max="179" step="1" value="0"></label>
           <label class="t-campo">Suelo <select id="rg-suelo"></select></label>
-          <label class="t-campo">Dosis (mm) <input id="rg-dosis" type="number" min="1" max="100" step="1" value="20"></label>
+          <label class="t-campo">Dosis neta (mm) <input id="rg-dosis" type="number" min="1" max="100" step="1" value="20"></label>
         </fieldset>
         <div class="t-fila">
           <button type="button" class="sec" id="rg-toma">⊕ Mover toma</button>
@@ -183,6 +186,38 @@
         <div class="t-fila"><button type="button" id="rg-3d">Ver el riego en 3D</button><button type="button" class="sec" id="rg-quitar">Quitar</button></div>
       </div>
       <p class="nota">Modelo orientativo con datos típicos de catálogo: sirve para comparar marcos, presiones y emisores sobre el relieve real, no para dimensionar una instalación.</p>
+    </section>
+
+    <section class="caja" id="balance" hidden>
+      <div class="caja-cab"><h2>Balance de la campaña</h2><span class="t-chip">Fase 3</span></div>
+      <p class="nota">Agua del suelo día a día (método FAO-56) con el tiempo real de esta parcela y la instalación que acabas de simular: cuándo regar, cuánto y con qué pérdidas.</p>
+      <form id="f-balance" class="t-form" novalidate>
+        <label class="t-campo">Cultivo <select id="bl-cultivo"></select></label>
+        <label class="t-campo">Siembra o brotación <input id="bl-siembra" type="date"></label>
+        <label class="t-campo t-ancho2">Cómo se riega <select id="bl-estrategia">
+          <option value="rellenar">Al agotar el agua fácil, hasta capacidad de campo</option>
+          <option value="fija">Al agotar el agua fácil, con la dosis neta del simulador</option>
+          <option value="secano">Sin regar (secano, para comparar)</option>
+        </select></label>
+        <label class="t-campo">Horas de riego al día (máx.) <input id="bl-horas" type="number" min="1" max="24" step="1" value="20"></label>
+        <label class="t-campo">Suelo al empezar <select id="bl-inicial"><option value="0">A capacidad de campo</option><option value="0.5">A media reserva</option><option value="1">Seco</option></select></label>
+        <button type="submit" class="t-ancho" id="bl-calcular">Calcular balance</button>
+      </form>
+      <div id="bl-res" hidden>
+        <p class="nota" id="bl-fuente"></p>
+        <div class="tiles t-tiles" id="bl-metricas"></div>
+        <div class="t-grafico">
+          <canvas id="bl-grafico" height="220" role="img" aria-describedby="bl-grafico-txt"></canvas>
+          <div class="t-tip" id="bl-tip" hidden></div>
+        </div>
+        <div class="t-ley-bal" id="bl-leyenda">
+          <span><i class="t-ley-linea"></i>Agua útil en las raíces</span><span><i class="t-ley-trazos"></i>Umbral de riego</span>
+          <span><i class="t-ley-lluvia"></i>Lluvia que entra</span><span><i class="t-ley-riego"></i>Riego neto</span><span><i class="t-ley-estres"></i>Días con estrés</span>
+        </div>
+        <p class="nota" id="bl-grafico-txt"></p>
+        <ul class="t-avisos" id="bl-avisos"></ul>
+        <details class="t-tabla"><summary>Tabla por meses</summary><div id="bl-tabla"></div></details>
+      </div>
     </section>
 
     <p id="error" class="error t-error" role="alert"></p>

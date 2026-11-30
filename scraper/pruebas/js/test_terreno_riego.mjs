@@ -29,6 +29,7 @@ const ctx = R.crearContexto(rejilla, relieve(0), toma);
 const traz = R.trazar(anillo, ctx, { angulo: 0, sepLineas: 18, sepEmisor: 18, lMax: 300, alimentacion: "alto" });
 const t0 = traz.tramos[Math.floor(traz.tramos.length / 2)];
 const r0 = R.resolverTramo(t0, 35, 35.2, H => R.aspersorA(R.ASPERSORES.imp44, H).q);
+assert.ok(r0.convergido && r0.iteraciones < 200, "el lateral converge");
 for (let i = 1; i < r0.H.length; i++) assert.ok(r0.H[i] <= r0.H[i - 1] + 1e-9, "la presión baja a lo largo del lateral llano");
 assert.ok(Math.abs(r0.Qin - r0.q.reduce((s, x) => s + x, 0)) < 1e-6);
 
@@ -43,7 +44,26 @@ assert.ok(asp({ viento: 6 }).metricas.cu < a18.metricas.cu - 5);
 const baja = asp({ presion: 1.6 });
 assert.ok(baja.metricas.cu < 70 && baja.avisos.some(t => /fuera de su rango/.test(t)));
 assert.ok(asp({ suelo: R.SUELOS.arcilloso }).avisos.some(t => /infiltración/.test(t)), "4,7 mm/h > 3 mm/h del arcilloso");
-assert.ok(Math.abs(a18.metricas.tiempo - 20 / a18.metricas.pluviometria) < 1e-9);
+// dosis neta → bruta con la eficiencia de aplicación; el tiempo sale de la bruta y de lo que sale de los aspersores
+const m18 = a18.metricas;
+assert.ok(m18.ea > 0.5 && m18.ea < 1, `Ea ${m18.ea}`);
+assert.ok(Math.abs(m18.dosisBruta - 20 / m18.ea) < 1e-9 && Math.abs(m18.tiempo - m18.dosisBruta / m18.pluvBruta) < 1e-9);
+assert.ok(m18.pluvBruta > m18.pluviometria, "parte del agua se evapora en el aire");
+assert.ok(Math.abs(m18.ea - (1 - m18.pea / 100) * (1 - m18.escorrentia) * m18.du / 100) < 1e-9, "Ea = (1 − evap.)(1 − escorrentía)·DU");
+assert.strictEqual(m18.turnos, 1); assert.strictEqual(m18.tiempoTotal, m18.tiempo);
+// red principal: poco caudal disponible → turnos; tubo estrecho → pérdida que baja la presión
+const conRed = asp({ red: { caudal: 10, di: 141 } });
+assert.ok(conRed.metricas.turnos === Math.ceil(m18.caudalTotal / 10 - 1e-9) && conRed.metricas.turnos > 1, `turnos ${conRed.metricas.turnos}`);
+assert.ok(Math.abs(conRed.metricas.tiempoTotal - conRed.metricas.tiempo * conRed.metricas.turnos) < 1e-9);
+const redFina = asp({ regulador: false, presion: 3.8, red: { caudal: 500, di: 50 } });
+assert.ok(redFina.metricas.perdidaRed > 0.3 && redFina.metricas.presionMedia < asp({ regulador: false, presion: 3.8 }).metricas.presionMedia);
+assert.ok(R.perdidaRed(0, 300, 50000, 141) === 0 && R.perdidaRed(300, 300, 50000, 141) > R.perdidaRed(150, 300, 50000, 141));
+// regulador: la presión en la toma es la de la red y la regulada es otra; si no llega, el regulador no puede subirla
+const reg = asp({ presion: 4.5, presionRegulada: 3.5 });
+assert.ok(Math.abs(reg.metricas.presionMax - 3.5) < 0.05, `regulada ${reg.metricas.presionMax}`);
+const tramoX = { entrada: { z: 800 } }, tomaX = { z: 800 };
+assert.strictEqual(R.presionEntrada(tramoX, { presion: 4.5, presionRegulada: 3.5, regulador: true }, tomaX), 3.5 * R.BAR);
+assert.ok(R.presionEntrada(tramoX, { presion: 3.6, presionRegulada: 3.5, regulador: true }, tomaX) < 3.5 * R.BAR, "sin margen el regulador no llega a la consigna");
 /* Sin regulador y con pendiente, la presión depende de la cota respecto a la toma */
 const sinReg = asp({ regulador: false, presion: 3.8 }, relieve(0.03));
 assert.ok(sinReg.metricas.presionMax - sinReg.metricas.presionMin > 0.6, "10 m de desnivel ≈ 1 bar");
@@ -59,7 +79,7 @@ assert.ok(ncCorto.metricas.variacionQ < nc.metricas.variacionQ, "laterales más 
 const cuestaAbajo = got({ gotero: R.GOTEROS.nc20, alimentacion: "alto" }, relieve(0.02));
 const cuestaArriba = got({ gotero: R.GOTEROS.nc20, alimentacion: "bajo" }, relieve(0.02));
 assert.ok(cuestaAbajo.metricas.variacionQ < cuestaArriba.metricas.variacionQ, "alimentar desde arriba compensa las pérdidas");
-assert.ok(got({ tubo: R.TUBOS.goteo.g16, lMax: 250, gotero: R.GOTEROS.pc40 }).avisos.some(t => /Velocidad/.test(t)));
+assert.ok(got({ tubo: R.TUBOS.goteo.g16, lMax: 250, gotero: R.GOTEROS.pc40 }).avisos.some(t => /Velocidad|varía/.test(t)), "250 m de 16 mm con goteros de 4 l/h: avisa");
 assert.strictEqual(got({ sepLineas: 2000 }).metricas.laterales, 1, "con líneas muy separadas solo queda la que pasa por la toma");
 
 /* Para el 3D: lámina por celda y escorrentía solo donde se supera la infiltración */
@@ -92,6 +112,13 @@ const lento = piv({ temporizador: 15, suelo: R.SUELOS.franco_arcilloso }), pRot 
 assert.ok(pRot.metricas.pluvPico < lento.metricas.pluvPico && pRot.metricas.escorrentia < lento.metricas.escorrentia, `rotator ${pRot.metricas.escorrentia} spray ${lento.metricas.escorrentia}`);
 assert.ok(piv({ temporizador: 15, suelo: R.SUELOS.arcilloso }).metricas.escorrentia > lento.metricas.escorrentia);
 assert.ok(piv({ temporizador: 100 }).metricas.dosisVuelta < p1.metricas.dosisVuelta);
+// recomendación del temporizador para la dosis neta pedida
+const rc = p1.metricas.recomendacion;
+assert.ok(["temporizador", "vueltas", "maximo"].includes(rc.tipo));
+if (rc.tipo === "temporizador") assert.ok(Math.abs(piv({ temporizador: rc.temporizador }).metricas.dosisNeta - 20) < 0.3, "al temporizador recomendado salen 20 mm netos");
+assert.strictEqual(piv({ dosis: 1 }).metricas.recomendacion.tipo, "maximo", "1 mm neto no se consigue ni al 100 %");
+assert.strictEqual(piv({ dosis: 200 }).metricas.recomendacion.tipo, "vueltas");
+assert.ok(p1.metricas.dosisNeta < p1.metricas.dosisVuelta && Math.abs(p1.metricas.dosisNeta - p1.metricas.dosisVuelta * p1.metricas.ea) < 1e-6);
 // brazo demasiado largo → riega fuera; sector → menos superficie
 assert.ok(piv({ longitud: 220 }).avisos.some(t => /fuera del recinto/.test(t)));
 const sec = piv({ sectorDesde: 0, sectorHasta: 180 });
