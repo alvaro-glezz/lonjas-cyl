@@ -15,6 +15,7 @@ import * as CA from "./calidad.js";
 import * as EV from "./evaluacion.js";
 import * as EC from "./economia.js";
 import * as EN from "./entregables.js";
+import * as IN from "./incertidumbre.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -331,7 +332,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis; $("economia").hidden = !E.analisis; $("proyecto").hidden = !E.analisis; if (E.analisis) { pintarCuaderno(); listarProyectos(); }
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis; $("economia").hidden = !E.analisis; $("proyecto").hidden = !E.analisis; $("supuestos").hidden = !E.analisis; if (E.analisis) { pintarCuaderno(); listarProyectos(); if (!$("sp-tabla").innerHTML) $("sp-tabla").innerHTML = tablaSupuestos(); }
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -947,6 +948,9 @@ function memoria() {
   }
   mem.innerHTML = html;
   mem.append(cuerpo);
+  const sup = document.createElement("section");
+  sup.innerHTML = `<h2>${n++}. Supuestos, fuentes y validación</h2>${tablaSupuestos()}`;
+  mem.append(sup);
   const fin = document.createElement("p"); fin.className = "nota";
   fin.textContent = "Fuentes: relieve MDT del IGN (PNOA), recintos SIGPAC (FEGA), tiempo de Open-Meteo/ERA5 o SiAR, suelo de SoilGrids (ISRIC) o del análisis; métodos FAO-56, FAO-29, FAO-33, FAO-45, Keller y Bliesner, Pizarro, ISO 11545 y los indicados en cada apartado.";
   mem.append(fin);
@@ -1715,8 +1719,33 @@ function centroAnillo(anillo) {
   return [anillo.reduce((a, p) => a + p[0], 0) / n, anillo.reduce((a, p) => a + p[1], 0) / n];
 }
 
+/** Supuestos del simulador en una tabla (también va en la memoria). */
+function tablaSupuestos() {
+  const td = x => `<td>${x}</td>`;
+  return `<p class="nota">Lo que el simulador da por hecho en cada paso y cómo se ha comprobado (pruebas automáticas en el repositorio). Es una herramienta orientativa: las decisiones de obra necesitan medidas en la parcela.</p>` +
+    `<table><thead><tr><th>Paso</th><th>Supuestos y fuentes</th><th>Comprobado con</th></tr></thead><tbody>` +
+    IN.SUPUESTOS.map(x => `<tr>${td(x.paso)}${td(x.supuestos)}${td(x.comprobado)}</tr>`).join("") + `</tbody></table>`;
+}
+
+/** Monte Carlo del balance: rango probable de riego y merma con la incertidumbre del suelo, el Kc y la eficiencia. */
+function pintarIncertidumbre() {
+  const b = E.balance;
+  if (!b || !b.cfg || b.estrategia === "secano") { $("bl-inc-det").hidden = true; return; }
+  const inc = IN.incertidumbreBalance(BL.simularBalance, b.cfg, { n: 60 });
+  const tile = (n, v, nota = "") => `<div class="tile"><span>${n}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+  const r = (x, d = 0, u = " mm") => `${fmt(x.p10, d)}–${fmt(x.p90, d)}${u}`;
+  const inf = inc.influencia, orden = [["el suelo", inf.suelo], ["el Kc", inf.kc], ["la eficiencia", inf.eficiencia]].sort((a, c) => Math.abs(c[1]) - Math.abs(a[1]));
+  $("bl-inc").innerHTML = `<div class="tiles t-tiles">` +
+    tile("Riego neto", r(inc.neto), `mediana ${fmt(inc.neto.p50, 0)} mm`) + tile("Riego bruto", r(inc.bruto), `${fmt(inc.volumen.p10, 0)}–${fmt(inc.volumen.p90, 0)} m³`) +
+    tile("Merma", `${fmt(inc.merma.p10 * 100, 0)}–${fmt(inc.merma.p90 * 100, 0)} %`, `mediana ${fmt(inc.merma.p50 * 100, 0)} %`) +
+    tile("Lo que más pesa", orden[0][0], `luego ${orden[1][0]}`) + `</div>` +
+    `<p class="nota">Percentiles 10 y 90 de ${inc.n} repeticiones del balance con el agua útil del suelo ±15 %, el Kc ±8 % y la eficiencia ±4 puntos (desviaciones típicas). No incluye la variación del tiempo entre años: para eso, «Años anteriores».</p>`;
+  $("bl-inc-det").hidden = false;
+}
+
 function pintarBalance() {
   const { res, clima, inst, cultivo, horas, avisoClima, estrategia } = E.balance, t = res.totales;
+  pintarIncertidumbre();
   const tile = (n, v, nota = "") => `<div class="tile"><span>${n}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
   const mm = v => `${fmt(v, 0)} mm`, sup = inst.superficie;
   $("bl-fuente").textContent = `${cultivo.nombre}, ${fechaCorta(res.desde)} → ${fechaCorta(res.hasta)}. Tiempo: ${clima.fuente}` +

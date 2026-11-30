@@ -1,6 +1,6 @@
 /* Red de riego por niveles: principal → terciaria de cada sector → laterales.
 
-   - Pérdidas: Darcy-Weisbach con el factor de fricción de Swamee-Jain (aproximación explícita de Colebrook-White),
+   - Pérdidas: Darcy-Weisbach con el factor de fricción de Colebrook-White (Swamee-Jain como arranque y tres iteraciones),
      agua a 20 °C (ν = 1,01·10⁻⁶ m²/s), rugosidad absoluta PVC 0,0015 mm y PE 0,007 mm. Piezas especiales de la red
      (codos, tes, válvulas de sector): +10 % de la fricción. Cabezal (filtros, contador, válvula, fertirrigación): pérdida
      fija que da el usuario.
@@ -30,10 +30,13 @@ export const TUBERIAS = {
 };
 export const V_MAX = 1.5;                                                       // m/s recomendado en principal y terciarias
 
-/** Factor de fricción de Swamee-Jain (régimen turbulento; laminar 64/Re). */
+/** Factor de fricción de Colebrook-White: arranca con Swamee-Jain y se refina con tres iteraciones (error < 0,01 %); laminar 64/Re. */
 export function factorFriccion(Re, rugosidadMm, diMm) {
   if (Re < 2000) return 64 / Math.max(Re, 1);
-  return 0.25 / Math.log10(rugosidadMm / (3.7 * diMm) + 5.74 / Re ** 0.9) ** 2;
+  const eD = rugosidadMm / diMm;
+  let x = -2 * Math.log10(eD / 3.7 + 5.74 / Re ** 0.9);                         // x = 1/√f con Swamee-Jain
+  for (let i = 0; i < 3; i++) x = -2 * Math.log10(eD / 3.7 + 2.51 * x / Re);
+  return 1 / (x * x);
 }
 /** Pérdida por fricción (m) de un caudal Q (m³/h) en L metros de tubería de diámetro interior di (mm). */
 export function perdidaDW(Q, L, diMm, rugosidadMm) {
