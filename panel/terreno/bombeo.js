@@ -11,10 +11,43 @@
      ESE = energía requerida / suministrada; EEG = EEB·ESE, con su calificación A–E.
    - Tarifa 6.1TD: periodos de la Circular 3/2020 de la CNMC (BOE-A-2020-1066) para la Península y peajes + cargos de
      2026 (Resolución CNMC de 18-12-2025 y Orden TED/1524/2025). Energía de mercado: precio que da el usuario.
-   - Fotovoltaica: producción diaria media por kWp y mes de PVGIS (JRC) con inclinación óptima y 14 % de pérdidas. */
+   - Fotovoltaica: producción diaria media por kWp y mes de PVGIS (JRC) con inclinación óptima y 14 % de pérdidas.
+   - Motor de gasóleo acoplado a la bomba (sin motor eléctrico ni variador: el régimen se regula con el acelerador y siguen
+     valiendo las leyes de semejanza). Consumo con la recta de Willans: g/h = c0·Pn + c1·P (Pn potencia continua del motor,
+     P potencia en el eje), con c0 = 23 y c1 = 207 g/kWh: 230 g/kWh a plena carga, ≈ 10 % más a media carga y ≈ 30 % más
+     al 25 % (motores agrícolas de inyección directa; los pequeños refrigerados por aire gastan más, ≈ 280 g/kWh).
+     Motor elegido para trabajar en continuo al 85 % de su potencia. Gasóleo 0,84 kg/l y 2,68 kg de CO₂ por litro. */
 
 const RHO_G = 9.81;                                                             // kN/m³ (kW = 9,81·Q[m³/s]·H[m])
 export const MOTORES = [1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250, 315, 355, 400];
+
+/** Potencias continuas habituales de los grupos motobomba de gasóleo (kW). */
+export const MOTORES_DIESEL = [7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 66, 75, 90, 110, 132, 160, 200, 250, 300, 350, 400];
+export const DIESEL = { c0: 23, c1: 207, densidad: 0.84, co2: 2.68, cargaContinua: 0.85 };
+
+/** Motor de gasóleo para una potencia en el eje (kW): el siguiente que la da al 85 % de su potencia continua. */
+export const motorDiesel = Peje => MOTORES_DIESEL.find(m => m * DIESEL.cargaContinua >= Peje) || Math.ceil(Peje / DIESEL.cargaContinua);
+
+/** Consumo específico (l por kWh en el eje) de un motor Pn trabajando a P kW. */
+export const litrosPorKWh = (Pn, P) => (P > 0 ? (DIESEL.c0 * Pn + DIESEL.c1 * P) / P / 1000 / DIESEL.densidad : Infinity);
+
+/**
+ * Coste con motor de gasóleo. volumenes: { fecha: m³ }; Q (m³/h); kWhm3: energía en el eje por m³; Pn (kW del motor);
+ * precioL (€/l); mantenimiento (€/kWh en el eje: aceite, filtros, revisiones); hMax (h/día).
+ */
+export function costeGasoleo(volumenes, { Q, kWhm3, Pn, precioL, mantenimiento = 0.015, hMax = 24 }) {
+  let horas = 0, horasFaltan = 0, kWh = 0, gramos = 0;
+  const P = Q * kWhm3;                                                          // kW en el eje mientras bombea
+  for (const v of Object.values(volumenes)) {
+    if (!(v > 0)) continue;
+    let h = v / Q;
+    if (h > hMax) { horasFaltan += h - hMax; h = hMax; }
+    horas += h; kWh += P * h; gramos += (DIESEL.c0 * Pn + DIESEL.c1 * P) * h;
+  }
+  const litros = gramos / 1000 / DIESEL.densidad, combustible = litros * precioL, mant = kWh * mantenimiento;
+  return { horas, horasFaltan, kWh, kWhTotal: kWh, litros, lPorKWh: kWh ? litros / kWh : 0, lPorHora: horas ? litros / horas : 0,
+    carga: Pn ? P / Pn : 0, combustible, mantenimiento: mant, total: combustible + mant, co2: litros * DIESEL.co2, energia: [combustible] };
+}
 
 export const TARIFA_61TD_2026 = {
   potencia: [29.595368, 15.514709, 6.801881, 5.393829, 2.125113, 1.004181],   // €/kW·año (peajes + cargos)

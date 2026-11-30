@@ -4,6 +4,7 @@ import * as RED from "../../../panel/terreno/red.js";
 import * as RG from "../../../panel/terreno/riego.js";
 import * as BL from "../../../panel/terreno/balance.js";
 import * as IN from "../../../panel/terreno/incertidumbre.js";
+import * as BM from "../../../panel/terreno/bombeo.js";
 
 const cerca = (a, b, tol, txt) => assert.ok(Math.abs(a - b) <= tol, `${txt}: ${a} ≠ ${b}`);
 const rel = (a, b) => Math.abs(a / b - 1);
@@ -104,6 +105,56 @@ for (const estrategia of ["rellenar", "fija", "deficitario", "secano"]) for (con
   assert.strictEqual(BL.coberturaDe(0.1, 1), 0);
 }
 console.log("regresiones: OK");
+
+/* 10. Aluminio de enganche rápido: la rugosidad equivalente reproduce C = 120 de Hazen-Williams (±15 %) en el rango de uso */
+{
+  const al = RED.TUBERIAS.aluminio, hw = (Q, D, C) => 10.67 * Math.pow(Q / 3600, 1.852) / (Math.pow(C, 1.852) * Math.pow(D / 1000, 4.87));
+  for (const t of al.tubos) for (const v of [0.8, 1.5, 2.2]) {
+    const Q = v * Math.PI * (t.di / 1000) ** 2 / 4 * 3600;
+    assert.ok(rel(RED.perdidaDW(Q, 100, t.di, al.rugosidad), hw(Q, t.di, 120) * 100) < 0.15, `aluminio ${t.dn} a ${v} m/s`);
+  }
+  for (const t of al.tubos) cerca(t.di, t.dn - 2 * t.e, 1e-9, "Ø int. = Ø ext. − 2·1,7 mm");
+  // más rígido que el PVC: más celeridad y más golpe de ariete
+  const tp = RED.TUBERIAS.pvc.tubos.find(x => x.dn === 110), ta = al.tubos.find(x => x.dn === 108);
+  assert.ok(RED.celeridad(al, ta) > 1.8 * RED.celeridad(RED.TUBERIAS.pvc, tp), "celeridad aluminio ≫ PVC");
+  // lateral de aluminio: pierde más que un plástico liso del mismo diámetro interior
+  const tr = { entrada: { z: 0 }, emisores: Array.from({ length: 8 }, (_, i) => ({ d: (i + 1) * 18, z: 0 })) };
+  const liso = RG.resolverTramo(tr, 40, 46.6, () => 1800, 1, 200, 1e-9), alu = RG.resolverTramo(tr, 40, 46.6, () => 1800, 1, 200, 1e-9, { rugosidad: 0.2 });
+  assert.ok(40 - alu.H[7] > 40 - liso.H[7], "aluminio con acoples > plástico liso");
+}
+
+/* 11. Motor de gasóleo: Willans (230 g/kWh a plena carga, más a carga parcial) y balance de litros */
+{
+  cerca(BM.litrosPorKWh(50, 50) * 0.84 * 1000, 230, 1e-9, "plena carga");
+  assert.ok(BM.litrosPorKWh(50, 25) > BM.litrosPorKWh(50, 50) * 1.08 && BM.litrosPorKWh(50, 12.5) > BM.litrosPorKWh(50, 25), "más consumo específico a poca carga");
+  assert.strictEqual(BM.motorDiesel(40), 55); assert.ok(BM.motorDiesel(40) * 0.85 >= 40);
+  const vol = { "2025-07-01": 500, "2025-07-02": 300, "2025-07-03": 0 };
+  const c = BM.costeGasoleo(vol, { Q: 100, kWhm3: 0.2, Pn: 30, precioL: 1.5, mantenimiento: 0.015 });
+  cerca(c.horas, 8, 1e-12, "horas"); cerca(c.kWh, 160, 1e-12, "kWh en el eje");
+  cerca(c.litros, (23 * 30 * 8 + 207 * 160) / 1000 / 0.84, 1e-9, "litros");
+  cerca(c.total, c.litros * 1.5 + 160 * 0.015, 1e-9, "coste"); cerca(c.co2, c.litros * 2.68, 1e-9, "CO2");
+}
+
+/* 12. Diámetro económico: agrandar solo si baja el coste anual (amortización + energía de fricción) */
+{
+  const lat = 41.65, lon = -4.72, lado = 500, dLat = lado / 110574, dLon = lado / (111320 * Math.cos(lat * Math.PI / 180));
+  const anillo = [[lon, lat], [lon + dLon, lat], [lon + dLon, lat + dLat], [lon, lat + dLat]], cols = 80, rows = 80;
+  const rejilla = { cols, rows, caja: [lon - dLon * 0.05, lat - dLat * 0.05, lon + dLon * 1.05, lat + dLat * 1.05] }, h = new Float32Array(cols * rows).fill(800);
+  const sim = (economico, material = "pvc") => RG.simularAspersion(anillo, rejilla, h, { aspersor: RG.ASPERSORES.imp44, sepLaterales: 18, sepAspersores: 18, tresbolillo: false, angulo: 0, lMax: 108,
+    alimentacion: "centro", tubo: RG.TUBOS.aspersion.pe50, presion: 4.5, regulador: false, viento: 0, vientoHacia: 0, nocturno: true, suelo: RG.SUELOS.franco, dosis: 20,
+    toma: [lon + dLon / 2, lat], red: { caudal: 150, material, optimizar: true, cabezal: 0.3, cierre: 5, economico } }).metricas.red;
+  const sin = sim({ horas: 0 }), con = sim({ horas: 2000, precioKWh: 0.15 });
+  assert.strictEqual(sin.economico.cambios, 0, "sin horas de bombeo no compensa agrandar");
+  assert.ok(con.economico.costeAnual <= sin.economico.costeAnual + 1e-6 || con.economico.cambios === 0, "no empeora");
+  assert.ok(con.economico.ahorro >= 0 && con.economico.energiaAnual <= con.economico.costeAnual);
+  assert.ok(con.costeTuberias >= sin.costeTuberias, "agrandar cuesta más en tubo");
+  const mucho = sim({ horas: 4000, precioKWh: 0.3 });
+  assert.ok(mucho.economico.cambios >= con.economico.cambios, "con más energía en juego, más tuberías agrandadas");
+  const auto = sim({ horas: 1000, precioKWh: 0.12 }, "auto");
+  assert.ok(auto.comparacion && auto.comparacion.length === 2 && auto.comparacion.every(c => c.anual > 0), "comparación por coste anual");
+  const elegido = auto.comparacion.filter(c => c.cumple).sort((a, b) => a.anual - b.anual)[0];
+  assert.ok(auto.principal.material.startsWith(elegido.material.split(" ")[0]), "elige la de menor coste anual");
+}
 
 /* 8. Los supuestos cubren todos los pasos y citan cómo se han comprobado */
 for (const s of IN.SUPUESTOS) assert.ok(s.paso && s.supuestos.length > 40 && s.comprobado.length > 10, s.paso);

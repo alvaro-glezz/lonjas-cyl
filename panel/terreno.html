@@ -222,7 +222,11 @@
           <label class="t-check t-campo"><input type="checkbox" id="rg-regulador"> <span id="rg-regulador-txt">Regulador en cada lateral</span></label>
           <label class="t-campo solo-lineas" id="fila-regulada">Presión regulada (bar) <input id="rg-regulada" type="number" min="0.3" max="6" step="0.1" value="3.5"></label>
           <label class="t-campo solo-lineas">Caudal disponible en la toma (m³/h) <input id="rg-qdisp" type="number" min="1" max="5000" step="1" value="150"></label>
+          <label class="t-campo solo-lineas" title="PVC enterrado, aluminio de enganche rápido (en superficie, movible) o comparar los dos y quedarse con el más barato que cumple">Material de la red <select id="rg-red-mat">
+            <option value="auto">Comparar PVC y aluminio</option><option value="pvc">PVC enterrado</option><option value="aluminio">Aluminio de enganche rápido</option></select></label>
           <label class="t-campo solo-lineas">Tubería principal <select id="rg-red"></select></label>
+          <label class="t-campo solo-lineas" title="Para el diámetro económico: horas que bombea la instalación en un año (todos los sectores). 0 = solo el más barato que cumple">Horas de bombeo al año <input id="rg-horas-ano" type="number" min="0" max="8760" step="50" value="1000"></label>
+          <label class="t-campo solo-lineas" title="Precio medio de la energía (con peajes y cargos o con gasóleo) para el diámetro económico">Energía media (€/kWh) <input id="rg-ekwh" type="number" min="0" max="1" step="0.005" value="0.12"></label>
           <label class="t-campo solo-lineas" title="Filtros, contador, válvula y equipo de fertirrigación">Pérdidas en el cabezal (bar) <input id="rg-cabezal" type="number" min="0" max="2" step="0.05" value="0.3"></label>
           <label class="t-campo solo-lineas" title="Tiempo en que se cierra la válvula de sector (golpe de ariete)">Cierre de válvulas (s) <input id="rg-cierre" type="number" min="0.5" max="120" step="0.5" value="5"></label>
           <label class="t-campo solo-lineas">Lateral máx. (m) <input id="rg-lmax" type="number" min="10" max="400" step="1" value="108"></label>
@@ -299,8 +303,11 @@
 
     <section class="caja" id="bombeo" hidden>
       <div class="caja-cab"><h2>Bombeo y energía</h2><span class="t-chip">Paso 4</span></div>
-      <p class="nota">Bomba para el sector más exigente, energía de cada sector, tarifa eléctrica 6.1TD con sus periodos y, si quieres, fotovoltaica. Usa la instalación simulada y el riego del balance de la campaña.</p>
+      <p class="nota">Bomba para el sector más exigente, energía de cada sector, motor eléctrico (tarifa 6.1TD con sus periodos y, si quieres, fotovoltaica) o de gasóleo, y la comparación de los dos. Usa la instalación simulada y el riego del balance de la campaña.</p>
       <form id="f-bombeo" class="t-form" novalidate>
+        <label class="t-campo">Motor de la bomba <select id="bm-motor"><option value="electrico">Eléctrico (red, tarifa 6.1TD)</option><option value="gasoleo">Gasóleo (grupo motobomba)</option></select></label>
+        <label class="t-campo" title="Si lo dejas en blanco, la media de Castilla y León de la web (gasolineras, gasóleo B)">Gasóleo B (€/l) <input id="bm-gasoleo" type="number" min="0.3" max="3" step="0.005" placeholder="el de la web"></label>
+        <label class="t-campo" title="Aceite, filtros y revisiones del motor de gasóleo, por kWh en el eje">Mantenimiento del motor de gasóleo (€/kWh) <input id="bm-mant" type="number" min="0" max="0.2" step="0.001" value="0.015"></label>
         <label class="t-campo" title="Nivel del agua bajo la bomba (pozo: nivel dinámico) más las pérdidas hasta la toma">Altura de aspiración y tubería (m) <input id="bm-hasp" type="number" min="0" max="300" step="1" value="15"></label>
         <label class="t-check t-campo"><input type="checkbox" id="bm-variador" checked> Variador de frecuencia</label>
         <label class="t-campo">Rendimiento máximo de la bomba (%) <input id="bm-eta" type="number" min="40" max="90" step="1" value="75"></label>

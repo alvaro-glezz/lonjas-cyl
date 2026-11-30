@@ -20,13 +20,14 @@ export const PRECIOS = {
   fertirrigacion: 2500,
   automatismoBase: 1500, sector: 350,
   bombaBase: 3000, bombaKW: 260, variadorKW: 90,
+  dieselKW: 380,                // grupo motobomba de gasóleo (motor, acoplamiento, cuadro y depósito), €/kW
   fvKWp: 900,
   obra: 0.15,                   // instalación y obra civil, fracción de los materiales
 };
 
 /** Vida útil (años) y mantenimiento anual (fracción de la inversión) por partida. */
 export const VIDA = {
-  red: [30, 0.005], laterales: [15, 0.02], goteo: [10, 0.02], cinta: [1, 0], micro: [12, 0.02], pivot: [25, 0.015],
+  red: [30, 0.005], redAl: [20, 0.015], laterales: [15, 0.02], goteo: [10, 0.02], cinta: [1, 0], micro: [12, 0.02], pivot: [25, 0.015],
   cabezal: [15, 0.03], bomba: [15, 0.03], fv: [25, 0.01], obra: [30, 0],
 };
 
@@ -51,7 +52,8 @@ export const frc = (i, n) => (i <= 0 ? 1 / n : (i * (1 + i) ** n) / ((1 + i) ** 
 export function inversion(o) {
   const P = { ...PRECIOS, ...(o.precios || {}) }, partidas = [];
   const add = (clave, nombre, eur) => { if (eur > 0) partidas.push({ clave, nombre, eur }); };
-  add("red", "Red de tuberías (principal y terciarias)", o.red ?? (o.tipo === "pivot" ? 0 : 600 * o.ha));
+  if (o.redMaterial === "aluminio") add("redAl", "Red de aluminio de enganche rápido (principal y terciarias)", o.red);
+  else add("red", "Red de tuberías (principal y terciarias)", o.red ?? (o.tipo === "pivot" ? 0 : 600 * o.ha));
   if (o.tipo === "aspersion") add("laterales", "Aspersores y laterales", o.aspersores * P.aspersor);
   if (o.tipo === "goteo") {
     if (o.gotero && o.gotero.micro) add("micro", "Microaspersores y laterales", o.nEmisores * P.microEmisor + o.metrosLateral * P.microTuboM);
@@ -61,7 +63,8 @@ export function inversion(o) {
   if (o.tipo === "pivot") add("pivot", "Pivot", P.pivotFijo + P.pivotM * o.Lpivot);
   const cabezal = (o.tipo === "goteo" ? P.filtrosBase + P.filtrosM3h * o.Q : P.mallaBase + P.mallaM3h * o.Q) + (o.tipo === "goteo" ? P.fertirrigacion : 0) + (o.tipo === "pivot" ? 0 : P.automatismoBase + P.sector * Math.max(1, o.sectores));
   add("cabezal", "Cabezal: filtros, abonado y automatismo", cabezal);
-  if (o.kW > 0) add("bomba", "Grupo de bombeo", P.bombaBase + P.bombaKW * o.kW + (o.variador ? P.variadorKW * o.kW : 0));
+  if (o.kW > 0 && o.diesel) add("bomba", "Grupo motobomba de gasóleo", P.bombaBase + P.dieselKW * o.kW);
+  else if (o.kW > 0) add("bomba", "Grupo de bombeo eléctrico", P.bombaBase + P.bombaKW * o.kW + (o.variador ? P.variadorKW * o.kW : 0));
   if (o.kWp > 0) add("fv", "Fotovoltaica", P.fvKWp * o.kWp);
   const materiales = partidas.reduce((s, x) => s + x.eur, 0);
   add("obra", "Instalación y obra", P.obra * materiales);

@@ -459,10 +459,18 @@ function poblarRiego() {
   llenar("rg-tubo-got", RG.TUBOS.goteo, "g16");
   llenar("rg-emisor-piv", RG.EMISORES_PIVOT, "rotator");
   llenar("rg-tubo-piv", RG.TUBOS_PIVOT, "t8");
-  $("rg-red").replaceChildren(new Option("Elegir la más barata que cumple", "auto", true, true),
-    ...RED.TUBERIAS.pvc.tubos.map(t => new Option(`PVC ${t.dn} mm (Ø int. ${fmt(t.di, 1)})`, String(t.dn))));
+  llenarRed();
   $("rg-suelo").replaceChildren(...Object.entries(RG.SUELOS).map(([k, v]) => new Option(`${v.nombre} (≈ ${v.infil} mm/h)`, k, k === "franco", k === "franco")));
   cambiarTipoRiego();
+}
+
+/** Diámetros de la principal según el material elegido («Comparar» solo admite el automático). */
+function llenarRed() {
+  const m = $("rg-red-mat").value, mat = RED.TUBERIAS[m], antes = $("rg-red").value;
+  const corto = { pvc: "PVC", aluminio: "Aluminio" }[m];
+  $("rg-red").replaceChildren(new Option("Elegir el diámetro más barato que cumple", "auto", true, true),
+    ...(mat ? mat.tubos.map(t => new Option(`${corto} ${t.dn} mm (Ø int. ${fmt(t.di, 1)})`, String(t.dn))) : []));
+  if ([...$("rg-red").options].some(o => o.value === antes)) $("rg-red").value = antes;
 }
 
 /** Al pasar a microaspersión (o volver al gotero) cambian las separaciones y el tubo lógicos. */
@@ -553,8 +561,10 @@ function leerConfigRiego() {
   };
   if (tipo !== "pivot") {
     if (comun.regulador) comun.presionRegulada = leerNumero("rg-regulada", 0.3, 6, "Presión regulada");
-    const elegida = $("rg-red").value, tuboP = RED.TUBERIAS.pvc.tubos.find(t => String(t.dn) === elegida);
-    comun.red = { caudal: leerNumero("rg-qdisp", 1, 5000, "Caudal disponible en la toma"), material: "pvc", optimizar: elegida === "auto",
+    const material = $("rg-red-mat").value, elegida = $("rg-red").value;
+    const tuboP = RED.TUBERIAS[material] ? RED.TUBERIAS[material].tubos.find(t => String(t.dn) === elegida) : null;
+    comun.red = { caudal: leerNumero("rg-qdisp", 1, 5000, "Caudal disponible en la toma"), material, optimizar: elegida === "auto",
+      economico: { horas: leerNumero("rg-horas-ano", 0, 8760, "Horas de bombeo al año"), precioKWh: leerNumero("rg-ekwh", 0, 1, "Energía media") },
       di: tuboP ? tuboP.di : undefined, cabezal: leerNumero("rg-cabezal", 0, 2, "Pérdidas en el cabezal"), cierre: leerNumero("rg-cierre", 0.5, 120, "Cierre de válvulas") };
   }
   if (tipo === "aspersion") return { tipo, ...comun, aspersor: RG.ASPERSORES[$("rg-aspersor").value],
@@ -604,7 +614,7 @@ function quitarRiego() {
   $("rg-res").hidden = true;
 }
 
-const tileRed = (m, tile) => (m.red && m.red.principal ? [tile("Red de tuberías", `PVC ${m.red.principal.dn} + PE`, `≈ ${fmt(m.red.costeTuberias, 0)} € de tubo · ${m.red.sectores.filter(x => x.cumple).length}/${m.red.sectores.length} sectores en tolerancia`)] : []);
+const tileRed = (m, tile) => (m.red && m.red.principal ? [tile("Red de tuberías", m.red.principal.clave === "aluminio" ? `Aluminio ${m.red.principal.dn}` : `PVC ${m.red.principal.dn} + PE`, `≈ ${fmt(m.red.costeTuberias, 0)} € de tubo · ${m.red.sectores.filter(x => x.cumple).length}/${m.red.sectores.length} sectores en tolerancia`)] : []);
 const turnosTxt = m => m.turnos > 1 ? `${fmt(m.caudalTurno, 0)} m³/h por turno` : "en un solo turno";
 
 const RAMPA_AGUA = [[0, [255, 255, 204]], [0.35, [161, 218, 180]], [0.6, [65, 182, 196]], [0.8, [44, 127, 184]], [1, [37, 52, 148]]];
@@ -752,12 +762,15 @@ function pintarRed(r, cfg) {
     `<p class="nota">Línea negra discontinua: principal hasta el sector más lejano; líneas de colores: terciaria de cada sector; círculos blancos: ventosas. ` +
     `Pérdidas con Darcy-Weisbach (Colebrook) y +10 % en piezas; ${fmt(red.cabezal, 2)} bar en el cabezal. ${red.optimizado ? "Diámetros agrandados donde hacía falta presión o uniformidad." : ""}</p>` +
     `<table class="t-compacta"><thead><tr><th>Sector</th><th>Lat.</th><th>m³/h</th><th>Terciaria</th><th>m/s</th><th>ΔP bar</th><th>Ok</th></tr></thead><tbody>` +
-    red.sectores.map((x, i) => `<tr>${td(`<span class="t-sec t-sec${i % COLORES_SECTOR.length}">■</span> ${i + 1}`)}${td(fmt(x.laterales, 0))}${td(fmt(x.Q, 1))}${td(`PE ${x.terciaria.dn}, ${fmt(x.Lterciaria, 0)} m`)}${td(fmt(x.vTerciaria, 2))}${td(fmt(x.dH / RG.BAR, 2))}${td(x.cumple ? "✓" : "✗")}</tr>`).join("") +
+    red.sectores.map((x, i) => `<tr>${td(`<span class="t-sec t-sec${i % COLORES_SECTOR.length}">■</span> ${i + 1}`)}${td(fmt(x.laterales, 0))}${td(fmt(x.Q, 1))}${td(`${red.materialTerciaria.startsWith("Aluminio") ? "Al" : "PE"} ${x.terciaria.dn}, ${fmt(x.Lterciaria, 0)} m`)}${td(fmt(x.vTerciaria, 2))}${td(fmt(x.dH / RG.BAR, 2))}${td(x.cumple ? "✓" : "✗")}</tr>`).join("") +
     `</tbody></table>` +
     `<table><tbody><tr><th>Principal</th>${td(`${p.material.split(" (")[0]} ${p.dn} mm · ${fmt(p.L, 0)} m · ${fmt(p.v, 2)} m/s`)}</tr>` +
     `<tr><th>Tuberías (orientativo)</th>${td(`${fmt(red.costeTuberias, 0)} € (principal ${fmt(p.coste, 0)} €, terciarias ${fmt(red.costeTerciarias, 0)} €; solo tubo, sin zanja ni montaje)`)}</tr>` +
     `<tr><th>Golpe de ariete</th>${td(`onda a ${fmt(g.a, 0)} m/s; cerrando en ${fmt(g.cierre, 1)} s: +${fmt(g.sobrepresion / RG.BAR, 2)} bar (cierre brusco +${fmt(g.brusco / RG.BAR, 2)}); máx. ${fmt((g.hEstMax + g.sobrepresion) / RG.BAR, 1)} de PN ${fmt(g.pn / RG.BAR, 0)} bar ${g.cumple ? "✓" : "✗"}`)}</tr>` +
-    `<tr><th>Ventosas</th>${td(red.ventosas.length ? red.ventosas.map(v => `a ${fmt(v.d, 0)} m (${v.motivo})`).join(", ") : "ninguna necesaria en el perfil")}</tr></tbody></table>`;
+    `<tr><th>Ventosas</th>${td(red.ventosas.length ? red.ventosas.map(v => `a ${fmt(v.d, 0)} m (${v.motivo})`).join(", ") : "ninguna necesaria en el perfil")}</tr>` +
+    (red.economico ? `<tr><th>Diámetro económico</th>${td(`${red.economico.cambios ? `${red.economico.cambios} tubería${red.economico.cambios > 1 ? "s" : ""} agrandada${red.economico.cambios > 1 ? "s" : ""}: ahorra ${fmt(red.economico.ahorro, 0)} €/año` : "los diámetros mínimos ya son los económicos"}; coste anual ${fmt(red.economico.costeAnual, 0)} € (amortización ${fmt(red.economico.amortizacion, 0)} € + fricción ${fmt(red.economico.energiaAnual, 0)} €, ${fmt(red.economico.kWh, 0)} kWh con ${fmt(red.economico.horas, 0)} h a ${fmt(red.economico.precioKWh, 3)} €/kWh)`)}</tr>` : "") +
+    (red.comparacion ? `<tr><th>Materiales comparados</th>${td(red.comparacion.map(c => `${c.material.split(" (")[0]}: ${fmt(c.coste, 0)} €${c.anual != null ? ` (${fmt(c.anual, 0)} €/año)` : ""}${c.cumple ? "" : " (no cumple)"}`).join(" · ") + ` → ${p.material.split(" (")[0]}`)}</tr>` : "") +
+    `</tbody></table>` + (p.clave === "aluminio" ? `<p class="nota">Aluminio: tubos de 6 m de enganche rápido, en superficie y movibles. Pérdidas con la rugosidad equivalente a C = 120 de Hazen-Williams (incluye los acoples). Es más rígido que el plástico: el golpe de ariete es mayor, cierra las válvulas despacio.</p>` : "");
 }
 
 /** Fracción de la superficie que moja el riego (FAO-56 tabla 20): goteo 0,1–0,4; enterrado casi nada; microaspersión su círculo. */
@@ -808,7 +821,7 @@ function capasProyecto() {
     capas.poligonos.push({ coords: anillo, capa: "pivot", props: { nombre: "Círculo regado", radio_m: Math.round(r.R), largo_m: Math.round(r.L) } });
   }
   if (red && red.principal) {
-    red.sectores.forEach((x, i) => { if (x.linea && x.linea.length > 1) capas.lineas.push({ coords: x.linea.map(p => [p[1], p[0]]), capa: `sector${i + 1}`, props: { nombre: `Terciaria sector ${i + 1}`, caudal_m3h: Math.round(x.Q * 10) / 10, tubo: `PE ${x.terciaria.dn}`, longitud_m: Math.round(x.Lterciaria) } }); });
+    red.sectores.forEach((x, i) => { if (x.linea && x.linea.length > 1) capas.lineas.push({ coords: x.linea.map(p => [p[1], p[0]]), capa: `sector${i + 1}`, props: { nombre: `Terciaria sector ${i + 1}`, caudal_m3h: Math.round(x.Q * 10) / 10, tubo: `${red.materialTerciaria.startsWith("Aluminio") ? "Aluminio" : "PE"} ${x.terciaria.dn}`, longitud_m: Math.round(x.Lterciaria) } }); });
     if (red.perfil && red.perfil.length > 1) capas.lineas.push({ coords: red.perfil.map(p => [p.lon, p.lat]), capa: "principal", props: { nombre: "Tubería principal", tubo: `${red.principal.material.split(" (")[0]} ${red.principal.dn}`, longitud_m: Math.round(red.principal.L) } });
     for (const v of red.ventosas) if (Number.isFinite(v.lat)) capas.puntos.push({ lon: v.lon, lat: v.lat, capa: "ventosa", props: { motivo: v.motivo } });
   }
@@ -860,7 +873,7 @@ function ponerCampos(c, eventos = false) {
     else if (el.tagName === "SELECT") { if ([...el.options].some(o => o.value === c[el.id])) el.value = c[el.id]; }
     else el.value = String(c[el.id]).slice(0, 2000);
   }
-  if (eventos) for (const id of ["rg-tipo", "rg-gotero", "ev-tipo", "ot-sistema", "dz-tipo", "bl-cultivo", "rg-regulador"]) if ($(id)) $(id).dispatchEvent(new Event("change"));
+  if (eventos) for (const id of ["rg-red-mat", "rg-tipo", "rg-gotero", "ev-tipo", "ot-sistema", "dz-tipo", "bl-cultivo", "rg-regulador"]) if ($(id)) $(id).dispatchEvent(new Event("change"));
 }
 function proyectoActual() {
   return { version: EN.VERSION_PROYECTO, guardado: new Date().toISOString(), nombre: $("nombre").value || "Proyecto", anillo: E.anillo, toma: E.toma,
@@ -1000,18 +1013,19 @@ async function calcularEconomia() {
     let coste = null, inv = null;
     if (r) {
       const tipoInv = r.tipo, goteo = r.tipo === "goteo";
-      const bm = E.bombeo, kW = bm ? bm.an.motor : 0;
-      inv = EC.inversion({ tipo: tipoInv, ha, red: m.red && m.red.principal ? m.red.costeTuberias : null, aspersores: m.n || 0,
+      const bm = E.bombeo, diesel = !!(bm && bm.motor === "gasoleo"), kW = bm ? (diesel ? bm.Pn : bm.an.motor) : 0;
+      inv = EC.inversion({ tipo: tipoInv, ha, red: m.red && m.red.principal ? m.red.costeTuberias : null, redMaterial: m.red && m.red.principal ? m.red.principal.clave : null, aspersores: m.n || 0,
         metrosLateral: goteo ? (m.longitud || m.goteros * r.cfg.sepGoteros) : 0, nEmisores: goteo ? m.goteros : 0, gotero: goteo ? r.cfg.gotero : null,
-        Lpivot: r.tipo === "pivot" ? r.L : 0, Q: m.caudalTurno || m.caudal || m.caudalTotal, sectores: m.turnos || 1, kW, variador: bm ? bm.variador : false, kWp: bm ? bm.kWp : 0 });
+        Lpivot: r.tipo === "pivot" ? r.L : 0, Q: m.caudalTurno || m.caudal || m.caudalTotal, sectores: m.turnos || 1, kW, diesel, variador: bm && !diesel ? bm.variador : false, kWp: bm && !diesel ? bm.kWp : 0 });
       const volumen = bal ? bal.volumen : 0;
       // la fotovoltaica ahorra energía, no el término de potencia contratada
-      const energia = bm ? bm.coste.total - (bm.fv ? bm.coste.energia.reduce((a, x) => a + x, 0) * bm.fv.fraccion : 0) : volumen * EC.kWhPorM3(r.cfg.presion || 3, 15) * precioKWh;
+      // eléctrico: la fotovoltaica ahorra energía, no el término de potencia; gasóleo: combustible y mantenimiento
+      const energia = bm ? (diesel ? bm.diesel.total : bm.electrico) : volumen * EC.kWhPorM3(r.cfg.presion || 3, 15) * precioKWh;
       const sist = r.tipo === "goteo" ? (r.cfg.gotero.cinta ? "cinta" : "goteo") : r.tipo;
       coste = EC.costeAnual({ partidas: inv.partidas, interes, energia, volumen, precioAgua, cuotaHa, ha, horasHa: EC.SISTEMAS[sist].horas, precioHora });
       filas.push(tile("Inversión", eur(inv.total), `${eur(inv.porHa)}/ha`), tile("Coste anual del riego", `${eur(coste.porHa)}/ha`, `${eur(coste.total)} en total`),
         tile("Coste del agua aplicada", coste.porM3 != null ? `${fmt(coste.porM3, 3)} €/m³` : "—", bal ? `${fmt(bal.volumen, 0)} m³ en la campaña` : "calcula el balance"),
-        tile("Energía", `${eur(coste.energia / ha)}/ha`, bm ? (bm.fv ? "con la fotovoltaica" : "del cálculo de bombeo") : "estimada (sin calcular el bombeo)"));
+        tile("Energía", `${eur(coste.energia / ha)}/ha`, bm ? (diesel ? "gasóleo y mantenimiento del motor" : bm.fv ? "con la fotovoltaica" : "del cálculo de bombeo") : "estimada (sin calcular el bombeo)"));
       const td = x => `<td>${x}</td>`;
       $("ec-partidas").innerHTML = `<table><thead><tr><th>Partida</th><th>Inversión</th><th>Vida (años)</th><th>Amortización/año</th><th>Mantenimiento/año</th></tr></thead><tbody>` +
         coste.filas.map(f => `<tr>${td(f.nombre)}${td(eur(f.eur))}${td(f.vida)}${td(eur(f.amortizacion))}${td(eur(f.mantenimiento))}</tr>`).join("") +
@@ -1271,8 +1285,18 @@ async function calcularBombeo() {
   const precio = leerNumeroSeguro("bm-precio", 0, 1, "Energía de mercado"), kWp = leerNumeroSeguro("bm-kwp", 0, 5000, "Fotovoltaica");
   if ([hAsp, eta, precio, kWp].includes(null)) return;
   error("");
-  const sect = sectoresBombeo(), variador = $("bm-variador").checked, horario = $("bm-horario").value;
+  const sect = sectoresBombeo(), variador = $("bm-variador").checked, horario = $("bm-horario").value, motor = $("bm-motor").value;
+  const mant = leerNumeroSeguro("bm-mant", 0, 0.2, "Mantenimiento del motor de gasóleo");
+  if (mant == null) return;
+  let precioL = $("bm-gasoleo").value.trim() === "" ? null : leerNumeroSeguro("bm-gasoleo", 0.3, 3, "Gasóleo B"), origenGasoleo = "escrito";
+  if (precioL == null) {
+    if ($("bm-gasoleo").value.trim() !== "") return;
+    const g = await cargarGasoleo();
+    if (g) { precioL = g.precio; origenGasoleo = g.origen; } else { precioL = 1.3; origenGasoleo = "orientativo (sin datos de la web)"; }
+  }
   const an = BM.analizarBombeo(sect, hAsp, { variador, etaMax: eta / 100 });
+  // gasóleo: el motor mueve la bomba directamente (sin motor eléctrico ni variador; el acelerador hace de variador)
+  const anD = BM.analizarBombeo(sect, hAsp, { variador, etaMax: eta / 100, etaMotor: 1, etaVariador: 1 });
   const sup = E.balance.inst.superficie, vol = {};
   for (const d of E.balance.res.dias) if (d.riegoBruto > 0) vol[d.fecha] = d.riegoBruto * 10 * sup;          // mm·ha·10 = m³
   const Qmedio = sect.reduce((a, x) => a + x.Q * x.Q, 0) / sect.reduce((a, x) => a + x.Q, 0);
@@ -1287,15 +1311,29 @@ async function calcularBombeo() {
       error("No se pudo consultar PVGIS: " + e.message);
     } finally { cargando(""); }
   }
-  E.bombeo = { an, coste, otro, fv, pv, kWp, vol, sup, horario, variador, hAsp, precio };
+  const Pn = BM.motorDiesel(anD.Pmax);
+  const diesel = BM.costeGasoleo(vol, { Q: Qmedio, kWhm3: anD.kWhm3, Pn, precioL, mantenimiento: mant, hMax });
+  const electrico = fv ? coste.total - coste.energia.reduce((a, x) => a + x, 0) * fv.fraccion : coste.total;
+  E.bombeo = { an, coste, otro, fv, pv, kWp, vol, sup, horario, variador, hAsp, precio, motor, anD, Pn, diesel, precioL, origenGasoleo, electrico };
   pintarBombeo();
 }
 
+/** Precio del gasóleo B de la propia web (media de Castilla y León de las gasolineras), una vez por sesión. */
+let datosGasoleo;
+async function cargarGasoleo() {
+  if (datosGasoleo === undefined) {
+    try { const r = await fetch("/data/gasoleo.json", { cache: "no-store" }); datosGasoleo = r.ok ? await r.json() : null; } catch { datosGasoleo = null; }
+  }
+  const d = datosGasoleo, m = d && (d.cyl && d.cyl.media > 0 ? d.cyl.media : d.espana && d.espana.media);
+  return m > 0 ? { precio: m, origen: `media de ${d.cyl && d.cyl.media > 0 ? "Castilla y León" : "España"} en gasolineras, ${fechaCorta(String(d.fecha).slice(0, 10))}` } : null;
+}
+
 function pintarBombeo() {
-  const { an, coste, otro, fv, pv, kWp, vol, sup, horario, variador, hAsp, precio } = E.bombeo;
+  const { an, coste, otro, fv, pv, kWp, vol, sup, horario, variador, hAsp, precio, motor, anD, Pn, diesel, precioL, origenGasoleo, electrico } = E.bombeo;
   const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
   const V = Object.values(vol).reduce((a, x) => a + x, 0), eur = x => `${fmt(x, 0)} €`;
-  $("bm-fuente").textContent = `Campaña del balance: ${fmt(V, 0)} m³ en ${fmt(sup, 2)} ha. Tarifa: ${BM.TARIFA_61TD_2026.fuente}; energía de mercado ${fmt(precio, 3)} €/kWh; sin impuestos.` +
+  $("bm-fuente").textContent = `Campaña del balance: ${fmt(V, 0)} m³ en ${fmt(sup, 2)} ha. Tarifa: ${BM.TARIFA_61TD_2026.fuente}; energía de mercado ${fmt(precio, 3)} €/kWh; sin impuestos. ` +
+    `Gasóleo: ${fmt(precioL, 3)} €/l (${origenGasoleo}); consumo con la recta de Willans (230 g/kWh a plena carga).` +
     (pv ? ` Fotovoltaica: ${pv.fuente}, inclinación ${fmt(pv.inclinacion, 0)}°, ${fmt(pv.anual, 0)} kWh/kWp al año.` : "");
   const filas = [
     tile("Bomba", `${fmt(an.bomba.Qd, 0)} m³/h · ${fmt(an.bomba.Hd, 0)} m`, `motor ${fmt(an.motor, 1)} kW${variador ? " con variador" : ""}`),
@@ -1307,12 +1345,24 @@ function pintarBombeo() {
     tile(horario === "barato" ? "Ahorro por horario" : "Si regaras en horas baratas", eur(Math.abs(otro.total - coste.total)), horario === "barato" ? "frente a regar a cualquier hora" : `costaría ${eur(otro.total)}`),
   ];
   if (fv) filas.push(tile("Fotovoltaica", `${fmt(fv.fraccion * 100, 0)} % del bombeo`, `${fmt(kWp, 0)} kWp; para cubrir el mes punta: ${fmt(fv.kWpNecesarios, 0)} kWp`));
-  $("bm-metricas").innerHTML = filas.join("");
+  // gasóleo y comparación
+  const filasD = [
+    tile("Motor de gasóleo", `${fmt(Pn, 1)} kW`, `continuo al 85 %; trabaja al ${fmt(diesel.carga * 100, 0)} % de carga`),
+    tile("Gasóleo de la campaña", `${fmt(diesel.litros, 0)} l`, `${fmt(diesel.lPorHora, 1)} l/h · ${fmt(diesel.lPorKWh, 3)} l/kWh en el eje`),
+    tile("Coste con gasóleo", eur(diesel.total), `${fmt(precioL, 3)} €/l (${origenGasoleo}); mantenimiento ${eur(diesel.mantenimiento)}`),
+    tile("CO₂ del gasóleo", `${fmt(diesel.co2 / 1000, 1)} t`, `${fmt(diesel.co2 / Math.max(V, 1) * 1000, 0)} g/m³`),
+  ];
+  const mejor = diesel.total < electrico ? "gasóleo" : "eléctrico", dif = Math.abs(diesel.total - electrico);
+  const comparar = tile("Gasóleo frente a eléctrico", `${mejor === "gasóleo" ? "Gasóleo" : "Eléctrico"} −${eur(dif)}`, `eléctrico ${eur(electrico)}${fv ? " con FV" : ""} · gasóleo ${eur(diesel.total)} al año (solo energía y mantenimiento)`);
+  $("bm-metricas").innerHTML = (motor === "gasoleo" ? [filas[0].replace(`motor ${fmt(an.motor, 1)} kW${variador ? " con variador" : ""}`, `motor de gasóleo ${fmt(Pn, 1)} kW`), ...filasD, tile("Rendimiento en el eje", `${fmt(anD.EEB * 100, 0)} %`, "bomba sola, sin motor"), comparar] : [...filas, comparar]).join("");
   const avisos = [];
   if (an.EEB < 0.6) avisos.push(`El bombeo rinde poco (${fmt(an.EEB * 100, 0)} %): revisa la bomba elegida, su punto de trabajo y el motor.`);
   if (!variador && an.puntos.some(p => p.sobra > 10)) avisos.push(`Sin variador, en algún sector sobran ${fmt(Math.max(...an.puntos.map(p => p.sobra)), 0)} m de presión que se pierden en válvulas: un variador ahorraría energía.`);
   if (an.ESE < 0.7) avisos.push(`Los sectores piden presiones muy distintas (ESE ${fmt(an.ESE * 100, 0)} %): agrupar sectores de presión parecida o rebombear los altos ahorra energía.`);
   if (coste.horasFaltan > 0) avisos.push(`Algunos días haría falta bombear más horas de las ${fmt(Number($("bl-horas").value), 0)} disponibles (${fmt(coste.horasFaltan, 0)} h en la campaña).`);
+  if (motor === "gasoleo" && diesel.carga < 0.5) avisos.push(`El motor de gasóleo trabajaría al ${fmt(diesel.carga * 100, 0)} % de su potencia: a poca carga gasta más por kWh. Un motor más pequeño o sectores más iguales ahorran gasóleo.`);
+  if (motor === "gasoleo" && diesel.horasFaltan > 0) avisos.push(`Algunos días haría falta más horas de motor de las disponibles (${fmt(diesel.horasFaltan, 0)} h en la campaña).`);
+  if (motor === "gasoleo") avisos.push("Con gasóleo B se puede pedir la devolución del impuesto de hidrocarburos que corresponda; el precio de la web es el de gasolinera con impuestos.");
   if (fv && fv.fraccion < 0.99) avisos.push("La fotovoltaica solo ayuda si se bombea de día: el horario más barato de la red (noche) y el solar compiten; el reparto real necesita un estudio horario.");
   $("bm-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
   const td = x => `<td>${x}</td>`;
@@ -1723,8 +1773,8 @@ async function calcularBalance() {
 }
 
 function leerNumeroSeguro(id, min, max, nombre) {
-  const v = Number($(id).value);
-  if (!Number.isFinite(v) || v < min || v > max) { error(`${nombre}: entre ${min} y ${max}.`); return null; }
+  const v = Number(String($(id).value).replace(",", "."));
+  if (!Number.isFinite(v) || v < min || v > max) { error(`${nombre}: escribe un valor entre ${String(min).replace(".", ",")} y ${String(max).replace(".", ",")}.`); return null; }
   return v;
 }
 function centroAnillo(anillo) {
@@ -1936,6 +1986,7 @@ function conectar() {
   poblarRiego();
   $("rg-tipo").addEventListener("change", cambiarTipoRiego);
   $("rg-gotero").addEventListener("change", cambiarGotero);
+  $("rg-red-mat").addEventListener("change", llenarRed);
   $("f-riego").addEventListener("submit", ev => { ev.preventDefault(); simularRiego(); });
   $("rg-toma").addEventListener("click", () => ponerModo(E.modo === "toma" ? "nada" : "toma"));
   $("rg-ang").addEventListener("input", () => { $("rg-ang-o").textContent = `${$("rg-ang").value}°`; });

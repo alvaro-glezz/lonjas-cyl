@@ -84,7 +84,9 @@ GOTEROS.ttape10 = { nombre: "Cinta Rivulis T-Tape 1,0 l/h a 1 bar", qn: 1.0, x: 
 
 /** Diámetro interior (mm) de las tuberías de los laterales. */
 export const TUBOS = {
-  aspersion: { pe32: { nombre: "PE 32 mm", di: 28.0 }, pe40: { nombre: "PE 40 mm", di: 35.2 }, pe50: { nombre: "PE 50 mm", di: 44.0 }, pe63: { nombre: "PE 63 mm", di: 55.4 } },
+  aspersion: { pe32: { nombre: "PE 32 mm", di: 28.0 }, pe40: { nombre: "PE 40 mm", di: 35.2 }, pe50: { nombre: "PE 50 mm", di: 44.0 }, pe63: { nombre: "PE 63 mm", di: 55.4 },
+    // aluminio de enganche rápido: las pérdidas se calculan con Darcy-Weisbach y la rugosidad equivalente (C = 120 con acoples)
+    al50: { nombre: "Aluminio 50 mm (enganche rápido)", di: 46.6, rugosidad: 0.2 }, al70: { nombre: "Aluminio 70 mm (enganche rápido)", di: 66.6, rugosidad: 0.2 } },
   goteo: { g16: { nombre: "16 mm", di: 13.8 }, g20: { nombre: "20 mm", di: 17.4 },
     pe25: { nombre: "PE 25 mm PN6 (Ø int. 21 mm, microaspersión)", di: 21, pn: 6 }, pe32: { nombre: "PE 32 mm PN6 (Ø int. 28 mm, microaspersión)", di: 28, pn: 6 },
     // tuberías de goteo integrado con el diámetro interior y el KD (pérdida local por gotero, h = KD·v²/2g) de la ficha
@@ -206,7 +208,10 @@ export function resolverTramo(tramo, H0, di, emisor, mayorar = 1.15, iterMax = 2
   const e = tramo.emisores, n = e.length, H = new Float64Array(n), q = new Float64Array(n);
   // Pérdidas locales: con el KD del fabricante (tubería de goteo integrado) se calcula cada inserción, h = KD·v²/2g,
   // y no se mayora; sin él, +15 % sobre la pérdida por fricción.
-  const kd = local && local.kd > 0 ? local.kd : 0, porEmisor = (local && local.porEmisor) || 1, mayor = kd ? 1 : mayorar;
+  const kd = local && local.kd > 0 ? local.kd : 0, porEmisor = (local && local.porEmisor) || 1;
+  // aluminio de enganche rápido: Darcy-Weisbach con la rugosidad equivalente, que ya incluye los acoples (sin mayorar)
+  const rug = local && local.rugosidad > 0 ? local.rugosidad : 0, mayor = kd || rug ? 1 : mayorar;
+  const friccion = (Qlh, d, L) => (rug ? RED.perdidaDW(Qlh / 1000, L, d, rug) : blasius(Qlh, d) * L);
   // lateral telescópico: di = { d1, d2, cambio } → d1 hasta `cambio` metros desde la entrada y d2 después
   const diEn = d => (typeof di === "number" ? di : d <= di.cambio ? di.d1 : di.d2);
   const perdidaLocal = (Qlh, d) => (kd ? kd * porEmisor * (Qlh / 3.6e6 / (Math.PI * (diEn(d) / 1000) ** 2 / 4)) ** 2 / (2 * 9.81) : 0);
@@ -220,7 +225,7 @@ export function resolverTramo(tramo, H0, di, emisor, mayorar = 1.15, iterMax = 2
     let Hp = H0, zp = tramo.entrada.z, dp = 0;
     for (let i = 0; i < n; i++) {
       const L = e[i].d - dp;
-      Hp = Hp - mayor * blasius(Qtramo[i], diEn(e[i].d)) * L - perdidaLocal(Qtramo[i], e[i].d) - (e[i].z - zp);
+      Hp = Hp - mayor * friccion(Qtramo[i], diEn(e[i].d), L) - perdidaLocal(Qtramo[i], e[i].d) - (e[i].z - zp);
       H[i] = Hp; zp = e[i].z; dp = e[i].d;
     }
     let cambio = 0;
@@ -238,7 +243,7 @@ export function resolverTramo(tramo, H0, di, emisor, mayorar = 1.15, iterMax = 2
   const Qtramo = new Float64Array(n);
   for (let i = n - 1; i >= 0; i--) { Q += q[i]; Qtramo[i] = Q; }
   let Hp = H0, zp = tramo.entrada.z, dp = 0;
-  for (let i = 0; i < n; i++) { Hp = Hp - mayor * blasius(Qtramo[i], diEn(e[i].d)) * (e[i].d - dp) - perdidaLocal(Qtramo[i], e[i].d) - (e[i].z - zp); H[i] = Hp; zp = e[i].z; dp = e[i].d; }
+  for (let i = 0; i < n; i++) { Hp = Hp - mayor * friccion(Qtramo[i], diEn(e[i].d), e[i].d - dp) - perdidaLocal(Qtramo[i], e[i].d) - (e[i].z - zp); H[i] = Hp; zp = e[i].z; dp = e[i].d; }
   const Qin = Q;
   const vel = Qin / 3.6e6 / (Math.PI * (diEn(0) / 1000) ** 2 / 4);                  // m/s en la entrada
   return { H, q, Qin, vel, iteraciones, convergido };
@@ -292,7 +297,25 @@ export function presionEntrada(tramo, cfg, toma, hfRed = 0) {
  * info: { tolerancia (m), Hreq (m, presión mínima del emisor) } para comprobar subunidades y elegir diámetros.
  */
 function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 1, local = null, info = {}) {
-  const red = cfg.red || null, mat = RED.TUBERIAS[(red && red.material) || "pvc"], matT = RED.TUBERIAS.pe;
+  // «auto»: se diseña la red con cada material y se queda la más barata que cumple (presión y golpe de ariete)
+  if (cfg.red && cfg.red.material === "auto") {
+    const opciones = ["pvc", "aluminio"].map(m => ({ m, r: resolverRedMaterial(tramos, { ...cfg, red: { ...cfg.red, material: m, di: null } }, toma, ctx, emisor, di, u, v, factorMuestreo, local, info) }));
+    const valida = o => (o.r.faltaFinal ?? 0) <= 0.1 && (!o.r.golpe || o.r.golpe.cumple);
+    // criterio: cumple y, entre las que cumplen, la de menor coste anual (amortización de la tubería + energía de fricción)
+    const anual = o => (o.r.economico ? o.r.economico.costeAnual : o.r.costeTuberias);
+    const orden = [...opciones].sort((a, b) => (valida(b) - valida(a)) || anual(a) - anual(b));
+    const elegida = orden[0].r;
+    elegida.comparacion = opciones.map(o => ({ material: RED.TUBERIAS[o.m].nombre, clave: o.m, coste: o.r.costeTuberias, anual: o.r.economico ? o.r.economico.costeAnual : null,
+      cumple: valida(o), principal: o.r.principal && o.r.principal.dn }));
+    return elegida;
+  }
+  return resolverRedMaterial(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo, local, info);
+}
+
+function resolverRedMaterial(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 1, local = null, info = {}) {
+  const red = cfg.red || null, clave = (red && red.material) || "pvc", mat = RED.TUBERIAS[clave];
+  // terciarias: PE enterrado con PVC; con aluminio (cobertura móvil) también de aluminio
+  const matT = mat.movil ? mat : RED.TUBERIAS.pe;
   const tomaXY = ctx.aLocal(cfg.toma), cabezal = red ? (red.cabezal || 0) * BAR : 0;
   const lat = tramos.map(t => {
     const p = ctx.aLocal([t.entrada.lon, t.entrada.lat]), dx = p[0] - tomaXY[0], dy = p[1] - tomaXY[1];
@@ -388,6 +411,38 @@ function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 
       optimizado = false;
     }
   }
+  // diámetro económico: con la red ya válida, se agranda la tubería que más ahorra mientras baje el coste anual
+  // (amortización del tubo + energía que se pierde en fricción en las horas de bombeo del año)
+  let economico = null;
+  const Lprin = () => Math.max(...geometria.map(g => Math.abs(g.duE))) + Math.max(0, ...geometria.map(g => g.posE)) - Math.min(0, ...geometria.map(g => g.posE));
+  if (red && red.optimizar && faltaFinal <= 0.1) {
+    const eco = red.economico || {}, horas = eco.horas ?? 1000, precioE = eco.precioKWh ?? 0.12, eta = eco.eta ?? 0.65, interes = eco.interes ?? 0.04;
+    const frcP = RED.frc(interes, mat.vida || 30), frcT = RED.frc(interes, matT.vida || 30), Lp = Lprin();
+    const costes = () => {
+      const { hf } = perdidas();
+      let kWh = 0;
+      grupos.forEach((g, s2) => { const hmax = Math.max(...g.map(i => hf[i])) - cabezal; kWh += 9.81 * Qsector(g) / 3600 * hmax / eta * horas / grupos.length; });
+      const tubo = Lp * principal.precio * frcP + grupos.reduce((a, g, s2) => a + Math.max(1, geometria[s2].Lterciaria) * terciarias[s2].precio * frcT, 0);
+      return { tubo, energia: kWh * precioE, kWh, total: tubo + kWh * precioE };
+    };
+    const inicio = costes();
+    let actual = inicio, cambios = 0;
+    for (let it = 0; it < 60; it++) {
+      /** @type {any} */
+      let mejor = null;
+      const probar = (aplicar, deshacer, que) => { aplicar(); const c = costes(); deshacer(); if (c.total < actual.total - 0.5 && (!mejor || c.total < mejor.c.total)) mejor = { c, aplicar, que }; };
+      const sigP = RED.siguienteTubo(mat, principal);
+      if (sigP && RED.velocidad(QmaxSector, sigP.di) >= 0.3) { const antes = principal; probar(() => { principal = sigP; }, () => { principal = antes; }, "principal"); }
+      terciarias.forEach((t, s2) => {
+        const sig = RED.siguienteTubo(matT, t);
+        if (sig && RED.velocidad(Qsector(grupos[s2]), sig.di) >= 0.3) probar(() => { terciarias[s2] = sig; }, () => { terciarias[s2] = t; }, `terciaria ${s2 + 1}`);
+      });
+      if (!mejor) break;
+      mejor.aplicar(); actual = mejor.c; cambios++;
+    }
+    if (cambios) ({ res: resultados, hp } = resolver());
+    economico = { horas, precioKWh: precioE, interes, cambios, ahorro: inicio.total - actual.total, costeAnual: actual.total, energiaAnual: actual.energia, kWh: actual.kWh, amortizacion: actual.tubo };
+  }
   const Qtotal = resultados.reduce((a, x) => a + x.r.Qin, 0) * factorMuestreo;           // l/h
   // sectores: caudal, pérdidas, tolerancia
   const sectores = grupos.map((g, s) => {
@@ -416,9 +471,10 @@ function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 
   });
   const Qred = Math.max(...sectores.map(x => x.Q)) * 1000;
   const velRed = red ? RED.velocidad(Qred / 1000, principal.di) : 0;
+  /** @type {any} */
   let extra = {};
   if (red) {
-    const Lp = Math.max(...geometria.map(g => Math.abs(g.duE))) + Math.max(0, ...geometria.map(g => g.posE)) - Math.min(0, ...geometria.map(g => g.posE));
+    const Lp = Lprin();
     const costeP = Lp * principal.precio, costeT = sectores.reduce((a, x) => a + x.Lterciaria * x.terciaria.precio, 0);
     // perfil de la principal hasta la entrada de sector más lejana: primero a lo largo de u y luego de v
     const lejos = geometria.reduce((m, g) => (g.Lprincipal > m.Lprincipal ? g : m), geometria[0]);
@@ -430,7 +486,7 @@ function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 
     const cierre = red.cierre || 5;
     const golpe = RED.golpeAriete(mat, principal, Math.max(1, lejos.Lprincipal), velRed, cierre);
     const hEstMax = cfg.presion * BAR + (toma.z - zMin);                           // presión estática máxima en la principal
-    extra = { principal: { ...principal, material: mat.nombre, L: Lp, coste: costeP, v: velRed },
+    extra = { principal: { ...principal, material: mat.nombre, clave, L: Lp, coste: costeP, v: velRed }, materialTerciaria: matT.nombre, economico,
       costeTerciarias: costeT, costeTuberias: costeP + costeT, golpe: { ...golpe, cierre, hEstMax, pn: mat.pn * BAR, cumple: hEstMax + golpe.sobrepresion <= mat.pn * BAR },
       ventosas: perfil.length > 2 ? RED.ventosas(perfil) : [], perfil, optimizado, cabezal, faltaFinal };
   }
@@ -443,7 +499,8 @@ function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 
 function resumenRed(red) {
   return { sectores: red.sectores.map(({ extremos, ...x }) => x), principal: red.principal || null, costeTuberias: red.costeTuberias || 0,
     costeTerciarias: red.costeTerciarias || 0, golpe: red.golpe || null, ventosas: red.ventosas || [], perfil: red.perfil || null,
-    optimizado: !!red.optimizado, cabezal: (red.cabezal || 0) / BAR, faltaFinal: (red.faltaFinal || 0) / BAR };
+    optimizado: !!red.optimizado, cabezal: (red.cabezal || 0) / BAR, faltaFinal: (red.faltaFinal || 0) / BAR,
+    materialTerciaria: red.materialTerciaria || RED.TUBERIAS.pe.nombre, comparacion: red.comparacion || null, economico: red.economico || null };
 }
 
 /** Avisos comunes de la red principal y del cálculo hidráulico. */
@@ -548,7 +605,7 @@ export function simularAspersion(anillo, rejilla, h, cfg) {
   const emisor = H => aspersorA(asp, H).q;
   const aspersores = [], avisos = [];
   let peorVariacion = 0, velMax = 0;
-  const red = resolverRed(traz.tramos, cfg, toma, ctx, emisor, cfg.tubo.di, traz.u, traz.v, 1, null,
+  const red = resolverRed(traz.tramos, cfg, toma, ctx, emisor, cfg.tubo.di, traz.u, traz.v, 1, cfg.tubo.rugosidad ? { rugosidad: cfg.tubo.rugosidad } : null,
     { tolerancia: RED.toleranciaSubunidad({ x: 0.5, hn: asp.pn * BAR }), Hreq: asp.pmin * BAR });
   for (const { t, H0, r } of red.resultados) {
     let hmin = Infinity, hmax = -Infinity;

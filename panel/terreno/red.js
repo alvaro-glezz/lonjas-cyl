@@ -18,17 +18,26 @@ const G = 9.81, NU = 1.01e-6, K_AGUA = 2.1e9;
 
 /** Tuberías: diámetro exterior (mm), interior (mm), espesor (mm) y precio orientativo (€/m, solo tubo, 2026, sin IVA). */
 export const TUBERIAS = {
-  pvc: { nombre: "PVC-U PN10 (UNE-EN 1452)", rugosidad: 0.0015, E: 3.0e9, pn: 10, tubos: [
+  pvc: { nombre: "PVC-U PN10 (UNE-EN 1452)", rugosidad: 0.0015, E: 3.0e9, pn: 10, vida: 30, tubos: [
     { dn: 63, di: 57.0, e: 3.0, precio: 2.6 }, { dn: 75, di: 67.8, e: 3.6, precio: 3.4 }, { dn: 90, di: 81.4, e: 4.3, precio: 4.8 },
     { dn: 110, di: 101.6, e: 4.2, precio: 6.4 }, { dn: 125, di: 115.4, e: 4.8, precio: 8.2 }, { dn: 140, di: 129.2, e: 5.4, precio: 10.3 },
     { dn: 160, di: 147.6, e: 6.2, precio: 13.4 }, { dn: 200, di: 184.6, e: 7.7, precio: 20.8 }, { dn: 250, di: 230.8, e: 9.6, precio: 32.5 },
     { dn: 315, di: 290.8, e: 12.1, precio: 51.0 }] },
-  pe: { nombre: "PE100 PN10 (SDR 17)", rugosidad: 0.007, E: 1.0e9, pn: 10, tubos: [
+  pe: { nombre: "PE100 PN10 (SDR 17)", rugosidad: 0.007, E: 1.0e9, pn: 10, vida: 30, tubos: [
     { dn: 40, di: 35.2, e: 2.4, precio: 1.5 }, { dn: 50, di: 44.0, e: 3.0, precio: 2.3 }, { dn: 63, di: 55.4, e: 3.8, precio: 3.6 },
     { dn: 75, di: 66.0, e: 4.5, precio: 5.0 }, { dn: 90, di: 79.2, e: 5.4, precio: 7.2 }, { dn: 110, di: 96.8, e: 6.6, precio: 10.6 },
     { dn: 125, di: 110.2, e: 7.4, precio: 13.5 }, { dn: 160, di: 141.0, e: 9.5, precio: 22.0 }] },
+  // Aluminio extruido de enganche rápido (coberturas móviles y tuberías generales en superficie): pared 1,7 mm, tubos de 6 m,
+  // 0–10 bar (catálogos españoles). Rugosidad EQUIVALENTE 0,2 mm: reproduce el C = 120 de Hazen-Williams del aluminio con
+  // acoplamientos (incluye la pérdida de cada acople). E = 70 GPa: más rígido que el plástico, más golpe de ariete.
+  aluminio: { nombre: "Aluminio de enganche rápido (tubos de 6 m)", rugosidad: 0.2, E: 70e9, pn: 10, vida: 20, movil: true, tubos: [
+    { dn: 50, di: 46.6, e: 1.7, precio: 7.0 }, { dn: 70, di: 66.6, e: 1.7, precio: 9.5 }, { dn: 89, di: 85.6, e: 1.7, precio: 12.0 },
+    { dn: 108, di: 104.6, e: 1.7, precio: 15.0 }, { dn: 133, di: 129.6, e: 1.7, precio: 20.0 }, { dn: 159, di: 155.6, e: 1.7, precio: 26.0 }] },
 };
-export const V_MAX = 1.5;                                                       // m/s recomendado en principal y terciarias
+export const V_MAX = 1.5;
+
+/** Factor de recuperación del capital: anualidad de 1 € invertido a interés i durante n años. */
+export const frc = (i, n) => (i <= 0 ? 1 / n : (i * (1 + i) ** n) / ((1 + i) ** n - 1));                                                       // m/s recomendado en principal y terciarias
 
 /** Factor de fricción de Colebrook-White: arranca con Swamee-Jain y se refina con tres iteraciones (error < 0,01 %); laminar 64/Re. */
 export function factorFriccion(Re, rugosidadMm, diMm) {
