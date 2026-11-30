@@ -11,6 +11,7 @@ import * as SU from "./suelo.js";
 import * as RED from "./red.js";
 import * as BM from "./bombeo.js";
 import * as OT from "./otros.js";
+import * as CA from "./calidad.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -327,7 +328,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis;
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -760,6 +761,77 @@ function fwRiego() {
   if (E.riego.cfg.enterrado) return 0.05;
   const P = E.diseno && E.diseno.res.P ? E.diseno.res.P / 100 : 0.5;
   return E.riego.cfg.gotero.micro ? Math.min(0.9, Math.max(0.2, P)) : Math.min(0.4, Math.max(0.1, P * 0.6));
+}
+
+/* ───────── Calidad del agua, filtrado y fertirrigación (bloque 8) ───────── */
+
+/** Número opcional de un campo: null si está vacío. */
+function leerOpcional(id, min, max, nombre) { return $(id).value.trim() === "" ? null : leerNumero(id, min, max, nombre); }
+
+function calcularCalidad() {
+  error("");
+  try {
+    const a = { cea: leerNumero("ca-cea", 0.05, 15, "CEa"), ph: leerOpcional("ca-ph", 4, 10, "pH"), na: leerOpcional("ca-na", 0, 100, "Sodio"),
+      ca: leerOpcional("ca-ca", 0, 100, "Calcio"), mg: leerOpcional("ca-mg", 0, 100, "Magnesio"), cl: leerOpcional("ca-cl", 0, 100, "Cloruro"),
+      hco3: leerOpcional("ca-hco3", 0, 30, "Bicarbonato"), b: leerOpcional("ca-b", 0, 20, "Boro"), no3n: leerOpcional("ca-no3", 0, 200, "N nítrico"),
+      ss: leerOpcional("ca-ss", 0, 2000, "Sólidos"), fe: leerOpcional("ca-fe", 0, 50, "Hierro"), mn: leerOpcional("ca-mn", 0, 50, "Manganeso") };
+    const riego = E.riego ? E.riego.tipo : $("rg-tipo").value, goteo = riego === "goteo";
+    const claveCultivo = $("bl-cultivo") ? $("bl-cultivo").value : "maiz";
+    const an = CA.analizarAgua(a, { cultivo: claveCultivo, riego });
+    // lavado: lo que ya percola según el balance de la campaña, si está calculado
+    const t = E.balance && E.balance.res.totales;
+    const flNatural = t ? Math.min(0.5, Math.max(0.02, (t.dp + 0.5 * t.perdidasRiego) / Math.max(1, t.riegoBruto + t.efectiva))) : 0.1;
+    const sal = CA.salinidad(a.cea, claveCultivo, { riego, flNatural });
+    const caudal = E.riego ? (E.riego.metricas.caudalTurno || E.riego.metricas.caudalTotal || E.riego.metricas.caudal) : null;
+    const fil = CA.filtrado({ Q: caudal || 50, origen: $("ca-origen").value, algas: $("ca-algas").checked, arena: $("ca-arena").checked, goteo,
+      paso: goteo && E.riego && E.riego.cfg.gotero.micro ? CA.PASO_EMISOR.micro : goteo && E.riego && /cinta|T-Tape/i.test(E.riego.cfg.gotero.nombre) ? CA.PASO_EMISOR.cinta : undefined });
+    const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+    const filas = [tile("Peor riesgo", ["Sin problemas", "Ligero a moderado", "Severo"][an.peor], `${an.riesgos.length} parámetros evaluados`),
+      tile("RAS", an.ras != null ? fmt(an.ras, 1) : "—", "relación de adsorción de sodio")];
+    const avisos = [];
+    if (sal) {
+      filas.push(tile("Salinidad del suelo esperada", `${fmt(sal.ceeNatural, 1)} dS/m`, `CEe con lavado natural ${fmt(flNatural * 100, 0)} % · rendimiento ${fmt(sal.rendimientoNatural, 0)} %`));
+      filas.push(tile("Fracción de lavado necesaria", Number.isFinite(sal.fl) ? `${fmt(sal.fl * 100, 0)} %` : "imposible", `umbral del cultivo ${fmt(sal.tolerancia.a, 1)} dS/m${sal.tolerancia.aproximado ? " (aprox.)" : ""}`));
+      if (!Number.isFinite(sal.fl)) avisos.push("Con esta agua ni lavando se mantiene el cultivo sin pérdidas: busca otra agua, mézclala o cambia a un cultivo más tolerante.");
+      else if (sal.fl > flNatural + 0.02) {
+        const extra = t ? (t.riegoBruto * (sal.factorBruto - 1)) : null;
+        avisos.push(`Hace falta lavar más de lo que ya percola: riego bruto ×${fmt(sal.factorBruto, 2)}${extra != null ? ` (≈ +${fmt(extra, 0)} mm en la campaña)` : ""}, mejor en riegos de lavado fuera de la punta o con la lluvia de invierno.`);
+      }
+    }
+    filas.push(tile("Filtrado", fil.equipos.map(e => e.tipo).join(" + "), fil.equipos.map(e => e.detalle).join(" · ")));
+    if (a.hco3 != null && goteo) {
+      const ac = CA.acidoPara(a.hco3, $("ca-acido").value);
+      filas.push(tile("Ácido para pH ≈ 6,5", `${fmt(ac.litrosPor1000m3, 0)} l por 1000 m³`, `${CA.ACIDOS[$("ca-acido").value].nombre}; neutraliza ${fmt(ac.meqL, 1)} meq/l`));
+    }
+    // fertirrigación por fases con el agua del balance
+    const cultivo = BL.CULTIVOS[claveCultivo], cosecha = leerOpcional("ca-cosecha", 0.5, 150, "Cosecha");
+    const ufDef = CA.ufPorCosecha(claveCultivo, cosecha ?? undefined);
+    const uf = { n: leerOpcional("ca-n", 0, 600, "N") ?? ufDef.n, p: leerOpcional("ca-p", 0, 400, "P₂O₅") ?? ufDef.p, k: leerOpcional("ca-k", 0, 600, "K₂O") ?? ufDef.k };
+    let planHtml = `<p class="nota">Calcula antes el balance de la campaña (paso 3): el abono se reparte con el agua de cada fase.</p>`;
+    if (E.balance) {
+      const dias = E.balance.res.dias, agua = [0, 0, 0, 0], etc = [0, 0, 0, 0];
+      for (const d of dias) if (d.fase >= 0) { agua[d.fase] += d.riegoBruto * 10; etc[d.fase] += d.etc; }
+      const aportes = { n: a.no3n ? a.no3n * agua.reduce((x, y) => x + y, 0) / 1000 : 0 };
+      const plan = CA.planFertirriego({ uf, aguaFases: agua, etcFases: etc, aportes });
+      const td = x => `<td>${x}</td>`, nombres = ["Inicial", "Desarrollo", "Media", "Final"], abonos = Object.keys(plan.kilos);
+      planHtml = `<p class="nota">UF: ${fmt(uf.n, 0)} N · ${fmt(uf.p, 0)} P₂O₅ · ${fmt(uf.k, 0)} K₂O kg/ha${ufDef && leerOpcional("ca-n", 0, 600, "N") == null ? ` (orientativo para ${fmt(ufDef.cosecha, 1)} t/ha: N de extracción, P y K de mantenimiento; ajústalo con el análisis de suelo)` : ""}` +
+        `${aportes.n > 0.5 ? `; el agua ya aporta ${fmt(aportes.n, 0)} kg de N` : ""}. Abonos: ${abonos.map(k => `${CA.ABONOS[k].nombre} ${fmt(plan.kilos[k], 0)} kg/ha`).join(", ")}.</p>` +
+        `<table><thead><tr><th>Fase</th><th>Agua (m³/ha)</th>${abonos.map(k => `<th>${CA.ABONOS[k].nombre.split(" ")[0]} (kg/ha)</th>`).join("")}<th>N-P-K (kg/ha)</th><th>g/l</th></tr></thead><tbody>` +
+        plan.fases.map((f, i) => `<tr>${td(nombres[i])}${td(fmt(f.agua, 0))}${abonos.map(k => td(fmt(f.kg[k], 0))).join("")}${td(`${fmt(f.n, 0)}-${fmt(f.p, 0)}-${fmt(f.k, 0)}`)}${td(Number.isFinite(f.gL) ? fmt(f.gL, 2) : "—")}</tr>`).join("") + `</tbody></table>`;
+      avisos.push(...plan.avisos);
+      if (cultivo && claveCultivo === "alfalfa" && uf.n > 0) avisos.push("La alfalfa fija su nitrógeno: solo pide N en la implantación.");
+    }
+    avisos.push(...fil.avisos);
+    $("ca-metricas").innerHTML = filas.join("");
+    const tdR = x => `<td>${x}</td>`, colores = ["t-g0", "t-g1", "t-g2"];
+    $("ca-riesgos").innerHTML = `<table><thead><tr><th>Parámetro</th><th>Grado</th><th>Valor</th></tr></thead><tbody>` +
+      an.riesgos.map(r => `<tr>${tdR(r.tema)}<td class="${colores[r.nivel]}">${r.grado}</td>${tdR(r.txt.replace(/(\d)\.(\d)/g, "$1,$2"))}</tr>`).join("") + `</tbody></table>`;
+    $("ca-plan").innerHTML = planHtml;
+    $("ca-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+    $("ca-nota").textContent = `Criterios: Ayers y Westcot (FAO-29, 1985) y Maas-Hoffman para la salinidad; Nakayama y Bucks (1986) para la obturación; malla que retiene 1/7 del paso del emisor. ` +
+      `Fracción de lavado con el reparto de extracción 40-30-20-10 %. Riego ${riego === "goteo" ? "localizado" : riego}${caudal ? `, ${fmt(caudal, 0)} m³/h para el filtrado` : " (sin simular: filtrado para 50 m³/h)"}.`;
+    $("ca-res").hidden = false;
+  } catch (e) { $("ca-res").hidden = true; error(e.message); }
 }
 
 /* ───────── Otros sistemas (bloque 7) ───────── */
@@ -1477,6 +1549,7 @@ function conectar() {
   $("su-buscar").addEventListener("click", buscarSuelo);
   $("f-bombeo").addEventListener("submit", ev => { ev.preventDefault(); calcularBombeo(); });
   $("f-otros").addEventListener("submit", ev => { ev.preventDefault(); calcularOtros(); });
+  $("f-calidad").addEventListener("submit", ev => { ev.preventDefault(); calcularCalidad(); });
   $("ot-sistema").addEventListener("change", () => {
     const v = $("ot-sistema").value === "tablar" ? "surcos" : $("ot-sistema").value;
     document.querySelectorAll("[data-ot]").forEach(g => { g.hidden = g.dataset.ot !== v; });

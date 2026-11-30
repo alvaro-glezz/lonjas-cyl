@@ -35,3 +35,4 @@ jobs:
       - run: node scraper/pruebas/js/test_terreno_red.mjs
       - run: node scraper/pruebas/js/test_terreno_bombeo.mjs
       - run: node scraper/pruebas/js/test_terreno_otros.mjs
+      - run: node scraper/pruebas/js/test_terreno_calidad.mjs

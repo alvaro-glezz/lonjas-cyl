@@ -315,6 +315,43 @@
       </div>
     </section>
 
+    <section class="caja" id="calidad" hidden>
+      <div class="caja-cab"><h2>Agua, filtrado y abonado</h2><span class="t-chip">Paso 5</span></div>
+      <p class="nota">Con el análisis del agua: riesgos de salinidad, sodio, toxicidad y obturación (FAO-29 y Nakayama-Bucks), lavado que necesita el cultivo, cabezal de filtrado, ácido y plan de fertirrigación. Deja en blanco lo que no tengas analizado.</p>
+      <form id="f-calidad" class="t-form" novalidate>
+        <fieldset class="t-grupo-campos t-ancho">
+          <label class="t-campo" title="Conductividad eléctrica del agua de riego">CEa (dS/m) <input id="ca-cea" type="number" min="0.05" max="15" step="0.05" value="0.8"></label>
+          <label class="t-campo">pH <input id="ca-ph" type="number" min="4" max="10" step="0.1" value="7.6"></label>
+          <label class="t-campo">Sodio Na (meq/l) <input id="ca-na" type="number" min="0" max="100" step="0.1" value="2"></label>
+          <label class="t-campo">Calcio Ca (meq/l) <input id="ca-ca" type="number" min="0" max="100" step="0.1" value="3"></label>
+          <label class="t-campo">Magnesio Mg (meq/l) <input id="ca-mg" type="number" min="0" max="100" step="0.1" value="1.5"></label>
+          <label class="t-campo">Cloruro Cl (meq/l) <input id="ca-cl" type="number" min="0" max="100" step="0.1" value="1.5"></label>
+          <label class="t-campo">Bicarbonato HCO₃ (meq/l) <input id="ca-hco3" type="number" min="0" max="30" step="0.1" value="3"></label>
+          <label class="t-campo">Boro (mg/l) <input id="ca-b" type="number" min="0" max="20" step="0.05" value=""></label>
+          <label class="t-campo">N nítrico (mg/l de N) <input id="ca-no3" type="number" min="0" max="200" step="0.5" value=""></label>
+          <label class="t-campo">Sólidos en suspensión (mg/l) <input id="ca-ss" type="number" min="0" max="2000" step="1" value=""></label>
+          <label class="t-campo">Hierro (mg/l) <input id="ca-fe" type="number" min="0" max="50" step="0.05" value=""></label>
+          <label class="t-campo">Manganeso (mg/l) <input id="ca-mn" type="number" min="0" max="50" step="0.05" value=""></label>
+        </fieldset>
+        <label class="t-campo">Origen del agua <select id="ca-origen"><option value="pozo">Pozo o sondeo</option><option value="superficie">Balsa, canal o río</option></select></label>
+        <label class="t-check t-campo"><input type="checkbox" id="ca-algas"> Trae algas o materia orgánica</label>
+        <label class="t-check t-campo"><input type="checkbox" id="ca-arena"> El pozo arrastra arena</label>
+        <label class="t-campo">Ácido para limpiar o bajar el pH <select id="ca-acido"><option value="nitrico">Nítrico 59 %</option><option value="fosforico">Fosfórico 75 %</option></select></label>
+        <label class="t-campo">Cosecha esperada (t/ha) <input id="ca-cosecha" type="number" min="0.5" max="150" step="0.5" value=""></label>
+        <label class="t-campo" title="Unidades fertilizantes a aportar en el riego; si lo dejas en blanco, la extracción de la cosecha">N (kg/ha) <input id="ca-n" type="number" min="0" max="600" step="5" value=""></label>
+        <label class="t-campo">P₂O₅ (kg/ha) <input id="ca-p" type="number" min="0" max="400" step="5" value=""></label>
+        <label class="t-campo">K₂O (kg/ha) <input id="ca-k" type="number" min="0" max="600" step="5" value=""></label>
+        <button type="submit" class="t-ancho" id="ca-calcular">Analizar el agua y el abonado</button>
+      </form>
+      <div id="ca-res" hidden>
+        <div class="tiles t-tiles" id="ca-metricas"></div>
+        <details class="t-tabla" open><summary>Riesgos del agua</summary><div id="ca-riesgos"></div></details>
+        <details class="t-tabla"><summary>Plan de fertirrigación por fases</summary><div id="ca-plan"></div></details>
+        <ul class="t-avisos" id="ca-avisos"></ul>
+        <p class="nota" id="ca-nota"></p>
+      </div>
+    </section>
+
     <section class="caja" id="otros" hidden>
       <div class="caja-cab"><h2>Otros sistemas</h2><span class="t-chip">Comparar</span></div>
       <p class="nota">Cálculos rápidos para sistemas que no se dibujan en el mapa: cañón enrollador, lateral de avance, pivot con brazo de esquina y surcos o tablares. Usan el suelo elegido en el riego y la superficie de la parcela.</p>
