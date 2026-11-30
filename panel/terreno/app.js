@@ -8,6 +8,7 @@ import * as RG from "./riego.js";
 import * as BL from "./balance.js";
 import * as DZ from "./diseno.js";
 import * as SU from "./suelo.js";
+import * as RED from "./red.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -438,7 +439,7 @@ const fmtH = h => {
 };
 const DEFECTOS = {
   aspersion: { presion: 4.5, regulador: false, regulada: 3.5, qdisp: 150, lmax: 108, entrada: "alto" },
-  goteo: { presion: 2.5, regulador: true, regulada: 1.5, qdisp: 100, lmax: 100, entrada: "alto" },
+  goteo: { presion: 3.0, regulador: true, regulada: 1.5, qdisp: 100, lmax: 100, entrada: "alto" },
   pivot: { presion: 2.0, regulador: true, regulada: 1.4, qdisp: 300, lmax: 100, entrada: "alto" },
 };
 
@@ -450,7 +451,8 @@ function poblarRiego() {
   llenar("rg-tubo-got", RG.TUBOS.goteo, "g16");
   llenar("rg-emisor-piv", RG.EMISORES_PIVOT, "rotator");
   llenar("rg-tubo-piv", RG.TUBOS_PIVOT, "t8");
-  llenar("rg-red", RG.TUBOS.red, "p160");
+  $("rg-red").replaceChildren(new Option("Elegir la más barata que cumple", "auto", true, true),
+    ...RED.TUBERIAS.pvc.tubos.map(t => new Option(`PVC ${t.dn} mm (Ø int. ${fmt(t.di, 1)})`, String(t.dn))));
   $("rg-suelo").replaceChildren(...Object.entries(RG.SUELOS).map(([k, v]) => new Option(`${v.nombre} (≈ ${v.infil} mm/h)`, k, k === "franco", k === "franco")));
   cambiarTipoRiego();
 }
@@ -462,7 +464,7 @@ function cambiarTipoRiego() {
   $("rg-regulador-txt").textContent = tipo === "pivot" ? "Reguladores en los emisores" : "Regulador en cada lateral";
   $("rg-toma").textContent = tipo === "pivot" ? "⊕ Mover pivot" : "⊕ Mover toma";
   $("rg-presion").value = d.presion; $("rg-regulador").checked = d.regulador; $("rg-lmax").value = d.lmax; $("rg-entrada").value = d.entrada;
-  $("rg-regulada").value = d.regulada; $("rg-qdisp").value = d.qdisp;
+  $("rg-regulada").value = d.regulada; $("rg-qdisp").value = d.qdisp; $("rg-cabezal").value = tipo === "goteo" ? 0.6 : 0.3;
   $("rg-presion-txt").textContent = tipo === "pivot" ? "Presión en el punto pivot (bar)" : "Presión en la toma (bar)";
   mostrarRegulada();
   if (tipo === "pivot" && E.analisis) ajustarPivot();
@@ -530,7 +532,9 @@ function leerConfigRiego() {
   };
   if (tipo !== "pivot") {
     if (comun.regulador) comun.presionRegulada = leerNumero("rg-regulada", 0.3, 6, "Presión regulada");
-    comun.red = { di: RG.TUBOS.red[$("rg-red").value].di, caudal: leerNumero("rg-qdisp", 1, 5000, "Caudal disponible en la toma") };
+    const elegida = $("rg-red").value, tuboP = RED.TUBERIAS.pvc.tubos.find(t => String(t.dn) === elegida);
+    comun.red = { caudal: leerNumero("rg-qdisp", 1, 5000, "Caudal disponible en la toma"), material: "pvc", optimizar: elegida === "auto",
+      di: tuboP ? tuboP.di : undefined, cabezal: leerNumero("rg-cabezal", 0, 2, "Pérdidas en el cabezal"), cierre: leerNumero("rg-cierre", 0.5, 120, "Cierre de válvulas") };
   }
   if (tipo === "aspersion") return { tipo, ...comun, aspersor: RG.ASPERSORES[$("rg-aspersor").value],
     sepLaterales: leerNumero("rg-sl", 6, 40, "Separación entre laterales"), sepAspersores: leerNumero("rg-se", 6, 40, "Separación entre aspersores"),
@@ -577,6 +581,7 @@ function quitarRiego() {
   $("rg-res").hidden = true;
 }
 
+const tileRed = (m, tile) => (m.red && m.red.principal ? [tile("Red de tuberías", `PVC ${m.red.principal.dn} + PE`, `≈ ${fmt(m.red.costeTuberias, 0)} € de tubo · ${m.red.sectores.filter(x => x.cumple).length}/${m.red.sectores.length} sectores en tolerancia`)] : []);
 const turnosTxt = m => m.turnos > 1 ? `${fmt(m.caudalTurno, 0)} m³/h por turno` : "en un solo turno";
 
 const RAMPA_AGUA = [[0, [255, 255, 204]], [0.35, [161, 218, 180]], [0.6, [65, 182, 196]], [0.8, [44, 127, 184]], [1, [37, 52, 148]]];
@@ -614,7 +619,7 @@ function pintarRiego() {
     filas = [tile("Aspersores", fmt(m.n, 0), `${m.tramos} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, turnosTxt(m)),
       tile("Pluviometría", `${fmt(m.pluvBruta, 1)} mm/h`, `llegan ${fmt(m.pluviometria, 1)} · suelo ≈ ${fmt(m.infil, 1)}`), tile("Uniformidad CU", pct(m.cu), `DU ${fmt(m.du, 0)} %${m.interior ? " · interior" : ""}`),
       tile("Presión", `${bar(m.presionMin)}–${bar(m.presionMax)} bar`, `red: −${bar(m.perdidaRed)} bar`), tile("Eficiencia de aplicación", pct(m.ea * 100), `evap. ${fmt(m.pea, 0)} % · escorr. ${fmt(m.escorrentia * 100, 0)} %`),
-      tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, fmtH(m.tiempo), `${fmt(m.dosisBruta, 1)} mm brutos${m.turnos > 1 ? " · por turno" : ""}`), tile("Tiempo total", fmtH(m.tiempoTotal), `${fmt(m.turnos, 0)} turno${m.turnos > 1 ? "s" : ""}`)];
+      tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, fmtH(m.tiempo), `${fmt(m.dosisBruta, 1)} mm brutos${m.turnos > 1 ? " · por turno" : ""}`), tile("Tiempo total", fmtH(m.tiempoTotal), `${fmt(m.turnos, 0)} turno${m.turnos > 1 ? "s" : ""}`), ...tileRed(m, tile)];
     nota = `Puntos: aspersores (verde ±10 % de ${fmt(asp.pn, 1)} bar, naranja más desviados, rojo fuera de ${fmt(asp.pmin, 1)}–${fmt(asp.pmax, 1)} bar). El color de fondo es el agua que llega a cada punto. Dosis neta = lo que debe quedar en las raíces del cuarto más seco; bruta = neta ÷ eficiencia. Los bordes llevarían aspersores sectoriales, que no se simulan.`;
   } else if (r.tipo === "pivot") {
     const g = r.malla, c = document.createElement("canvas");
@@ -669,7 +674,7 @@ function pintarRiego() {
     filas = [tile("Goteros", fmt(m.goteros, 0), `${fmt(m.tramos, 0)} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, turnosTxt(m)),
       tile("Pluviometría", `${fmt(m.pluviometria, 2)} mm/h`, "equivalente"), tile("Uniformidad UE", pct(m.ue), `= eficiencia · CV ${fmt(m.cv, 1)} %`),
       tile("Variación de caudal", pct(m.variacionQ * 100), "máx. en un lateral"), tile("Presión", `${bar(m.presionMin)}–${bar(m.presionMax)} bar`, `red: −${bar(m.perdidaRed)} bar`),
-      tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, fmtH(m.tiempo), `${fmt(m.dosisBruta, 1)} mm brutos${m.turnos > 1 ? " · por turno" : ""}`), tile("Tiempo total", fmtH(m.tiempoTotal), `${fmt(m.turnos, 0)} turno${m.turnos > 1 ? "s" : ""} · entrada ${fmt(m.velMax, 2)} m/s`)];
+      tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, fmtH(m.tiempo), `${fmt(m.dosisBruta, 1)} mm brutos${m.turnos > 1 ? " · por turno" : ""}`), tile("Tiempo total", fmtH(m.tiempoTotal), `${fmt(m.turnos, 0)} turno${m.turnos > 1 ? "s" : ""} · entrada ${fmt(m.velMax, 2)} m/s`), ...tileRed(m, tile)];
     nota = `Líneas: verde si el caudal está a ±5 % de la media (${fmt(m.qmed, 2)} l/h), naranja hasta ±10 %, rojo más. Punto azul: entrada de cada lateral.` +
       (m.muestreo > 1 ? ` Para no bloquear el navegador se calcula 1 de cada ${m.muestreo} líneas (el resultado estadístico es el mismo).` : "") +
       (r.agrupar > 1 ? ` Los goteros se agrupan de ${r.agrupar} en ${r.agrupar}.` : "") + " En goteo no hay evaporación en el aire ni escorrentía: la eficiencia es la uniformidad de emisión.";
@@ -683,6 +688,7 @@ function pintarRiego() {
     const ud = r.tipo === "pivot" ? "mm" : "mm/h";
     $("rg-leyenda-min").textContent = `0 ${ud}`; $("rg-leyenda-max").textContent = `${fmt(maxLeyenda, 1)} ${ud}`;
   }
+  pintarRed(r, cfg);
   const fuente = r.tipo === "aspersion" ? cfg.aspersor.fuente : r.tipo === "goteo" ? cfg.gotero.fuente : null;
   $("rg-nota").textContent = nota + (fuente ? ` Datos del emisor: ${fuente}.` : "");
   // carta de boquillas del pivot: tabla de salidas
@@ -697,6 +703,30 @@ function pintarRiego() {
   }
   $("rg-res").hidden = false;
   if (marcadorToma) marcadorToma.setZIndexOffset(1000);
+}
+
+/** Red de tuberías: en el mapa (principal, terciarias por sector y ventosas) y en una tabla. */
+const COLORES_SECTOR = ["#1f6fb5", "#c2410c", "#15803d", "#7c3aed", "#b45309", "#0e7490", "#be123c", "#4d7c0f"];
+function pintarRed(r, cfg) {
+  const red = r.metricas && r.metricas.red, det = $("rg-red-det");
+  det.hidden = !(red && red.principal);
+  if (!red || !red.principal) return;
+  red.sectores.forEach((x, i) => {
+    if (x.linea && x.linea.length > 1) L.polyline(x.linea, { color: COLORES_SECTOR[i % COLORES_SECTOR.length], weight: 4, opacity: 0.85, interactive: false }).addTo(capaRiego);
+  });
+  if (red.perfil && red.perfil.length > 1) L.polyline(red.perfil.map(p => [p.lat, p.lon]), { color: "#111", weight: 3, dashArray: "8 6", opacity: 0.8, interactive: false }).addTo(capaRiego);
+  for (const v of red.ventosas) if (Number.isFinite(v.lat)) L.circleMarker([v.lat, v.lon], { radius: 5, color: "#111", weight: 2, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(capaRiego);
+  const td = x => `<td>${x}</td>`, p = red.principal, g = red.golpe;
+  $("rg-red-tabla").innerHTML =
+    `<p class="nota">Línea negra discontinua: principal hasta el sector más lejano; líneas de colores: terciaria de cada sector; círculos blancos: ventosas. ` +
+    `Pérdidas con Darcy-Weisbach (Colebrook) y +10 % en piezas; ${fmt(red.cabezal, 2)} bar en el cabezal. ${red.optimizado ? "Diámetros agrandados donde hacía falta presión o uniformidad." : ""}</p>` +
+    `<table class="t-compacta"><thead><tr><th>Sector</th><th>Lat.</th><th>m³/h</th><th>Terciaria</th><th>m/s</th><th>ΔP bar</th><th>Ok</th></tr></thead><tbody>` +
+    red.sectores.map((x, i) => `<tr>${td(`<span class="t-sec t-sec${i % COLORES_SECTOR.length}">■</span> ${i + 1}`)}${td(fmt(x.laterales, 0))}${td(fmt(x.Q, 1))}${td(`PE ${x.terciaria.dn}, ${fmt(x.Lterciaria, 0)} m`)}${td(fmt(x.vTerciaria, 2))}${td(fmt(x.dH / RG.BAR, 2))}${td(x.cumple ? "✓" : "✗")}</tr>`).join("") +
+    `</tbody></table>` +
+    `<table><tbody><tr><th>Principal</th>${td(`${p.material.split(" (")[0]} ${p.dn} mm · ${fmt(p.L, 0)} m · ${fmt(p.v, 2)} m/s`)}</tr>` +
+    `<tr><th>Tuberías (orientativo)</th>${td(`${fmt(red.costeTuberias, 0)} € (principal ${fmt(p.coste, 0)} €, terciarias ${fmt(red.costeTerciarias, 0)} €; solo tubo, sin zanja ni montaje)`)}</tr>` +
+    `<tr><th>Golpe de ariete</th>${td(`onda a ${fmt(g.a, 0)} m/s; cerrando en ${fmt(g.cierre, 1)} s: +${fmt(g.sobrepresion / RG.BAR, 2)} bar (cierre brusco +${fmt(g.brusco / RG.BAR, 2)}); máx. ${fmt((g.hEstMax + g.sobrepresion) / RG.BAR, 1)} de PN ${fmt(g.pn / RG.BAR, 0)} bar ${g.cumple ? "✓" : "✗"}`)}</tr>` +
+    `<tr><th>Ventosas</th>${td(red.ventosas.length ? red.ventosas.map(v => `a ${fmt(v.d, 0)} m (${v.motivo})`).join(", ") : "ninguna necesaria en el perfil")}</tr></tbody></table>`;
 }
 
 /* ───────── Clima de la zona (bloque 3) ───────── */

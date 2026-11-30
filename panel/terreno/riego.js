@@ -18,6 +18,7 @@ const fmtB = b => b.toLocaleString("es-ES", { maximumFractionDigits: 2 });
 /* ───────── Catálogos orientativos (valores típicos de catálogo; el usuario puede usar «personalizado») ───────── */
 
 import { escorrentiaGreenAmpt } from "./suelo.js";
+import * as RED from "./red.js";
 
 /** Número con coma decimal para los avisos. */
 const coma = x => String(x).replace(".", ",");
@@ -201,8 +202,9 @@ export function resolverTramo(tramo, H0, di, emisor, mayorar = 1.15, iterMax = 2
   // Pérdidas locales: con el KD del fabricante (tubería de goteo integrado) se calcula cada inserción, h = KD·v²/2g,
   // y no se mayora; sin él, +15 % sobre la pérdida por fricción.
   const kd = local && local.kd > 0 ? local.kd : 0, porEmisor = (local && local.porEmisor) || 1, mayor = kd ? 1 : mayorar;
-  const area = Math.PI * (di / 1000) ** 2 / 4;
-  const perdidaLocal = Qlh => (kd ? kd * porEmisor * (Qlh / 3.6e6 / area) ** 2 / (2 * 9.81) : 0);
+  // lateral telescópico: di = { d1, d2, cambio } → d1 hasta `cambio` metros desde la entrada y d2 después
+  const diEn = d => (typeof di === "number" ? di : d <= di.cambio ? di.d1 : di.d2);
+  const perdidaLocal = (Qlh, d) => (kd ? kd * porEmisor * (Qlh / 3.6e6 / (Math.PI * (diEn(d) / 1000) ** 2 / 4)) ** 2 / (2 * 9.81) : 0);
   for (let i = 0; i < n; i++) q[i] = emisor(H0);
   let iteraciones = 0, convergido = false, w = 0.5, cambioAntes = Infinity;
   for (let it = 0; it < iterMax; it++) {
@@ -213,7 +215,7 @@ export function resolverTramo(tramo, H0, di, emisor, mayorar = 1.15, iterMax = 2
     let Hp = H0, zp = tramo.entrada.z, dp = 0;
     for (let i = 0; i < n; i++) {
       const L = e[i].d - dp;
-      Hp = Hp - mayor * blasius(Qtramo[i], di) * L - perdidaLocal(Qtramo[i]) - (e[i].z - zp);
+      Hp = Hp - mayor * blasius(Qtramo[i], diEn(e[i].d)) * L - perdidaLocal(Qtramo[i], e[i].d) - (e[i].z - zp);
       H[i] = Hp; zp = e[i].z; dp = e[i].d;
     }
     let cambio = 0;
@@ -231,10 +233,24 @@ export function resolverTramo(tramo, H0, di, emisor, mayorar = 1.15, iterMax = 2
   const Qtramo = new Float64Array(n);
   for (let i = n - 1; i >= 0; i--) { Q += q[i]; Qtramo[i] = Q; }
   let Hp = H0, zp = tramo.entrada.z, dp = 0;
-  for (let i = 0; i < n; i++) { Hp = Hp - mayor * blasius(Qtramo[i], di) * (e[i].d - dp) - perdidaLocal(Qtramo[i]) - (e[i].z - zp); H[i] = Hp; zp = e[i].z; dp = e[i].d; }
+  for (let i = 0; i < n; i++) { Hp = Hp - mayor * blasius(Qtramo[i], diEn(e[i].d)) * (e[i].d - dp) - perdidaLocal(Qtramo[i], e[i].d) - (e[i].z - zp); H[i] = Hp; zp = e[i].z; dp = e[i].d; }
   const Qin = Q;
-  const vel = Qin / 3.6e6 / (Math.PI * (di / 1000) ** 2 / 4);                      // m/s en la entrada
+  const vel = Qin / 3.6e6 / (Math.PI * (diEn(0) / 1000) ** 2 / 4);                  // m/s en la entrada
   return { H, q, Qin, vel, iteraciones, convergido };
+}
+
+/**
+ * Lateral telescópico: el tramo más corto de tubo grueso (d1) al principio, y el resto con el fino (d2), con el que la
+ * variación de presión dentro del lateral no pasa de `tolerancia` (m). Null si ni todo grueso cumple.
+ */
+export function lateralTelescopico(tramo, H0, d1, d2, emisor, tolerancia, local = null) {
+  const dH = di => { const r = resolverTramo(tramo, H0, di, emisor, 1.15, 200, 1e-5, local); return Math.max(...r.H, H0) - Math.min(...r.H); };
+  if (dH(d2) <= tolerancia) return { cambio: 0, todoFino: true };
+  const largo = tramo.emisores.at(-1).d;
+  if (dH(d1) > tolerancia) return null;
+  let a = 0, b = largo;
+  for (let k = 0; k < 25; k++) { const m = (a + b) / 2; if (dH({ d1, d2, cambio: m }) <= tolerancia) b = m; else a = m; }
+  return { cambio: b, largo, dH: dH({ d1, d2, cambio: b }) };
 }
 
 /**
@@ -265,39 +281,168 @@ export function presionEntrada(tramo, cfg, toma, hfRed = 0) {
  * Resuelve todos los tramos con la red principal: el caudal del turno sale de la suma de los laterales,
  * los turnos del caudal disponible en la toma y las pérdidas de la red de la distancia (por la malla de líneas) a cada entrada.
  */
-function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 1, local = null) {
-  const red = cfg.red || null;
-  const tomaXY = ctx.aLocal(cfg.toma);
-  let dMax = 0;
-  for (const t of tramos) {
+/**
+ * Red por niveles (red.js): cabezal → principal (solo el sector que riega) → terciaria del sector → laterales.
+ * Sin caudal disponible (cfg.red) se riega todo a la vez sin pérdidas aguas arriba de los laterales, como antes.
+ * info: { tolerancia (m), Hreq (m, presión mínima del emisor) } para comprobar subunidades y elegir diámetros.
+ */
+function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 1, local = null, info = {}) {
+  const red = cfg.red || null, mat = RED.TUBERIAS[(red && red.material) || "pvc"], matT = RED.TUBERIAS.pe;
+  const tomaXY = ctx.aLocal(cfg.toma), cabezal = red ? (red.cabezal || 0) * BAR : 0;
+  const lat = tramos.map(t => {
     const p = ctx.aLocal([t.entrada.lon, t.entrada.lat]), dx = p[0] - tomaXY[0], dy = p[1] - tomaXY[1];
-    t.entrada.dRed = Math.abs(dx * u[0] + dy * u[1]) + Math.abs(dx * v[0] + dy * v[1]);   // por la principal y luego por el lateral
-    dMax = Math.max(dMax, t.entrada.dRed);
-  }
-  let Qtotal = tramos.reduce((s, t) => s + t.emisores.length * emisor(cfg.presion * BAR), 0) * factorMuestreo;   // primera estimación (l/h)
-  let resultados = [], turnos = 1, Qred = 0;
-  for (let pasada = 0; pasada < 3; pasada++) {
-    turnos = red && red.caudal > 0 ? Math.max(1, Math.ceil(Qtotal / 1000 / red.caudal - 1e-9)) : 1;
-    Qred = Qtotal / turnos;
-    resultados = tramos.map(t => {
-      const hf = red ? perdidaRed(t.entrada.dRed, dMax, Qred, red.di) : 0;
-      const H0 = presionEntrada(t, cfg, toma, hf);
-      return { t, hf, H0, r: resolverTramo(t, H0, di, emisor, 1.15, 200, 1e-5, local) };
+    const Hest = (cfg.regulador && cfg.presionRegulada ? cfg.presionRegulada : cfg.presion) * BAR;   // con reguladores, a la presión regulada
+    return { t, pos: dx * v[0] + dy * v[1], du: dx * u[0] + dy * u[1], Q: t.emisores.length * emisor(Hest) * factorMuestreo / 1000 };
+  });
+  const Qdisp = red && red.caudal > 0 ? red.caudal : 0;
+  const grupos = red ? RED.sectorizar(lat, Qdisp) : [lat.map((x, i) => i)];
+  const Qsector = g => g.reduce((a, i) => a + lat[i].Q, 0);
+  // tuberías: principal (la elegida o la mínima por velocidad) y terciaria de cada sector por velocidad
+  const QmaxSector = Math.max(...grupos.map(Qsector));
+  let principal = red ? (red.di ? mat.tubos.reduce((m, t) => (Math.abs(t.di - red.di) < Math.abs(m.di - red.di) ? t : m), mat.tubos[0]) : RED.tuboPorVelocidad(mat, QmaxSector)) : null;
+  const terciarias = grupos.map(g => (red ? RED.tuboPorVelocidad(matT, Qsector(g)) : null));
+  const geometria = grupos.map(g => {
+    const entrada = g.reduce((m, i) => (Math.abs(lat[i].pos) < Math.abs(lat[m].pos) ? i : m), g[0]);
+    const posE = lat[entrada].pos, duE = lat[entrada].du;
+    return { entrada, posE, duE, Lprincipal: Math.abs(duE) + Math.abs(posE), Lterciaria: Math.max(...g.map(i => lat[i].pos)) - Math.min(...g.map(i => lat[i].pos)) };
+  });
+  // pérdidas aguas arriba de cada lateral con las tuberías actuales
+  const perdidas = () => {
+    const hf = new Float64Array(lat.length), hp = new Float64Array(grupos.length);
+    grupos.forEach((g, s) => {
+      if (!red) return;
+      const Q = Qsector(g), geo = geometria[s];
+      hp[s] = 1.1 * RED.perdidaDW(Q, geo.Lprincipal, principal.di, mat.rugosidad);
+      const ht = RED.perdidasTerciaria(g.map(i => ({ pos: lat[i].pos, Q: lat[i].Q })), geo.posE, terciarias[s].di, matT.rugosidad);
+      g.forEach((i, k) => { hf[i] = cabezal + hp[s] + ht[k]; });
     });
-    const nuevo = resultados.reduce((s, x) => s + x.r.Qin, 0) * factorMuestreo;
-    if (Math.abs(nuevo - Qtotal) / Math.max(1, nuevo) < 1e-3) { Qtotal = nuevo; break; }
-    Qtotal = nuevo;
+    return { hf, hp };
+  };
+  const resolver = () => {
+    const { hf, hp } = perdidas();
+    const res = lat.map((x, i) => {
+      const H0 = presionEntrada(x.t, cfg, toma, hf[i]);
+      return { t: x.t, hf: hf[i], H0, r: resolverTramo(x.t, H0, di, emisor, 1.15, 200, 1e-5, local) };
+    });
+    return { res, hp };
+  };
+  let { res: resultados, hp } = resolver();
+  for (let pasada = 0; pasada < 2; pasada++) {                                  // caudales reales → pérdidas → otra vez
+    resultados.forEach((x, i) => { lat[i].Q = x.r.Qin * factorMuestreo / 1000; });
+    if (red && pasada === 0) {                                                    // con los caudales reales, otra vez los diámetros por velocidad
+      if (!red.di) principal = RED.tuboPorVelocidad(mat, Math.max(...grupos.map(Qsector)));
+      grupos.forEach((g, s2) => { terciarias[s2] = RED.tuboPorVelocidad(matT, Qsector(g)); });
+    }
+    ({ res: resultados, hp } = resolver());
   }
-  const velRed = red ? Qred / 3.6e6 / (Math.PI * (red.di / 1000) ** 2 / 4) : 0;
-  return { resultados, turnos, Qtotal, Qred, velRed, perdidaRedMax: resultados.reduce((m, x) => Math.max(m, x.hf), 0),
+  // elegir diámetros: el más barato que cumple (velocidad, tolerancia de la subunidad y presión mínima en los emisores)
+  let optimizado = false, faltaFinal = 0;
+  if (red && red.optimizar) {
+    const iniciales = { principal, terciarias: [...terciarias] };
+    const deficit = () => {
+      const { hf } = perdidas();
+      let peor = 0, peorSector = -1, peorTol = 0, sectorTol = -1;
+      grupos.forEach((g, s) => {
+        let hmin = Infinity, hmax = -Infinity;
+        for (const i of g) {
+          const x = resultados[i], dLat = x.H0 - Math.min(...x.r.H), H0 = presionEntrada(x.t, cfg, toma, hf[i]);
+          let falta = (info.Hreq || 0) - (H0 - dLat);
+          if (cfg.regulador) {                                                    // al regulador le tiene que llegar su consigna + margen
+            const consigna = (cfg.presionRegulada ?? cfg.presion) * BAR, dispo = cfg.presion * BAR - (x.t.entrada.z - toma.z) - hf[i];
+            falta = Math.max(falta, consigna + MARGEN_REGULADOR - dispo);
+          }
+          if (falta > peor) { peor = falta; peorSector = s; }
+          hmin = Math.min(hmin, H0 - dLat); hmax = Math.max(hmax, H0);
+        }
+        const exceso = (hmax - hmin) - (info.tolerancia ?? Infinity);
+        if (exceso > peorTol) { peorTol = exceso; sectorTol = s; }
+      });
+      return { peor, peorSector, peorTol, sectorTol };
+    };
+    for (let it = 0; it < 30; it++) {
+      const d = deficit();
+      if (d.peorTol > 0.05 && RED.siguienteTubo(matT, terciarias[d.sectorTol])) { terciarias[d.sectorTol] = RED.siguienteTubo(matT, terciarias[d.sectorTol]); optimizado = true; continue; }
+      if (d.peor <= 0.05) break;
+      const s = d.peorSector, sigP = RED.siguienteTubo(mat, principal), sigT = RED.siguienteTubo(matT, terciarias[s]);
+      if (!sigP && !sigT) break;
+      // la que más presión gana por euro
+      const { hp: hpAhora } = perdidas(), costeP = sigP ? (sigP.precio - principal.precio) * Math.max(...geometria.map(g => g.Lprincipal)) : Infinity;
+      const ganP = sigP ? hpAhora[s] * (1 - (principal.di / sigP.di) ** 4.8) : 0;
+      const htAhora = RED.perdidasTerciaria(grupos[s].map(i => ({ pos: lat[i].pos, Q: lat[i].Q })), geometria[s].posE, terciarias[s].di, matT.rugosidad);
+      const costeT = sigT ? (sigT.precio - terciarias[s].precio) * Math.max(1, geometria[s].Lterciaria) : Infinity;
+      const ganT = sigT ? Math.max(...htAhora) * (1 - (terciarias[s].di / sigT.di) ** 4.8) : 0;
+      if (ganP / costeP >= ganT / costeT && sigP) principal = sigP; else if (sigT) terciarias[s] = sigT; else principal = sigP;
+      optimizado = true;
+    }
+    if (optimizado) ({ res: resultados, hp } = resolver());
+    faltaFinal = deficit().peor;
+    if (faltaFinal > 0.1 && optimizado) {
+      // ni lo más grande llega: no tiene sentido comprar tubería de más; vuelta a los diámetros por velocidad
+      principal = iniciales.principal; iniciales.terciarias.forEach((t, k) => { terciarias[k] = t; });
+      ({ res: resultados, hp } = resolver());
+      optimizado = false;
+    }
+  }
+  const Qtotal = resultados.reduce((a, x) => a + x.r.Qin, 0) * factorMuestreo;           // l/h
+  // sectores: caudal, pérdidas, tolerancia
+  const sectores = grupos.map((g, s) => {
+    const Q = g.reduce((a, i) => a + resultados[i].r.Qin, 0) * factorMuestreo / 1000;
+    let hmin = Infinity, hmax = -Infinity, hfMax = 0;
+    for (const i of g) { for (const H of resultados[i].r.H) { hmin = Math.min(hmin, H); hmax = Math.max(hmax, H); } hfMax = Math.max(hfMax, resultados[i].hf); }
+    const t = terciarias[s];
+    return { laterales: g.length, Q, dH: hmax - hmin, cumple: hmax - hmin <= (info.tolerancia ?? Infinity) + 0.01, hfPrincipal: hp[s], hfMax,
+      terciaria: t, vTerciaria: t ? RED.velocidad(Q, t.di) : 0, Lterciaria: geometria[s].Lterciaria, Lprincipal: geometria[s].Lprincipal,
+      entrada: resultados[geometria[s].entrada].t.entrada, extremos: g.map(i => lat[i].pos), tramos: g,
+      // la terciaria: recta, perpendicular a los laterales, a la altura de la entrada del sector
+      linea: [Math.min(...g.map(i => lat[i].pos)), Math.max(...g.map(i => lat[i].pos))].map(pv => {
+        const [lo, la] = ctx.aGeo([tomaXY[0] + u[0] * geometria[s].duE + v[0] * pv, tomaXY[1] + u[1] * geometria[s].duE + v[1] * pv]);
+        return [la, lo];
+      }) };
+  });
+  const Qred = Math.max(...sectores.map(x => x.Q)) * 1000;
+  const velRed = red ? RED.velocidad(Qred / 1000, principal.di) : 0;
+  let extra = {};
+  if (red) {
+    const Lp = Math.max(...geometria.map(g => Math.abs(g.duE))) + Math.max(0, ...geometria.map(g => g.posE)) - Math.min(0, ...geometria.map(g => g.posE));
+    const costeP = Lp * principal.precio, costeT = sectores.reduce((a, x) => a + x.Lterciaria * x.terciaria.precio, 0);
+    // perfil de la principal hasta la entrada de sector más lejana: primero a lo largo de u y luego de v
+    const lejos = geometria.reduce((m, g) => (g.Lprincipal > m.Lprincipal ? g : m), geometria[0]);
+    const perfil = [];
+    const paso = 10, n1 = Math.ceil(Math.abs(lejos.duE) / paso), n2 = Math.ceil(Math.abs(lejos.posE) / paso);
+    for (let k = 0; k <= n1; k++) { const f = n1 ? k / n1 : 0, x = tomaXY[0] + u[0] * lejos.duE * f, y = tomaXY[1] + u[1] * lejos.duE * f; const [lo, la] = ctx.aGeo([x, y]); perfil.push({ d: Math.abs(lejos.duE) * f, z: ctx.cota(lo, la), lon: lo, lat: la }); }
+    for (let k = 1; k <= n2; k++) { const f = k / n2, x = tomaXY[0] + u[0] * lejos.duE + v[0] * lejos.posE * f, y = tomaXY[1] + u[1] * lejos.duE + v[1] * lejos.posE * f; const [lo, la] = ctx.aGeo([x, y]); perfil.push({ d: Math.abs(lejos.duE) + Math.abs(lejos.posE) * f, z: ctx.cota(lo, la), lon: lo, lat: la }); }
+    const zMin = Math.min(...perfil.map(p => p.z));
+    const cierre = red.cierre || 5;
+    const golpe = RED.golpeAriete(mat, principal, Math.max(1, lejos.Lprincipal), velRed, cierre);
+    const hEstMax = cfg.presion * BAR + (toma.z - zMin);                           // presión estática máxima en la principal
+    extra = { principal: { ...principal, material: mat.nombre, L: Lp, coste: costeP, v: velRed },
+      costeTerciarias: costeT, costeTuberias: costeP + costeT, golpe: { ...golpe, cierre, hEstMax, pn: mat.pn * BAR, cumple: hEstMax + golpe.sobrepresion <= mat.pn * BAR },
+      ventosas: perfil.length > 2 ? RED.ventosas(perfil) : [], perfil, optimizado, cabezal, faltaFinal };
+  }
+  return { resultados, turnos: sectores.length, Qtotal, Qred, velRed, sectores, ...extra,
+    perdidaRedMax: resultados.reduce((m, x) => Math.max(m, x.hf - cabezal), 0),
     sinConverger: resultados.filter(x => !x.r.convergido).length };
+}
+
+/** Lo que la interfaz necesita de la red (sin los resultados de cada lateral). */
+function resumenRed(red) {
+  return { sectores: red.sectores.map(({ extremos, ...x }) => x), principal: red.principal || null, costeTuberias: red.costeTuberias || 0,
+    costeTerciarias: red.costeTerciarias || 0, golpe: red.golpe || null, ventosas: red.ventosas || [], perfil: red.perfil || null,
+    optimizado: !!red.optimizado, cabezal: (red.cabezal || 0) / BAR, faltaFinal: (red.faltaFinal || 0) / BAR };
 }
 
 /** Avisos comunes de la red principal y del cálculo hidráulico. */
 function avisosRed(avisos, red, cfg) {
   if (red.velRed > 2) avisos.push(`El agua va a ${red.velRed.toLocaleString("es-ES", { maximumFractionDigits: 1 })} m/s por la tubería principal (≈ 1,5–2 m/s como mucho): sube su diámetro o reduce el caudal por turno.`);
   if (red.perdidaRedMax > 0.15 * cfg.presion * BAR) avisos.push(`La red principal pierde hasta ${fmtB(red.perdidaRedMax / BAR)} bar hasta la entrada más lejana.`);
-  if (red.turnos > 1) avisos.push(`Con ${fmtB(cfg.red.caudal)} m³/h en la toma hay que regar en ${red.turnos} turnos.`);
+  if (red.turnos > 1) avisos.push(`Con ${fmtB(cfg.red.caudal)} m³/h en la toma hay que regar en ${red.turnos} sectores (turnos).`);
+  if (cfg.red && cfg.red.caudal > 0 && red.sectores.some(x => x.laterales === 1 && x.Q > cfg.red.caudal * 1.001))
+    avisos.push("Hay laterales que piden por sí solos más caudal del que da la toma: acórtalos o usa emisores de menos caudal.");
+  const fuera = red.sectores ? red.sectores.filter(x => !x.cumple) : [];
+  if (fuera.length) avisos.push(`${fuera.length} sector${fuera.length > 1 ? "es pasan" : " pasa"} de la tolerancia de presiones de la subunidad (variación de caudal > 10 %): terciaria mayor, reguladores o laterales más cortos.`);
+  if (red.sectores && red.sectores.some(x => x.vTerciaria > 2)) avisos.push("Alguna terciaria lleva más de 2 m/s: sube su diámetro.");
+  if (red.golpe && !red.golpe.cumple) avisos.push(`Golpe de ariete: con un cierre de ${red.golpe.cierre} s la principal podría llegar a ${fmtB((red.golpe.hEstMax + red.golpe.sobrepresion) / BAR)} bar, más que su PN ${fmtB(red.golpe.pn / BAR)}: cierres más lentos (> ${fmtB(red.golpe.tCritico * 3)} s), ventosas y válvula de alivio.`);
+  if (red.faltaFinal > 0.1) avisos.push(`Ni con las tuberías más grandes llega la presión: faltan unos ${fmtB(red.faltaFinal / BAR)} bar en el peor lateral. Sube la presión de la toma (grupo de bombeo), baja la presión regulada o reduce el cabezal.`);
   if (red.sinConverger) avisos.push(`El cálculo hidráulico no llegó a estabilizarse en ${red.sinConverger} laterales: los valores de esos laterales son aproximados.`);
 }
 
@@ -388,7 +533,8 @@ export function simularAspersion(anillo, rejilla, h, cfg) {
   const emisor = H => aspersorA(asp, H).q;
   const aspersores = [], avisos = [];
   let peorVariacion = 0, velMax = 0;
-  const red = resolverRed(traz.tramos, cfg, toma, ctx, emisor, cfg.tubo.di, traz.u, traz.v);
+  const red = resolverRed(traz.tramos, cfg, toma, ctx, emisor, cfg.tubo.di, traz.u, traz.v, 1, null,
+    { tolerancia: RED.toleranciaSubunidad({ x: 0.5, hn: asp.pn * BAR }), Hreq: asp.pmin * BAR });
   for (const { t, H0, r } of red.resultados) {
     let hmin = Infinity, hmax = -Infinity;
     t.emisores.forEach((e, i) => {
@@ -485,6 +631,17 @@ export function simularAspersion(anillo, rejilla, h, cfg) {
   if (cu < 75) avisos.push(`Uniformidad baja (CU ${Math.round(cu)} %). Mínimos de referencia: 75 % en cultivos extensivos, 85 % en hortícolas o de alto valor.`);
   if (V > 4) avisos.push("Con más de 4 m/s de viento la uniformidad cae mucho: mejor regar de noche o con menos viento.");
   if (aspersores.some(a => a.H <= 0)) avisos.push("En algunos aspersores no llega presión (están demasiado altos respecto a la toma): sube la presión o pon la toma más arriba.");
+  // laterales que se comen más de su parte (55 %) de la tolerancia de la subunidad: ¿bastaría con empezar en tubo más grueso?
+  {
+    const tol = 0.55 * RED.toleranciaSubunidad({ x: 0.5, hn: asp.pn * BAR });
+    const peor = red.resultados.reduce((m, x) => { const d = Math.max(...x.r.H, x.H0) - Math.min(...x.r.H); return d > m.d ? { d, x } : m; }, { d: 0, x: null });
+    const lista = Object.values(TUBOS.aspersion), sig = lista[lista.findIndex(t => t.di === cfg.tubo.di) + 1];
+    if (peor.x && peor.d > tol && sig) {
+      const rec = lateralTelescopico(peor.x.t, peor.x.H0, sig.di, cfg.tubo.di, emisor, tol);
+      if (rec && !rec.todoFino) avisos.push(`El lateral peor pierde ${fmtB(peor.d / BAR)} bar dentro de él: con los primeros ${Math.ceil(rec.cambio)} m en ${sig.nombre} y el resto en ${cfg.tubo.nombre} cumpliría (lateral telescópico).`);
+      else if (!rec) avisos.push(`El lateral peor pierde ${fmtB(peor.d / BAR)} bar dentro de él y ni todo en ${sig.nombre} cumpliría: acórtalo o aliméntalo por el centro.`);
+    }
+  }
   avisosRed(avisos, red, cfg);
   return {
     tipo: "aspersion", aspersores, tramos: traz.tramos, avisos,
@@ -495,7 +652,7 @@ export function simularAspersion(anillo, rejilla, h, cfg) {
       fueraRango: fuera, variacionMax: peorVariacion, velMax, pluviometria: media, pluvMax: percentil(todos, 0.98),
       cu, du, pea: perdida * 100, infil, sobreInfil: sobra, escorrentia, ea, pluvBruta, dosisNeta: cfg.dosis, dosisBruta,
       tiempo: tiempoTurno, tiempoTotal: tiempoTurno * red.turnos, turnos: red.turnos, caudalTurno: red.Qred / 1000,
-      perdidaRed: red.perdidaRedMax / BAR, velRed: red.velRed, pctMarco, maxPct, interior: ref === interior,
+      perdidaRed: red.perdidaRedMax / BAR, velRed: red.velRed, pctMarco, maxPct, interior: ref === interior, red: resumenRed(red),
     },
   };
 }
@@ -525,7 +682,8 @@ export function simularGoteo(anillo, rejilla, h, cfg) {
   const avisos = [], caudales = [], presiones = [];
   let peorVarP = 0, peorVarQ = 0, velMax = 0, fuera = 0, total = 0;
   const factorMuestreo = traz.simulados > 0 ? traz.longitudTotal / cfg.sepGoteros / traz.simulados : 1;   // goteros reales / simulados
-  const red = resolverRed(traz.tramos, cfg, toma, ctx, emisor, cfg.tubo.di, traz.u, traz.v, factorMuestreo / agrupar, { kd: cfg.tubo.kd, porEmisor: agrupar });
+  const red = resolverRed(traz.tramos, cfg, toma, ctx, emisor, cfg.tubo.di, traz.u, traz.v, factorMuestreo / agrupar, { kd: cfg.tubo.kd, porEmisor: agrupar },
+    { tolerancia: RED.toleranciaSubunidad(g), Hreq: g.pc ? g.hmin : g.hn * 0.9 });
   for (const { t, H0, r } of red.resultados) {
     let hmin = Infinity, hmax = -Infinity, qmin = Infinity, qmax = -Infinity;
     t.res = [];
@@ -565,7 +723,7 @@ export function simularGoteo(anillo, rejilla, h, cfg) {
       variacionQ: peorVarQ, variacionP: peorVarP, velMax, presionMin: minimo(presiones) / BAR, presionMax: maximo(presiones) / BAR,
       fueraRango: fuera / total, pluviometria: pluv, longitud: traz.longitudTotal, ea, dosisNeta: cfg.dosis, dosisBruta,
       tiempo: tiempoTurno, tiempoTotal: tiempoTurno * red.turnos, turnos: red.turnos, caudalTurno: red.Qred / 1000,
-      perdidaRed: red.perdidaRedMax / BAR, velRed: red.velRed,
+      perdidaRed: red.perdidaRedMax / BAR, velRed: red.velRed, red: resumenRed(red),
     },
   };
 }

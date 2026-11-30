@@ -52,8 +52,11 @@ assert.ok(m18.pluvBruta > m18.pluviometria, "parte del agua se evapora en el air
 assert.ok(Math.abs(m18.ea - (1 - m18.pea / 100) * (1 - m18.escorrentia) * m18.du / 100) < 1e-9, "Ea = (1 − evap.)(1 − escorrentía)·DU");
 assert.strictEqual(m18.turnos, 1); assert.strictEqual(m18.tiempoTotal, m18.tiempo);
 // red principal: poco caudal disponible → turnos; tubo estrecho → pérdida que baja la presión
-const conRed = asp({ red: { caudal: 10, di: 141 } });
-assert.ok(conRed.metricas.turnos === Math.ceil(m18.caudalTotal / 10 - 1e-9) && conRed.metricas.turnos > 1, `turnos ${conRed.metricas.turnos}`);
+const conRed = asp({ red: { caudal: 40, di: 141 } });
+const minimo = Math.ceil(m18.caudalTotal / 40 - 1e-9);
+assert.ok(conRed.metricas.turnos >= minimo && conRed.metricas.turnos <= minimo + 2 && conRed.metricas.turnos > 1, `turnos ${conRed.metricas.turnos} (mínimo ${minimo})`);
+assert.ok(conRed.metricas.red.sectores.every(x => x.Q <= 40 * 1.001), "ningún sector pasa del caudal de la toma");
+assert.ok(Math.abs(conRed.metricas.red.sectores.reduce((a, x) => a + x.Q, 0) - conRed.metricas.caudalTotal) < 1e-6, "los sectores suman el caudal total");
 assert.ok(Math.abs(conRed.metricas.tiempoTotal - conRed.metricas.tiempo * conRed.metricas.turnos) < 1e-9);
 const redFina = asp({ regulador: false, presion: 3.8, red: { caudal: 500, di: 50 } });
 assert.ok(redFina.metricas.perdidaRed > 0.3 && redFina.metricas.presionMedia < asp({ regulador: false, presion: 3.8 }).metricas.presionMedia);
