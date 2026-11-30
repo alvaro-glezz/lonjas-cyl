@@ -16,6 +16,7 @@ import * as EV from "./evaluacion.js";
 import * as EC from "./economia.js";
 import * as EN from "./entregables.js";
 import * as IN from "./incertidumbre.js";
+import * as AS from "./asistente.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -67,7 +68,7 @@ async function entrar(clave, recordar) {
 
 function arrancar(proveedor, simulado) {
   E.proveedor = proveedor; E.simulado = simulado;
-  $("acceso").hidden = true; $("app").hidden = false; $("salir").hidden = false;
+  $("acceso").hidden = true; $("app").hidden = false; $("salir").hidden = false; $("as-abrir").hidden = !$("asistente").hidden;
   $("modo-datos").hidden = false;
   const invitado = !simulado && proveedor.acceso === "invitado";
   $("modo-datos").textContent = simulado ? "Datos simulados" : invitado ? "Invitado · datos reales SIGPAC + IGN" : "Datos reales SIGPAC + IGN";
@@ -333,7 +334,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis; $("economia").hidden = !E.analisis; $("proyecto").hidden = !E.analisis; $("supuestos").hidden = !E.analisis; if (E.analisis) { pintarCuaderno(); listarProyectos(); if (!$("sp-tabla").innerHTML) $("sp-tabla").innerHTML = tablaSupuestos(); }
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis; $("economia").hidden = !E.analisis; $("proyecto").hidden = !E.analisis; $("supuestos").hidden = !E.analisis; if (E.analisis) { asistenteParcela(); pintarCuaderno(); listarProyectos(); if (!$("sp-tabla").innerHTML) $("sp-tabla").innerHTML = tablaSupuestos(); }
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -589,7 +590,7 @@ function simularRiego() {
   try { cfg = leerConfigRiego(); } catch (e) { error(e.message); return; }
   error("");
   cargando("Calculando presiones y reparto del agua…");
-  setTimeout(() => {                                   // deja pintar el aviso de carga antes del cálculo
+  return new Promise(fin => setTimeout(() => {         // deja pintar el aviso de carga antes del cálculo
     try {
       const { rejilla, h } = E.analisis;
       E.riego = cfg.tipo === "aspersion" ? RG.simularAspersion(E.anillo, rejilla, h, cfg)
@@ -602,8 +603,8 @@ function simularRiego() {
     } catch (e) {
       E.riego = null; capaRiego.clearLayers(); $("rg-res").hidden = true;
       error("No se pudo simular el riego: " + e.message);
-    } finally { cargando(""); }
-  }, 30);
+    } finally { cargando(""); fin(); }
+  }, 30));
 }
 
 function quitarRiego() {
@@ -797,6 +798,146 @@ function supTurno() {
   return G.area(E.anillo) / 1e4 / (m && m.turnos > 1 ? m.turnos : 1);
 }
 
+/* ───────── Asistente conversacional ───────── */
+
+/** Estado del asistente: respuestas, orden en que se dieron y si espera la parcela o la confirmación. */
+const ASI = { r: {}, orden: [], fase: "inicio", ocupado: false };
+
+const ctxAsistente = () => ({
+  ha: E.anillo ? G.area(E.anillo) / 1e4 : 0,
+  cultivos: Object.fromEntries(Object.entries(BL.CULTIVOS).map(([k, c]) => [k, c.nombre])),
+  deficitario: Object.keys(BL.CULTIVOS).filter(k => BL.CULTIVOS[k].rdc && BL.CULTIVOS[k].rdc.some(f => f < 1)),
+});
+
+/** Añade un mensaje (siempre como texto, nunca como HTML). */
+function asDecir(texto, quien = "bot") {
+  const li = document.createElement("li");
+  li.className = { bot: "t-as-bot", yo: "t-as-yo", error: "t-as-error", rec: "t-as-rec" }[quien];
+  li.textContent = texto;
+  $("as-msjs").append(li);
+  li.scrollIntoView({ block: "end" });
+}
+function asOpciones(lista) {
+  $("as-opciones").replaceChildren(...lista.map(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = o.principal ? "" : "sec"; b.textContent = o.etiqueta;
+    b.addEventListener("click", () => o.accion ? o.accion() : asResponder(o.valor, o.etiqueta));
+    return b;
+  }));
+}
+
+function asAbrir() {
+  $("asistente").hidden = false; $("as-abrir").hidden = true; $("as-abrir").setAttribute("aria-expanded", "true");
+  if (!$("as-msjs").children.length) {
+    asDecir("¡Hola! Te hago unas preguntas cortas y dejo el simulador preparado para tu caso: riego, agua de la campaña, bombeo y costes. Si no sabes algo, pulsa «No lo sé» y pongo un valor razonable.");
+    asContinuar();
+  } else if (ASI.fase === "parcela" && E.analisis) {                          // eligió la parcela con el asistente cerrado (móvil)
+    asDecir(`Parcela lista: ${fmt(G.area(E.anillo) / 1e4, 2)} ha.`); asContinuar();
+  }
+  $("as-texto").focus();
+}
+function asCerrar() { $("asistente").hidden = true; $("as-abrir").hidden = false; $("as-abrir").setAttribute("aria-expanded", "false"); $("as-abrir").focus(); }
+
+/** Siguiente paso del diálogo: pedir la parcela, la siguiente pregunta o la confirmación. */
+function asContinuar() {
+  if (!E.analisis) {
+    ASI.fase = "parcela";
+    asDecir("Primero elige tu parcela en el mapa: pulsa «Recinto SIGPAC» y toca dentro de ella, o dibújala. Cuando esté, sigo yo.");
+    asOpciones([]); $("as-paso").textContent = "";
+    return;
+  }
+  const ctx = ctxAsistente(), p = AS.siguiente(ASI.r, ctx);
+  if (p) {
+    ASI.fase = "pregunta"; ASI.pregunta = p;
+    const v = AS.presentar(p, ASI.r, ctx);
+    $("as-paso").textContent = `${v.numero} de ${v.total}`;
+    asDecir(v.texto);
+    asOpciones(v.opciones);
+    $("as-texto").placeholder = v.libre ? `Escribe un número (${v.unidad}) o elige arriba` : "Escribe o elige arriba";
+    return;
+  }
+  ASI.fase = "confirmar"; $("as-paso").textContent = "listo";
+  const cfg = AS.configuracion(ASI.r, ctx);
+  asDecir("Esto es lo que me has dicho:\n• " + AS.resumen(ASI.r, ctx).join("\n• "));
+  for (const n of cfg.notas) if (!n.startsWith("Te propongo")) asDecir(n);     // la recomendación ya se dio al contestar
+  asDecir("¿Lo calculo?");
+  asOpciones([{ etiqueta: "Sí, calcúlalo", principal: true, accion: asCalcular }, { etiqueta: "Cambiar la última respuesta", accion: asAtras }, { etiqueta: "Empezar de nuevo", accion: asReiniciar }]);
+}
+
+/** El usuario responde (botón o texto). */
+function asResponder(entrada, etiqueta) {
+  if (ASI.ocupado) return;
+  if (ASI.fase === "confirmar") {
+    const t = String(entrada).toLowerCase();
+    if (/^(s[ií]|vale|ok|calcula)/.test(t)) { asCalcular(String(entrada)); return; }
+    asDecir(etiqueta || String(entrada), "yo"); asDecir("Pulsa «Sí, calcúlalo», «Cambiar la última respuesta» o «Empezar de nuevo».", "error"); return;
+  }
+  if (ASI.fase !== "pregunta" || !ASI.pregunta) return;
+  const res = AS.responder(ASI.r, ASI.pregunta, entrada, ctxAsistente());
+  asDecir(etiqueta || String(entrada), "yo");
+  if (!res.ok) { asDecir(res.error, "error"); return; }
+  ASI.r = res.respuestas; ASI.orden.push(ASI.pregunta.id);
+  if (ASI.pregunta.id === "sistema" && ASI.r.sistema === "nose") {
+    const rec = AS.recomendarSistema(ASI.r, ctxAsistente());
+    asDecir(`Te recomiendo ${({ aspersion: "aspersión", goteo: "goteo", pivot: "pivot" })[rec.sistema]}: ${rec.porque}.`);
+  }
+  asContinuar();
+}
+function asAtras() {
+  if (ASI.ocupado || !ASI.orden.length) return;
+  ({ respuestas: ASI.r, orden: ASI.orden } = AS.deshacer(ASI.r, ASI.orden));
+  asDecir("Vale, cambiamos la última respuesta.");
+  asContinuar();
+}
+function asReiniciar() {
+  if (ASI.ocupado) return;
+  ASI.r = {}; ASI.orden = []; $("as-msjs").replaceChildren();
+  asDecir("Empezamos de nuevo.");
+  asContinuar();
+}
+
+/** Cuando el usuario elige parcela con el asistente esperando, se sigue con las preguntas. */
+function asistenteParcela() {
+  if (ASI.fase === "parcela" && !$("asistente").hidden) { asDecir(`Parcela lista: ${fmt(G.area(E.anillo) / 1e4, 2)} ha.`); asContinuar(); }
+}
+
+/** Pone los campos, calcula riego, balance, bombeo y economía, y explica el resultado. */
+async function asCalcular(eco = "Sí, calcúlalo") {
+  if (ASI.ocupado) return;
+  ASI.ocupado = true; asOpciones([]);
+  asDecir(typeof eco === "string" ? eco : "Sí, calcúlalo", "yo");
+  try {
+    const ctx = ctxAsistente(), cfg = AS.configuracion(ASI.r, ctx);
+    const poner = (id, v) => { const el = $(id); if (!el) return; el.value = String(v); el.dispatchEvent(new Event("change")); };
+    poner("rg-tipo", cfg.sistema);                                          // pone sus valores por defecto (y ajusta el pivot)
+    for (const [id, v] of Object.entries(cfg.campos)) if (id !== "rg-tipo") poner(id, v);
+    asDecir("Simulando el riego…");
+    await simularRiego();
+    if (!E.riego) { asDecir(`No he podido simular el riego: ${$("error").textContent || "revisa los datos"}. Cambia la respuesta que no cuadre con «Atrás».`, "error"); return; }
+    asDecir("Calculando el agua de la campaña…");
+    await calcularBalance();
+    if (!E.balance) { asDecir(`El balance no ha salido: ${$("error").textContent}`, "error"); return; }
+    if (cfg.bombea) { asDecir("Calculando el bombeo…"); await calcularBombeo(); }
+    await calcularEconomia();
+    const t = E.balance.res.totales, m = E.riego.metricas, bm = E.bombeo;
+    const c = AS.conclusiones(ASI.r, { sistema: E.riego.tipo, m, t, ha: E.balance.inst.superficie, L: E.riego.L, cultivo: BL.CULTIVOS[ASI.r.cultivo].nombre,
+      bombeo: bm ? { motor: bm.motor, electrico: bm.electrico, diesel: bm.diesel } : null, eco: E.ultimaEconomia || null });
+    asDecir("Hecho. En resumen:");
+    for (const x of c.mensajes) asDecir(x);
+    if (c.recomendaciones.length) { asDecir("Te recomiendo:"); for (const x of c.recomendaciones) asDecir(x, "rec"); }
+    asDecir("Tienes todos los detalles en la página; puedes cambiar cualquier dato a mano y volver a calcular.");
+    const otro = { aspersion: "goteo", goteo: "aspersion", pivot: "aspersion" }[E.riego.tipo];
+    asOpciones([
+      { etiqueta: "Ver el riego en el mapa", accion: () => { $("riego").scrollIntoView({ behavior: "smooth" }); } },
+      { etiqueta: `Probar con ${({ aspersion: "aspersión", goteo: "goteo" })[otro]}`, accion: () => { ASI.r = { ...ASI.r, sistema: otro }; asCalcular(`Probar con ${({ aspersion: "aspersión", goteo: "goteo" })[otro]}`); } },
+      { etiqueta: "Sacar la memoria (PDF)", accion: memoria },
+      { etiqueta: "Empezar de nuevo", accion: asReiniciar },
+    ]);
+  } catch (e) {
+    asDecir(`Algo ha fallado: ${e.message}`, "error");
+  } finally { ASI.ocupado = false; }
+}
+
 /* ───────── Proyecto y entregables (bloque 11) ───────── */
 
 /** Descarga un texto como fichero. */
@@ -877,7 +1018,7 @@ function ponerCampos(c, eventos = false) {
 }
 function proyectoActual() {
   return { version: EN.VERSION_PROYECTO, guardado: new Date().toISOString(), nombre: $("nombre").value || "Proyecto", anillo: E.anillo, toma: E.toma,
-    sigpac: E.sigpac && !E.sigpac.simulado ? { ref: E.sigpac.ref } : null, campos: leerCampos(), factorKc: E.factorKc || 1, cultivoKc: E.cultivoKc || null,
+    sigpac: E.sigpac && !E.sigpac.simulado ? { ref: E.sigpac.ref } : null, campos: leerCampos(), factorKc: E.factorKc || 1, cultivoKc: E.cultivoKc || null, asistente: { respuestas: ASI.r, orden: ASI.orden },
     calculado: { suelo: !!E.suelo, riego: !!E.riego } };
 }
 function leerProyectos() { try { return JSON.parse(localStorage.getItem(CLAVE_PROYECTOS) || "[]"); } catch { return []; } }
@@ -898,6 +1039,9 @@ async function cargarProyecto(p) {
   error("");
   ponerCampos(p.campos || {}, true); ponerCampos(p.campos || {});
   E.factorKc = p.factorKc > 0 ? p.factorKc : 1; E.cultivoKc = p.cultivoKc || null;
+  if (p.asistente && p.asistente.respuestas && typeof p.asistente.respuestas === "object") {
+    ASI.r = { ...p.asistente.respuestas }; ASI.orden = Array.isArray(p.asistente.orden) ? p.asistente.orden.filter(x => typeof x === "string") : Object.keys(ASI.r);
+  }
   E.anillo = p.anillo.map(q => [...q]); E.sigpac = p.sigpac || null; E.toma = p.toma;
   $("nombre").value = p.nombre || "Proyecto";
   pintarPoligono(); mapa.invalidateSize();
@@ -992,7 +1136,7 @@ async function cargarPreciosLonja() {
 }
 
 async function calcularEconomia() {
-  error("");
+  error(""); E.ultimaEconomia = null;
   try {
     const r = E.riego, m = r && r.metricas, bal = E.balance && E.balance.res.totales;
     // superficie regada: la del balance (en el pivot, el círculo dentro del recinto), si no la de la parcela
@@ -1023,6 +1167,7 @@ async function calcularEconomia() {
       const energia = bm ? (diesel ? bm.diesel.total : bm.electrico) : volumen * EC.kWhPorM3(r.cfg.presion || 3, 15) * precioKWh;
       const sist = r.tipo === "goteo" ? (r.cfg.gotero.cinta ? "cinta" : "goteo") : r.tipo;
       coste = EC.costeAnual({ partidas: inv.partidas, interes, energia, volumen, precioAgua, cuotaHa, ha, horasHa: EC.SISTEMAS[sist].horas, precioHora });
+      E.ultimaEconomia = { porHa: coste.porHa, inversionHa: inv.porHa };
       filas.push(tile("Inversión", eur(inv.total), `${eur(inv.porHa)}/ha`), tile("Coste anual del riego", `${eur(coste.porHa)}/ha`, `${eur(coste.total)} en total`),
         tile("Coste del agua aplicada", coste.porM3 != null ? `${fmt(coste.porM3, 3)} €/m³` : "—", bal ? `${fmt(bal.volumen, 0)} m³ en la campaña` : "calcula el balance"),
         tile("Energía", `${eur(coste.energia / ha)}/ha`, bm ? (diesel ? "gasóleo y mantenimiento del motor" : bm.fv ? "con la fotovoltaica" : "del cálculo de bombeo") : "estimada (sin calcular el bombeo)"));
@@ -1929,7 +2074,7 @@ function tipBalance(ev) {
 
 function volverAlAcceso() {
   cerrar3d(); borrarClave();
-  $("app").hidden = true; $("acceso").hidden = false; $("salir").hidden = true; $("modo-datos").hidden = true;
+  $("app").hidden = true; $("acceso").hidden = false; $("salir").hidden = true; $("modo-datos").hidden = true; $("as-abrir").hidden = true; $("asistente").hidden = true;
   $("acceso-error").textContent = "La contraseña ya no es válida. Vuelve a escribirla.";
 }
 
@@ -2001,6 +2146,12 @@ function conectar() {
   $("f-calidad").addEventListener("submit", ev => { ev.preventDefault(); calcularCalidad(); });
   $("f-eval").addEventListener("submit", ev => { ev.preventDefault(); calcularEvaluacion(); });
   $("f-eco").addEventListener("submit", ev => { ev.preventDefault(); calcularEconomia(); });
+  $("as-abrir").addEventListener("click", asAbrir);
+  $("as-cerrar").addEventListener("click", asCerrar);
+  $("as-atras").addEventListener("click", asAtras);
+  $("as-reiniciar").addEventListener("click", asReiniciar);
+  $("as-form").addEventListener("submit", ev => { ev.preventDefault(); const v = $("as-texto").value.trim(); if (!v) return; $("as-texto").value = ""; asResponder(v); });
+  $("asistente").addEventListener("keydown", ev => { if (ev.key === "Escape") asCerrar(); });
   $("pr-guardar").addEventListener("click", guardarProyecto);
   $("pr-exportar").addEventListener("click", () => { if (E.anillo) descargar(nombreFichero("json"), JSON.stringify(proyectoActual(), null, 1), "application/json"); });
   $("pr-importar").addEventListener("change", async ev => {

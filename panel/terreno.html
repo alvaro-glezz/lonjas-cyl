@@ -520,5 +520,20 @@
   </aside>
 </main>
 <div id="memoria" class="t-memoria" aria-hidden="true"></div>
+<button type="button" id="as-abrir" class="t-as-boton" aria-controls="asistente" aria-expanded="false" hidden>💬 Asistente</button>
+<aside id="asistente" class="t-asistente" aria-label="Asistente de riego" hidden>
+  <div class="t-as-cab"><b>Asistente de riego</b><span class="t-as-paso" id="as-paso"></span>
+    <button type="button" class="sec" id="as-atras" title="Deshacer la última respuesta">← Atrás</button>
+    <button type="button" class="sec" id="as-reiniciar" title="Empezar de nuevo">Reiniciar</button>
+    <button type="button" class="sec" id="as-cerrar" aria-label="Cerrar el asistente">✕</button></div>
+  <ol class="t-as-msjs" id="as-msjs" aria-live="polite"></ol>
+  <div class="t-as-opciones" id="as-opciones"></div>
+  <form class="t-as-form" id="as-form" novalidate>
+    <label class="sr" for="as-texto">Tu respuesta</label>
+    <input id="as-texto" type="text" maxlength="80" autocomplete="off" placeholder="Escribe o elige arriba">
+    <button type="submit">Enviar</button>
+  </form>
+  <p class="t-as-nota">Funciona en tu navegador con reglas fijas: no es una IA y no envía tus respuestas a ningún sitio.</p>
+</aside>
 </body>
 </html>
