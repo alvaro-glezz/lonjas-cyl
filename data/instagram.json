@@ -4,7 +4,7 @@
   "detalle": "Instagram no pudo procesar la imagen (ERROR)",
   "fecha": "2026-11-16"
  },
- "franja": "diario",
+ "franja": "manana",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -132,6 +132,9 @@
   ],
   "2026-11-29": [
    "diario"
+  ],
+  "2026-11-30": [
+   "manana"
   ]
  },
  "historias": [
@@ -905,6 +908,12 @@
    "fecha": "2026-11-29T20:20",
    "id": "2026-11-29-diario-08",
    "media": "18137505463738983"
+  },
+  {
+   "facebook": "1368079503066363_122118173487536635",
+   "fecha": "2026-11-30T08:24",
+   "id": "2026-11-30-dia-trigo",
+   "media": "17910627627600191"
   }
  ],
  "token_renovado": "2026-11-07"
