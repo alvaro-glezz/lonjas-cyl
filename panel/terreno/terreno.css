@@ -93,8 +93,8 @@ input[type=range]{width:100%;accent-color:var(--pino-medio)}
 @media (prefers-color-scheme:dark){.t-avisos{color:#f3b16b}}
 
 /* Balance hídrico (fase 3) */
-#balance{--lluvia:#2f78c4;--riegoc:#2e8b4e;--estres:rgba(179,64,42,.10)}
-@media (prefers-color-scheme:dark){#balance{--lluvia:#4f95d6;--riegoc:#3fa864;--estres:rgba(240,138,115,.14)}}
+#balance,#diseno{--lluvia:#2f78c4;--riegoc:#2e8b4e;--estres:rgba(179,64,42,.10)}
+@media (prefers-color-scheme:dark){#balance,#diseno{--lluvia:#4f95d6;--riegoc:#3fa864;--estres:rgba(240,138,115,.14)}}
 .t-grafico{position:relative;margin:8px 0 4px}
 .t-grafico canvas{display:block;width:100%;height:220px;touch-action:pan-y}
 .t-tip{position:absolute;top:4px;pointer-events:none;background:var(--hoja);border:1px solid var(--linea);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;color:var(--tinta);box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap}
@@ -110,3 +110,4 @@ input[type=range]{width:100%;accent-color:var(--pino-medio)}
 .t-tabla table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
 .t-tabla th,.t-tabla td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--linea)}
 .t-tabla th:first-child,.t-tabla td:first-child{text-align:left}
+#dz-grafico{height:160px}

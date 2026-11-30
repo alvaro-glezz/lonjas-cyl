@@ -107,6 +107,12 @@ function tiff(cols, rows, vals, deflate = false) {
   assert.strictEqual((await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2025-02-30", hasta: "2025-06-03" })).s, 400, "30 de febrero");
   assert.strictEqual((await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2023-01-01", hasta: "2025-06-03" })).s, 400, "más de 400 días");
   assert.strictEqual((await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2099-01-01", hasta: "2099-02-01" })).s, 400, "futuro");
+  x = await llamar({ accion: "historico", lon: "-4.72", lat: "41.65", anos: "20" });
+  assert.strictEqual(x.s, 200); assert.match(pedidas.at(-1).searchParams.get("start_date"), /^\d{4}-01-01$/);
+  assert.strictEqual((await llamar({ accion: "historico", lon: "-4.72", lat: "41.65", anos: "50" })).s, 400);
+  assert.deepStrictEqual(T.rangoAños(20, new Date(Date.UTC(2026, 10, 30))), ["2006-01-01", "2025-12-31"]);
+  assert.deepStrictEqual(T.rangoAños(3, new Date(Date.UTC(2026, 0, 3))), ["2022-01-01", "2024-12-31"], "a primeros de enero el año pasado aún no está completo");
+  assert.strictEqual(T.rangoAños("2.5"), null);
   assert.ok(T.leerFechas("2025-06-03", "2025-06-01") === null && T.leerFechas("2025-6-1", "2025-06-03") === null);
   /* Clave de invitado (huella de prueba, no la real) */
   const crypto = require("crypto");

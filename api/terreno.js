@@ -7,6 +7,7 @@
      GET ?accion=orto&caja=w,s,e,n&ancho=1024&alto=768   Ortofoto PNOA (JPEG) para la textura 3D
      GET ?accion=clima&lon=-4.72&lat=41.65&desde=2025-04-01&hasta=2025-10-31
                                                          ET0 FAO-56 y lluvia diarias (Open-Meteo, reanálisis ERA5)
+     GET ?accion=historico&lon=-4.72&lat=41.65&anos=20    Lo mismo para los últimos años completos (diseño con año seco)
    Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
 const crypto = require("crypto");
 const T = require("./_terreno");
@@ -143,6 +144,19 @@ async function manejador(req, res) {
       res.setHeader("Content-Type", r.tipo.split(";")[0]);
       res.setHeader("Cache-Control", "private, max-age=3600");
       return res.status(200).send(r.buf);
+    }
+    if (q.accion === "historico") {
+      const lon = Number(q.lon), lat = Number(q.lat), rango = T.rangoAños(q.anos);
+      if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
+      if (!rango) return res.status(400).json({ error: "Número de años no válido (3–30)" });
+      const p = new URLSearchParams({ latitude: lat.toFixed(3), longitude: lon.toFixed(3), start_date: rango[0], end_date: rango[1],
+        daily: "et0_fao_evapotranspiration,precipitation_sum", timezone: "Europe/Madrid" });
+      const r = await traer(`${CLIMA}?${p}`, 20000);
+      let datos;
+      try { datos = JSON.parse(r.buf.toString("utf8")); } catch { throw new Error("Open-Meteo devolvió algo que no es JSON"); }
+      if (!r.ok) throw new Error(`Open-Meteo respondió ${r.estado}${datos && datos.reason ? `: ${String(datos.reason).slice(0, 120)}` : ""}`);
+      res.setHeader("Cache-Control", "private, max-age=604800");
+      return res.status(200).json(T.normalizarClima(datos));
     }
     if (q.accion === "clima") {
       const lon = Number(q.lon), lat = Number(q.lat), fechas = T.leerFechas(q.desde, q.hasta);

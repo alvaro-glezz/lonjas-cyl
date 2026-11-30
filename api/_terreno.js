@@ -273,6 +273,14 @@ function leerFechas(desde, hasta, hoy = new Date()) {
   if ((b - a) / 864e5 > 400 || b > hoy) return null;
   return [desde, hasta];
 }
+/** Años completos para el diseño: los `n` últimos terminados (máx. 30). Devuelve [desde, hasta] o null. */
+function rangoAños(n, hoy = new Date()) {
+  const k = Number(n);
+  if (!Number.isInteger(k) || k < 3 || k > 30) return null;
+  const ultimo = hoy.getUTCMonth() === 0 && hoy.getUTCDate() < 8 ? hoy.getUTCFullYear() - 2 : hoy.getUTCFullYear() - 1;
+  return [`${ultimo - k + 1}-01-01`, `${ultimo}-12-31`];
+}
+
 /** Deja solo lo que usa el balance: fechas, ET0 (mm) y lluvia (mm); los huecos quedan como null. */
 function normalizarClima(datos) {
   const d = (datos && datos.daily) || {};
@@ -285,4 +293,4 @@ function normalizarClima(datos) {
 }
 
 module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia,
-  leerFechas, normalizarClima };
+  leerFechas, normalizarClima, rangoAños };

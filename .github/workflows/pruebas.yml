@@ -28,3 +28,4 @@ jobs:
       - run: node scraper/pruebas/js/test_terreno_geometria.mjs
       - run: node scraper/pruebas/js/test_terreno_riego.mjs
       - run: node scraper/pruebas/js/test_terreno_balance.mjs
+      - run: node scraper/pruebas/js/test_terreno_diseno.mjs

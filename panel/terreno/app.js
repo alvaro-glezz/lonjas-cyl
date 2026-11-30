@@ -6,6 +6,7 @@ import { ProveedorReal, ProveedorSimulado, ErrorClave } from "./proveedor.js";
 import { crearVisor, webglDisponible } from "./visor3d.js";
 import * as RG from "./riego.js";
 import * as BL from "./balance.js";
+import * as DZ from "./diseno.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -257,6 +258,7 @@ async function analizar(forzarSimulado = false) {
     const nivel = $("r-nivel");
     nivel.min = stats.min.toFixed(1); nivel.max = stats.max.toFixed(1); nivel.value = (stats.min + stats.desnivel * 0.15).toFixed(1);
     quitarRiego();
+    E.diseno = null; $("dz-res").hidden = true;                       // otra zona: el diseño anterior ya no vale
     if ($("rg-tipo").value === "pivot") ajustarPivot();
     else if (!E.toma || !G.dentro(E.toma, E.anillo)) ponerToma(tomaPorDefecto()); else ponerToma(E.toma);
     pintarCapas(); pintarPanel();
@@ -320,7 +322,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis;
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -682,10 +684,144 @@ function pintarRiego() {
   if (marcadorToma) marcadorToma.setZIndexOffset(1000);
 }
 
-/* ───────── Balance hídrico de la campaña (fase 3) ───────── */
+/* ───────── Diseño agronómico (paso 1) ───────── */
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fechaCorta = f => `${Number(f.slice(8, 10))} ${MESES[Number(f.slice(5, 7)) - 1]} ${f.slice(0, 4)}`;
+
+const EA_TIPICA = { aspersion: 0.8, pivot: 0.85, goteo: 0.9 };
+
+function poblarDiseno() {
+  $("dz-cultivo").replaceChildren(...Object.entries(BL.CULTIVOS).map(([k, c]) => new Option(c.nombre, k, k === "maiz", k === "maiz")));
+  camposDiseno();
+}
+function camposDiseno() {
+  const goteo = $("rg-tipo").value === "goteo", lenoso = !!BL.CULTIVOS[$("dz-cultivo").value].lenoso;
+  document.querySelectorAll(".dz-goteo").forEach(x => { x.hidden = !goteo; });
+  document.querySelectorAll(".dz-lenoso").forEach(x => { x.hidden = !(goteo && lenoso); });
+}
+
+async function calcularDiseno() {
+  if (!E.analisis || !E.anillo) return;
+  const anos = leerNumeroSeguro("dz-anos", 5, 30, "Años de clima"), horas = leerNumeroSeguro("dz-horas", 4, 24, "Horas de riego al día");
+  const rl = leerNumeroSeguro("dz-rl", 0, 50, "Fracción de lavado");
+  if (anos === null || horas === null || rl === null) return;
+  const tipo = $("rg-tipo").value, cultivo = BL.CULTIVOS[$("dz-cultivo").value], suelo = $("rg-suelo").value;
+  let goteo;
+  if (tipo === "goteo") {
+    const sombra = leerNumeroSeguro("dz-sombra", 5, 100, "Suelo sombreado");
+    if (sombra === null) return;
+    goteo = { q: RG.GOTEROS[$("rg-gotero").value].qn, sepLineas: Number($("rg-sll").value), sepGoteros: Number($("rg-sg").value), sombra: sombra / 100 };
+    if (cultivo.lenoso) {
+      const filas = leerNumeroSeguro("dz-filas", 0.5, 12, "Separación entre filas"), plantas = leerNumeroSeguro("dz-plantas", 0.3, 12, "Separación entre plantas");
+      if (filas === null || plantas === null) return;
+      goteo.marco = { filas, plantas };
+    }
+  }
+  const ea = E.riego && E.riego.tipo === tipo ? E.riego.metricas.ea : EA_TIPICA[tipo];
+  error("");
+  cargando(`Bajando ${anos} años de clima…`);
+  try {
+    const [lon, lat] = centroAnillo(E.anillo);
+    let clima, aviso = "";
+    try { clima = await E.proveedor.historico(lon, lat, anos); } catch (e) {
+      if (e instanceof ErrorClave) { volverAlAcceso(); return; }
+      clima = BL.climaVariable(anos); aviso = `No se pudo bajar el clima real (${e.message}): se usan años inventados.`;
+    }
+    clima = BL.rellenarClima(clima);
+    const res = DZ.disenar({ cultivo, suelo, tipo, clima, ea, horas, rl: rl / 100, probabilidad: Number($("dz-prob").value), goteo });
+    E.diseno = { res, clima, cultivo, tipo, aviso, eaDeSimulacion: !!(E.riego && E.riego.tipo === tipo), sup: G.area(E.anillo) / 1e4, goteo };
+    pintarDiseno();
+  } catch (e) { error("No se pudo calcular el diseño: " + e.message); } finally { cargando(""); }
+}
+
+function pintarDiseno() {
+  const { res: r, clima, cultivo, tipo, aviso, eaDeSimulacion, sup } = E.diseno;
+  const tile = (n, v, nota = "") => `<div class="tile"><span>${n}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+  const prob = Number($("dz-prob").value), anios = r.puntas.map(x => x.año);
+  $("dz-fuente").textContent = `${cultivo.nombre} con ${tipo === "goteo" ? "goteo" : tipo === "pivot" ? "pivot" : "aspersión"} en suelo ${RG.SUELOS[$("rg-suelo").value].nombre.toLowerCase()}. ` +
+    `Clima ${Math.min(...anios)}–${Math.max(...anios)}: ${clima.fuente}. Eficiencia ${fmt(r.ea * 100, 0)} % ${eaDeSimulacion ? "(de tu simulación)" : "(típica del sistema; simula el riego para usar la tuya)"}.`;
+  const m3h = r.caudalNecesario * 3.6 * sup;
+  const filas = [
+    tile("Necesidad punta", `${fmt(r.netaPunta, 1)} mm/día`, `neta, ${prob === 0.5 ? "año medio" : `1 de cada ${Math.round(1 / (1 - prob))} años`} · media de ${r.ventana} días`),
+    tile("Agua fácil del suelo", `${fmt(r.afa, 0)} mm`, `de ${fmt(r.adt, 0)} mm útiles con ${fmt(cultivo.zr[1], 1)} m de raíz`),
+    tile("Intervalo", `${fmt(r.intervalo, 0)} día${r.intervalo === 1 ? "" : "s"}`, `máximo ${fmt(r.intervaloMax, 0)} días`),
+    tile("Dosis por riego", `${fmt(r.dosisNeta, 1)} mm netos`, `${fmt(r.dosisBruta, 1)} mm brutos (máx. ${fmt(r.dosisMax, 0)} netos)`),
+    tile("Caudal necesario", `${fmt(r.caudalNecesario, 2)} l/s·ha`, `${fmt(m3h, 0)} m³/h para ${fmt(sup, 2)} ha · ${fmt(r.horas, 0)} h/día`),
+    tile("Caudal continuo", `${fmt(r.caudalContinuo, 2)} l/s·ha`, `regando 24 h · ${fmt(r.brutaDia, 1)} mm brutos/día`),
+  ];
+  if (r.goteo) {
+    filas.push(tile("Suelo mojado", `${fmt(r.P, 0)} %`, `bulbo de ${fmt(r.bulbo.diametro, 2)} m · Kr ${fmt(r.kr, 2)}`));
+    filas.push(tile("Horas de goteo en punta", fmtH(r.goteo.horasDia), `${fmt(r.goteo.pluviometria, 2)} mm/h`));
+    if (r.goteo.litrosPlantaDia !== null) filas.push(tile("Por planta", `${fmt(r.goteo.litrosPlantaDia, 1)} l/día`, `${fmt(r.goteo.emisoresPlanta, 0)} goteros de ${fmt(E.diseno.goteo.q, 1)} l/h`));
+  }
+  $("dz-metricas").innerHTML = filas.join("");
+  const avisos = [...(aviso ? [aviso] : []), ...(clima.simulado || clima.tipico ? ["Clima inventado: no es la serie real de tu parcela."] : []), ...r.avisos];
+  if (E.riego && E.riego.tipo === tipo) {
+    const m = E.riego.metricas;
+    const capacidad = tipo === "pivot" ? m.caudal / 3.6 / Math.max(m.dentro, 1e-9) : (E.riego.metricas.caudalTotal / Math.max(m.turnos, 1)) / 3.6 / sup;
+    if (capacidad < r.caudalNecesario * 0.97) avisos.push(`La instalación simulada da unos ${fmt(capacidad, 2)} l/s·ha y el diseño pide ${fmt(r.caudalNecesario, 2)}: no cubre la punta con ${fmt(r.horas, 0)} h al día.`);
+    if (tipo !== "pivot" && m.pluvBruta && m.infil && m.pluvBruta > m.infil) avisos.push(`La pluviometría de la instalación (${fmt(m.pluvBruta, 1)} mm/h) supera la infiltración del suelo.`);
+  }
+  $("dz-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+  $("dz-grafico-txt").textContent = `Necesidad neta punta (mm/día) de cada año. La línea de trazos es la de diseño: solo la superan ${prob === 0.5 ? "la mitad de los años" : `1 de cada ${Math.round(1 / (1 - prob))} años`}.`;
+  $("dz-tabla").innerHTML = `<table><thead><tr><th>Año</th><th>Punta (mm/día)</th><th>Fecha</th></tr></thead><tbody>` +
+    r.puntas.map(x => `<tr><td>${x.año}</td><td>${fmt(x.punta, 1)}</td><td>${fechaCorta(x.fecha)}</td></tr>`).join("") + `</tbody></table>`;
+  $("dz-res").hidden = false;
+  dibujarDiseno();
+}
+
+function dibujarDiseno(resaltar = -1) {
+  if (!E.diseno) return;
+  const cv = $("dz-grafico"), r = E.diseno.res, puntas = r.puntas, n = puntas.length;
+  const ancho = cv.clientWidth || 320, alto = 160, ppp = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(ancho * ppp)) { cv.width = Math.round(ancho * ppp); cv.height = Math.round(alto * ppp); }
+  const g = cv.getContext("2d"), css = getComputedStyle($("diseno")), color = v => css.getPropertyValue(v).trim();
+  g.setTransform(ppp, 0, 0, ppp, 0, 0); g.clearRect(0, 0, ancho, alto);
+  const m = { i: 30, d: 8, a: 10, b: 20 }, w = ancho - m.i - m.d, h = alto - m.a - m.b;
+  const yMax = Math.ceil(Math.max(2, ...puntas.map(x => x.punta)) / 2) * 2, Y = v => m.a + h * (1 - v / yMax);
+  g.font = "11px system-ui, sans-serif"; g.textAlign = "right"; g.textBaseline = "middle";
+  for (let v = 0; v <= yMax; v += 2) { g.strokeStyle = color("--linea"); g.lineWidth = 1; g.beginPath(); g.moveTo(m.i, Y(v) + 0.5); g.lineTo(m.i + w, Y(v) + 0.5); g.stroke(); g.fillStyle = color("--tenue"); g.fillText(String(v), m.i - 5, Y(v)); }
+  const bw = Math.max(2, w / n - 2);
+  puntas.forEach((x, i) => {
+    const cx = m.i + (i + 0.5) * w / n;
+    g.fillStyle = x.punta > r.netaPunta + 1e-9 ? color("--riegoc") : color("--lluvia");
+    if (i === resaltar) g.globalAlpha = 0.7;
+    g.beginPath(); g.roundRect(cx - bw / 2, Y(x.punta), bw, Y(0) - Y(x.punta), [Math.min(3, bw / 2), Math.min(3, bw / 2), 0, 0]); g.fill(); g.globalAlpha = 1;
+    if (n <= 12 || i % Math.ceil(n / 8) === 0) { g.fillStyle = color("--tenue"); g.textAlign = "center"; g.textBaseline = "top"; g.fillText(`’${String(x.año).slice(2)}`, cx, m.a + h + 5); }
+  });
+  g.setLineDash([5, 4]); g.strokeStyle = color("--tinta"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(m.i, Y(r.netaPunta)); g.lineTo(m.i + w, Y(r.netaPunta)); g.stroke(); g.setLineDash([]);
+  E.diseno.ejes = { m, w, n };
+}
+
+function tipDiseno(ev) {
+  if (!E.diseno || !E.diseno.ejes) return;
+  const caja = $("dz-grafico").getBoundingClientRect(), { m, w, n } = E.diseno.ejes, px = ev.clientX - caja.left, i = Math.floor((px - m.i) / w * n);
+  const tip = $("dz-tip");
+  if (i < 0 || i >= n) { tip.hidden = true; dibujarDiseno(); return; }
+  const x = E.diseno.res.puntas[i];
+  dibujarDiseno(i);
+  tip.innerHTML = `<b>${x.año}</b><br>Punta ${fmt(x.punta, 1)} mm/día<br>hacia el ${fechaCorta(x.fecha)}`;
+  tip.hidden = false;
+  const tw = tip.offsetWidth; tip.style.left = `${Math.max(0, px + 12 + tw > caja.width ? px - 12 - tw : px + 12)}px`;
+}
+
+/** Lleva el diseño al simulador (dosis, caudal, goteros) y al balance (cultivo, horas). */
+function aplicarDiseno() {
+  if (!E.diseno) return;
+  const { res: r, cultivo, sup, tipo } = E.diseno;
+  $("rg-dosis").value = Math.max(1, Math.min(100, Math.round(r.dosisNeta)));
+  // hacia arriba, para que el redondeo no deje la instalación justo por debajo de lo necesario
+  if (tipo !== "pivot") $("rg-qdisp").value = Math.max(1, Math.ceil(r.caudalNecesario * 3.6 * sup));
+  else $("rg-qesp").value = Math.min(2.5, Math.max(0.3, Math.ceil(r.caudalNecesario * 20) / 20));
+  if (r.goteo && r.goteo.emisoresPlanta) $("rg-porplanta").value = r.goteo.emisoresPlanta;
+  const clave = Object.keys(BL.CULTIVOS).find(k => BL.CULTIVOS[k] === cultivo);
+  $("bl-cultivo").value = clave; siembraPorDefecto(); $("bl-horas").value = r.horas;
+  estado("Diseño llevado al simulador: vuelve a simular el riego para comprobarlo.");
+}
+
+/* ───────── Balance hídrico de la campaña (fase 3) ───────── */
+
 
 function poblarBalance() {
   $("bl-cultivo").replaceChildren(...Object.entries(BL.CULTIVOS).map(([k, c]) => new Option(c.nombre, k, k === "maiz", k === "maiz")));
@@ -728,7 +864,10 @@ async function calcularBalance() {
     clima = BL.rellenarClima(clima);
     const inst = instalacionParaBalance();
     const estrategia = $("bl-estrategia").value;
+    // en superficie el goteo moja bastante menos que el bulbo en profundidad (FAO-56 tabla 20: 0,3–0,4)
+    const fw = E.riego.tipo === "goteo" ? Math.min(0.4, Math.max(0.1, (E.diseno && E.diseno.res.P ? E.diseno.res.P / 100 : 0.5) * 0.6)) : 1;
     const res = BL.simularBalance({ cultivo: c, suelo: BL.SUELOS_AGUA[$("rg-suelo").value], siembra, clima, inicial: Number($("bl-inicial").value),
+      metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
     E.balance = { res, clima, inst, cultivo: c, horas, avisoClima, estrategia };
     pintarBalance();
@@ -759,9 +898,10 @@ function pintarBalance() {
     tile("Lluvia", mm(t.lluvia), `entran ${mm(t.efectiva)} · escurren ${mm(t.escorrentia)}`),
     tile("Consumo del cultivo", mm(t.eta), `de ${mm(t.etc)} posibles · ET0 ${mm(t.et0)}`),
     tile("Días con estrés", fmt(t.diasEstres, 0), `de ${fmt(res.dias.length, 0)} días`),
-    tile("Merma estimada", `${fmt(t.mermaRendimiento * 100, 0)} %`, `Ky ${fmt(cultivo.ky, 2)} (FAO-33)`),
+    tile("Merma estimada", `${fmt(t.mermaFases * 100, 0)} %`, `por fases (Ky FAO-33) · campaña ${fmt(t.mermaRendimiento * 100, 0)} %`),
     tile("Pérdidas de aplicación", mm(t.perdidasRiego), "evaporación, escorrentía y desuniformidad"),
     tile("Drenaje profundo", mm(t.dp), "baja por debajo de las raíces"),
+    ...($("bl-metodo").value === "dual" ? [tile("Evaporación del suelo", mm(t.evaporacion), `${fmt(t.eta > 0 ? t.evaporacion / t.eta * 100 : 0, 0)} % del consumo`)] : []),
   ];
   $("bl-metricas").innerHTML = filas.join("");
   const avisos = [];
@@ -770,6 +910,8 @@ function pintarBalance() {
   const tope = res.dias.reduce((a, x) => Math.max(a, x.etc), 0);
   if (estrategia !== "secano" && t.diasEstres > 5)
     avisos.push(`La instalación no da abasto: como mucho aporta ${fmt(inst.tasaNeta * horas, 1)} mm netos al día y el cultivo llega a gastar ${fmt(tope, 1)} mm. Sube las horas, el caudal o reparte en más sectores.`);
+  if (estrategia === "deficitario")
+    avisos.push(`Riego deficitario: se deja secar el suelo hasta que la planta consume el ${cultivo.rdc.map(f => fmt(f * 100, 0)).join(" / ")} % (fases inicial / desarrollo / media / final). La merma es en kilos: en viña y leñosos el objetivo suele ser la calidad.`);
   if (t.dp > 0.15 * (t.riegoNeto + t.efectiva) && t.dp > 30) avisos.push(`${mm(t.dp)} se van por debajo de las raíces: riegos más cortos y frecuentes aprovecharían mejor el agua.`);
   const afaMax = res.dias.reduce((a, x) => Math.max(a, x.afa), 0);
   if (estrategia === "fija" && inst.dosisNeta > afaMax * 1.2) avisos.push(`La dosis de ${mm(inst.dosisNeta)} es mayor que el agua fácil del suelo (${mm(afaMax)}): parte se pierde por drenaje.`);
@@ -926,6 +1068,14 @@ function conectar() {
   $("rg-quitar").addEventListener("click", quitarRiego);
   $("rg-regulador").addEventListener("change", mostrarRegulada);
   poblarBalance();
+  poblarDiseno();
+  $("dz-cultivo").addEventListener("change", camposDiseno);
+  $("rg-tipo").addEventListener("change", camposDiseno);
+  $("f-diseno").addEventListener("submit", ev => { ev.preventDefault(); calcularDiseno(); });
+  $("dz-aplicar").addEventListener("click", aplicarDiseno);
+  $("dz-grafico").addEventListener("pointermove", tipDiseno);
+  $("dz-grafico").addEventListener("pointerleave", () => { $("dz-tip").hidden = true; dibujarDiseno(); });
+  window.addEventListener("resize", () => dibujarDiseno());
   $("bl-cultivo").addEventListener("change", siembraPorDefecto);
   $("f-balance").addEventListener("submit", ev => { ev.preventDefault(); calcularBalance(); });
   $("bl-grafico").addEventListener("pointermove", tipBalance);

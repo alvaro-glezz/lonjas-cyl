@@ -4,10 +4,11 @@
      elevacion(caja, cols, rows)         → Promise<Rejilla>   { cols, rows, caja:[w,s,e,n], alturas:(number|null)[], fuente, simulado }
      ortofoto(caja, ancho, alto)         → Promise<Blob|null>
      clima(lon, lat, desde, hasta)       → Promise<{ fechas, et0, lluvia, fuente, simulado }>   ET0 FAO-56 y lluvia diarias
+     historico(lon, lat, años)           → lo mismo para los últimos años completos
    - ProveedorReal: SIGPAC (FEGA) y MDT/PNOA (IGN) a través de /api/terreno, con la contraseña del panel.
    - ProveedorSimulado: relieve determinista inventado para probar sin red. Todo lo que devuelve lleva simulado: true. */
 
-import { climaTipico } from "./balance.js";
+import { climaTipico, climaVariable } from "./balance.js";
 
 const API = "/api/terreno";
 
@@ -31,6 +32,7 @@ export class ProveedorReal {
 
   async recintoEnPunto(lon, lat) { return (await this.pedir({ accion: "recinto", lon: lon.toFixed(7), lat: lat.toFixed(7) })).recintos || []; }
   async recintoPorReferencia(ref) { return (await this.pedir({ accion: "referencia", ref })).recintos || []; }
+  async historico(lon, lat, anos) { return { ...(await this.pedir({ accion: "historico", lon: lon.toFixed(3), lat: lat.toFixed(3), anos })), simulado: false }; }
   async clima(lon, lat, desde, hasta) { return { ...(await this.pedir({ accion: "clima", lon: lon.toFixed(4), lat: lat.toFixed(4), desde, hasta })), simulado: false }; }
 
   async elevacion(caja, cols, rows, senal) {
@@ -94,4 +96,5 @@ export class ProveedorSimulado {
 
   async ortofoto() { return null; }
   async clima(lon, lat, desde, hasta) { return { ...climaTipico(desde, hasta), simulado: true }; }
+  async historico(lon, lat, anos) { return climaVariable(anos); }
 }

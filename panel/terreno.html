@@ -113,6 +113,31 @@
     </section>
 
 
+    <section class="caja" id="diseno" hidden>
+      <div class="caja-cab"><h2>Diseño agronómico</h2><span class="t-chip">Paso 1</span></div>
+      <p class="nota">Antes de elegir aspersores o goteros: cuánta agua pide el cultivo en el peor momento de un año seco, con qué dosis y cada cuántos días, y qué caudal hace falta. Usa el sistema y el suelo del simulador de abajo.</p>
+      <form id="f-diseno" class="t-form" novalidate>
+        <label class="t-campo">Cultivo <select id="dz-cultivo"></select></label>
+        <label class="t-campo">Años de clima <input id="dz-anos" type="number" min="5" max="30" step="1" value="20"></label>
+        <label class="t-campo">Año de diseño <select id="dz-prob"><option value="0.5">Medio (1 de cada 2)</option><option value="0.8" selected>Seco (1 de cada 5)</option><option value="0.9">Muy seco (1 de cada 10)</option></select></label>
+        <label class="t-campo">Horas de riego al día <input id="dz-horas" type="number" min="4" max="24" step="1" value="20"></label>
+        <label class="t-campo">Fracción de lavado (%) <input id="dz-rl" type="number" min="0" max="50" step="1" value="0"></label>
+        <label class="t-campo dz-goteo">Suelo sombreado por el cultivo (%) <input id="dz-sombra" type="number" min="5" max="100" step="5" value="70"></label>
+        <label class="t-campo dz-lenoso">Marco: entre filas (m) <input id="dz-filas" type="number" min="0.5" max="12" step="0.1" value="2.8"></label>
+        <label class="t-campo dz-lenoso">entre plantas (m) <input id="dz-plantas" type="number" min="0.3" max="12" step="0.1" value="1.2"></label>
+        <button type="submit" class="t-ancho" id="dz-calcular">Calcular el diseño</button>
+      </form>
+      <div id="dz-res" hidden>
+        <p class="nota" id="dz-fuente"></p>
+        <div class="tiles t-tiles" id="dz-metricas"></div>
+        <div class="t-grafico"><canvas id="dz-grafico" height="160" role="img" aria-describedby="dz-grafico-txt"></canvas><div class="t-tip" id="dz-tip" hidden></div></div>
+        <p class="nota" id="dz-grafico-txt"></p>
+        <ul class="t-avisos" id="dz-avisos"></ul>
+        <details class="t-tabla"><summary>Necesidad punta de cada año</summary><div id="dz-tabla"></div></details>
+        <div class="t-fila"><button type="button" id="dz-aplicar">Llevar al simulador y al balance</button></div>
+      </div>
+    </section>
+
     <section class="caja" id="riego" hidden>
       <div class="caja-cab"><h2>Simular riego</h2><span class="t-chip">Fase 2</span></div>
       <form id="f-riego" class="t-form" novalidate>
@@ -197,9 +222,11 @@
         <label class="t-campo t-ancho2">Cómo se riega <select id="bl-estrategia">
           <option value="rellenar">Al agotar el agua fácil, hasta capacidad de campo</option>
           <option value="fija">Al agotar el agua fácil, con la dosis neta del simulador</option>
+          <option value="deficitario">Riego deficitario controlado (estrés buscado en algunas fases)</option>
           <option value="secano">Sin regar (secano, para comparar)</option>
         </select></label>
         <label class="t-campo">Horas de riego al día (máx.) <input id="bl-horas" type="number" min="1" max="24" step="1" value="20"></label>
+        <label class="t-campo">Coeficiente de cultivo <select id="bl-metodo"><option value="dual" selected>Dual (separa la evaporación del suelo)</option><option value="unico">Único (más sencillo)</option></select></label>
         <label class="t-campo">Suelo al empezar <select id="bl-inicial"><option value="0">A capacidad de campo</option><option value="0.5">A media reserva</option><option value="1">Seco</option></select></label>
         <button type="submit" class="t-ancho" id="bl-calcular">Calcular balance</button>
       </form>
