@@ -14,6 +14,7 @@ import * as OT from "./otros.js";
 import * as CA from "./calidad.js";
 import * as EV from "./evaluacion.js";
 import * as EC from "./economia.js";
+import * as EN from "./entregables.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -330,7 +331,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis; $("economia").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis; $("economia").hidden = !E.analisis; $("proyecto").hidden = !E.analisis; if (E.analisis) { pintarCuaderno(); listarProyectos(); }
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -769,6 +770,187 @@ function fwRiego() {
 function claveCultivoActual() {
   if (E.balance) { const k = Object.keys(BL.CULTIVOS).find(x => BL.CULTIVOS[x] === E.balance.cultivo); if (k) return k; }
   return $("bl-cultivo").value;
+}
+
+/* ───────── Proyecto y entregables (bloque 11) ───────── */
+
+/** Descarga un texto como fichero. */
+function descargar(nombre, texto, tipo) {
+  const url = URL.createObjectURL(new Blob([texto], { type: tipo }));
+  const a = document.createElement("a");
+  a.href = url; a.download = nombre; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+const nombreFichero = ext => `${($("nombre").value || "riego").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 40) || "riego"}.${ext}`;
+const prEstado = t => { $("pr-estado").textContent = t; };
+
+/** Elementos del proyecto en geográficas para exportar. */
+function capasProyecto() {
+  const capas = { parcela: E.anillo, toma: E.toma, puntos: [], lineas: [], poligonos: [] }, r = E.riego;
+  if (!r) return capas;
+  const m = r.metricas, red = m && m.red;
+  if (r.tipo === "aspersion") for (const a of r.aspersores) capas.puntos.push({ lon: a.lon, lat: a.lat, capa: "aspersor", props: { presion_bar: Math.round(a.H / RG.BAR * 100) / 100, caudal_lh: Math.round(a.q) } });
+  if (r.tipo === "pivot") {
+    const anillo = [];
+    for (let k = 0; k <= 72; k++) { const t = k / 72 * 2 * Math.PI; anillo.push(r.ctx.aGeo([r.R * Math.sin(t), r.R * Math.cos(t)])); }
+    capas.poligonos.push({ coords: anillo, capa: "pivot", props: { nombre: "Círculo regado", radio_m: Math.round(r.R), largo_m: Math.round(r.L) } });
+  }
+  if (red && red.principal) {
+    red.sectores.forEach((x, i) => { if (x.linea && x.linea.length > 1) capas.lineas.push({ coords: x.linea.map(p => [p[1], p[0]]), capa: `sector${i + 1}`, props: { nombre: `Terciaria sector ${i + 1}`, caudal_m3h: Math.round(x.Q * 10) / 10, tubo: `PE ${x.terciaria.dn}`, longitud_m: Math.round(x.Lterciaria) } }); });
+    if (red.perfil && red.perfil.length > 1) capas.lineas.push({ coords: red.perfil.map(p => [p.lon, p.lat]), capa: "principal", props: { nombre: "Tubería principal", tubo: `${red.principal.material.split(" (")[0]} ${red.principal.dn}`, longitud_m: Math.round(red.principal.L) } });
+    for (const v of red.ventosas) if (Number.isFinite(v.lat)) capas.puntos.push({ lon: v.lon, lat: v.lat, capa: "ventosa", props: { motivo: v.motivo } });
+  }
+  return capas;
+}
+
+function exportar(formato) {
+  if (!E.anillo) return;
+  const capas = capasProyecto(), meta = { nombre: $("nombre").value || "Riego", ha: Math.round(G.area(E.anillo) / 100) / 100 };
+  if (formato === "geojson") descargar(nombreFichero("geojson"), JSON.stringify(EN.geojson(capas, meta), null, 1), "application/geo+json");
+  else if (formato === "kml") descargar(nombreFichero("kml"), EN.kml(capas, meta), "application/vnd.google-earth.kml+xml");
+  else { const d = EN.dxf(capas, meta); descargar(nombreFichero("dxf"), d.texto, "application/dxf"); prEstado(`DXF en ETRS89 / UTM huso ${d.zona} (EPSG:${d.epsg}), en metros.`); return; }
+  prEstado(`${formato === "kml" ? "KML" : "GeoJSON"} descargado: parcela, toma${E.riego ? ", red y emisores" : ""}, en ETRS89 (longitud, latitud).`);
+}
+
+/* Cuaderno de riegos: en este navegador, por parcela */
+const claveCuaderno = () => `terreno-cuaderno:${EN.idParcela(E.anillo)}`;
+function leerCuaderno() { try { return JSON.parse(localStorage.getItem(claveCuaderno()) || "[]"); } catch { return []; } }
+function guardarCuaderno(v) { try { localStorage.setItem(claveCuaderno(), JSON.stringify(v)); return true; } catch { error("No se pudo guardar el cuaderno en este navegador."); return false; } }
+function pintarCuaderno() {
+  if (!E.anillo) return;
+  const v = leerCuaderno(), td = x => `<td>${x}</td>`;
+  if (!$("cu-ha").value) { const m = E.riego && E.riego.metricas; $("cu-ha").value = (G.area(E.anillo) / 1e4 / (m && m.turnos > 1 ? m.turnos : 1)).toFixed(2); }
+  if (!$("cu-fecha").value) $("cu-fecha").value = BL.aFecha(Date.now());
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  $("cu-tabla").innerHTML = v.length ? `<table class="t-compacta t-cuaderno"><thead><tr><th>Fecha</th><th>Sector</th><th>ha</th><th>h</th><th>m³</th><th>mm</th><th></th></tr></thead><tbody>` +
+    v.map((r, i) => ({ r, i })).sort((a, b) => b.r.fecha.localeCompare(a.r.fecha)).map(({ r, i }) => `<tr>${td(fechaCorta(r.fecha))}${td(esc(r.sector || "—"))}${td(fmt(r.ha, 2))}${td(r.horas ? fmt(r.horas, 1) : "—")}${td(fmt(r.m3, 0))}${td(fmt(r.m3 / (10 * r.ha), 1))}<td><button type="button" class="sec" data-borrar="${i}" title="Borrar ${esc(r.fecha)}">✕</button></td></tr>`).join("") +
+    `</tbody></table><p class="nota">${v.length} riego${v.length === 1 ? "" : "s"}, ${fmt(v.reduce((s, r) => s + r.m3, 0), 0)} m³. En el balance, elige «Los riegos apuntados en el cuaderno» para comparar con lo que de verdad se regó.</p>`
+    : `<p class="nota">Aún no hay riegos apuntados en esta parcela.</p>`;
+}
+function apuntarRiego() {
+  error("");
+  try {
+    const opc = id => ($(id).value.trim() === "" ? null : Number($(id).value));
+    const r = EN.registroValido({ fecha: $("cu-fecha").value, sector: $("cu-sector").value, ha: opc("cu-ha"), horas: opc("cu-horas"), m3: opc("cu-m3"), nota: $("cu-nota").value });
+    const v = leerCuaderno(); v.push(r);
+    if (guardarCuaderno(v)) { $("cu-m3").value = ""; $("cu-horas").value = ""; $("cu-nota").value = ""; pintarCuaderno(); }
+  } catch (e) { error(e.message); }
+}
+
+/* Proyectos: los campos de todos los pasos, la parcela y la toma */
+const CLAVE_PROYECTOS = "terreno-proyectos";
+const camposProyecto = () => [...$("app").querySelectorAll("input[id], select[id], textarea[id]")].filter(el => el.type !== "file" && !/^(cu|pr)-/.test(el.id));
+function leerCampos() { const c = {}; for (const el of camposProyecto()) c[el.id] = el.type === "checkbox" ? el.checked : el.value; return c; }
+function ponerCampos(c, eventos = false) {
+  for (const el of camposProyecto()) {
+    if (!(el.id in c)) continue;
+    if (el.type === "checkbox") el.checked = !!c[el.id];
+    else if (el.tagName === "SELECT") { if ([...el.options].some(o => o.value === c[el.id])) el.value = c[el.id]; }
+    else el.value = String(c[el.id]).slice(0, 2000);
+  }
+  if (eventos) for (const id of ["rg-tipo", "rg-gotero", "ev-tipo", "ot-sistema", "dz-tipo", "bl-cultivo", "rg-regulador"]) if ($(id)) $(id).dispatchEvent(new Event("change"));
+}
+function proyectoActual() {
+  return { version: EN.VERSION_PROYECTO, guardado: new Date().toISOString(), nombre: $("nombre").value || "Proyecto", anillo: E.anillo, toma: E.toma,
+    sigpac: E.sigpac && !E.sigpac.simulado ? { ref: E.sigpac.ref } : null, campos: leerCampos(), factorKc: E.factorKc || 1,
+    calculado: { suelo: !!E.suelo, riego: !!E.riego } };
+}
+function leerProyectos() { try { return JSON.parse(localStorage.getItem(CLAVE_PROYECTOS) || "[]"); } catch { return []; } }
+function listarProyectos() {
+  const v = leerProyectos();
+  $("pr-lista").replaceChildren(...(v.length ? v.map((p, i) => new Option(`${p.nombre} · ${fechaCorta(p.guardado.slice(0, 10))}`, String(i))) : [new Option("No hay proyectos guardados", "")]));
+}
+function guardarProyecto() {
+  if (!E.anillo) return;
+  const p = proyectoActual(), v = leerProyectos().filter(x => x.nombre !== p.nombre);
+  v.unshift(p);
+  try { localStorage.setItem(CLAVE_PROYECTOS, JSON.stringify(v.slice(0, 30))); prEstado(`Guardado «${p.nombre}» en este navegador (si ya había uno con ese nombre, se ha sustituido).`); }
+  catch { error("No cabe en el almacenamiento del navegador: descarga el proyecto como fichero."); }
+  listarProyectos();
+}
+async function cargarProyecto(p) {
+  EN.proyectoValido(p);
+  error("");
+  ponerCampos(p.campos || {}, true); ponerCampos(p.campos || {});
+  E.factorKc = p.factorKc > 0 ? p.factorKc : 1;
+  E.anillo = p.anillo.map(q => [...q]); E.sigpac = p.sigpac || null; E.toma = p.toma;
+  $("nombre").value = p.nombre || "Proyecto";
+  pintarPoligono(); mapa.invalidateSize();
+  mapa.fitBounds(L.latLngBounds(E.anillo.map(aLatLng)), { padding: [30, 30], maxZoom: 18, animate: false });
+  await analizar();
+  if (!E.analisis) return;
+  ponerCampos(p.campos || {});                                     // el análisis reinicia algunos campos (nivel, pivot)
+  if (p.toma && G.dentro(p.toma, E.anillo)) ponerToma(p.toma);
+  if (p.calculado && p.calculado.suelo) { calcularSuelo(); if (p.campos && p.campos["rg-suelo"]) $("rg-suelo").value = p.campos["rg-suelo"]; }
+  pintarCuaderno(); listarProyectos();
+  prEstado(`Proyecto «${p.nombre}» cargado.${p.calculado && p.calculado.riego ? " Simulando el riego…" : ""} Vuelve a calcular los pasos que necesites.`);
+  if (p.calculado && p.calculado.riego) simularRiego();
+}
+
+/** Memoria: copia de los resultados visibles de cada paso, con un plano esquemático, lista para imprimir o guardar en PDF. */
+function planoSvg() {
+  const capas = capasProyecto(), todos = [...E.anillo, ...(capas.poligonos[0] ? capas.poligonos[0].coords : [])];
+  const cx = todos.reduce((a, p) => a + p[0], 0) / todos.length, zona = EN.zonaUTM(cx);
+  const u = p => EN.utm(p[0], p[1], zona), U = todos.map(u);
+  const x0 = Math.min(...U.map(q => q.x)), x1 = Math.max(...U.map(q => q.x)), y0 = Math.min(...U.map(q => q.y)), y1 = Math.max(...U.map(q => q.y));
+  const W = 700, H = 460, m = 20, esc = Math.min((W - 2 * m) / (x1 - x0 || 1), (H - 2 * m - 20) / (y1 - y0 || 1));
+  const P = p => { const q = u(p); return [(m + (q.x - x0) * esc).toFixed(1), (H - m - 20 - (q.y - y0) * esc).toFixed(1)]; };
+  const ruta = (c, cerrar) => c.map((p, i) => `${i ? "L" : "M"}${P(p).join(" ")}`).join("") + (cerrar ? "Z" : "");
+  let svg = `<path class="p-parcela" d="${ruta(E.anillo, true)}"/>`;
+  for (const pg of capas.poligonos) svg += `<path class="p-pivot" d="${ruta(pg.coords, true)}"/>`;
+  for (const l of capas.lineas) svg += `<path class="${l.capa === "principal" ? "p-principal" : `p-sector ps${(Number(l.capa.replace(/\D/g, "")) - 1) % 8}`}" d="${ruta(l.coords)}"/>`;
+  const asp = capas.puntos.filter(p => p.capa === "aspersor");
+  for (const a of asp.length > 3000 ? [] : asp) { const [x, y] = P([a.lon, a.lat]); svg += `<circle class="p-asp" cx="${x}" cy="${y}" r="1.6"/>`; }
+  for (const v of capas.puntos.filter(p => p.capa === "ventosa")) { const [x, y] = P([v.lon, v.lat]); svg += `<circle class="p-ventosa" cx="${x}" cy="${y}" r="4"/>`; }
+  if (E.toma) { const [x, y] = P(E.toma); svg += `<circle class="p-toma" cx="${x}" cy="${y}" r="6"/>`; }
+  // barra de escala redonda
+  const objetivo = (W - 2 * m) / 4 / esc, paso = [10, 20, 50, 100, 200, 500, 1000, 2000].find(v => v >= objetivo) || 5000;
+  svg += `<path d="M${m} ${H - 12}h${(paso * esc).toFixed(1)}" stroke="#333" stroke-width="3"/><text x="${m}" y="${H - 16}">${paso} m</text><text x="${W - m}" y="${H - 8}" text-anchor="end">N ↑ · ETRS89 UTM ${zona}</text>`;
+  return `<svg class="t-plano" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plano esquemático de la parcela">${svg}</svg>`;
+}
+function memoria() {
+  if (!E.anillo || !E.analisis) return;
+  const mem = $("memoria"), st = E.analisis.stats, ha = G.area(E.anillo) / 1e4;
+  const c = E.anillo.reduce((a, p) => [a[0] + p[0] / E.anillo.length, a[1] + p[1] / E.anillo.length], [0, 0]), uc = EN.utm(c[0], c[1]);
+  const ut = E.toma ? EN.utm(E.toma[0], E.toma[1], uc.zona) : null;
+  const esc = t => String(t).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]));
+  let html = `<h1>Memoria de riego · ${esc($("nombre").value || "Parcela")}</h1>` +
+    `<p class="nota">Generada el ${fechaCorta(BL.aFecha(Date.now()))} con el simulador de riego de Lonjas CyL. Documento orientativo: no sustituye un proyecto firmado por un técnico competente.</p>` +
+    `<h2>1. Parcela</h2><div class="tiles">` +
+    [["Superficie", `${fmt(ha, 2)} ha`], ["Referencia SIGPAC", E.sigpac && E.sigpac.ref ? esc(refTexto(E.sigpac.ref)) : "—"],
+      ["Centro (UTM " + uc.zona + ")", `X ${fmt(uc.x, 0)} · Y ${fmt(uc.y, 0)}`], ["Toma (UTM " + uc.zona + ")", ut ? `X ${fmt(ut.x, 0)} · Y ${fmt(ut.y, 0)}` : "—"],
+      ["Cotas", `${fmt(st.min, 1)}–${fmt(st.max, 1)} m`], ["Desnivel", `${fmt(st.desnivel, 1)} m`]].map(([a, b]) => `<div class="tile"><span>${a}</span><b>${b}</b></div>`).join("") +
+    `</div>${planoSvg()}`;
+  const pasos = [["suelo", "su-res"], ["diseno", "dz-res"], ["riego", "rg-res"], ["balance", "bl-res"], ["bombeo", "bm-res"], ["calidad", "ca-res"], ["economia", "ec-res"], ["evaluacion", "ev-res"], ["otros", "ot-res"]];
+  let n = 2;
+  const cuerpo = document.createElement("div");
+  for (const [sec, res] of pasos) {
+    const r = $(res);
+    if (!r || r.hidden || $(sec).hidden) continue;
+    const s = document.createElement("section"), h = document.createElement("h2");
+    h.textContent = `${n++}. ${$(sec).querySelector("h2").textContent}`;
+    const copia = r.cloneNode(true);
+    copia.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+    copia.querySelectorAll("details").forEach(d => { d.open = true; });
+    copia.querySelectorAll("button, input, select, .t-tip, [hidden]").forEach(el => el.remove());
+    // los gráficos de lienzo pasan a imagen
+    const lienzos = r.querySelectorAll("canvas"), copias = copia.querySelectorAll("canvas");
+    copias.forEach((cv, i) => { try { const img = document.createElement("img"); img.src = lienzos[i].toDataURL("image/png"); img.alt = lienzos[i].getAttribute("aria-label") || "Gráfico"; cv.replaceWith(img); } catch { cv.remove(); } });
+    s.append(h, copia); cuerpo.append(s);
+  }
+  const reg = leerCuaderno();
+  if (reg.length) {
+    const s = document.createElement("section");
+    s.innerHTML = `<h2>${n++}. Cuaderno de riegos</h2>`;
+    const t = $("cu-tabla").cloneNode(true); t.removeAttribute("id"); t.querySelectorAll("button").forEach(b => b.closest("td").remove());
+    s.append(t); cuerpo.append(s);
+  }
+  mem.innerHTML = html;
+  mem.append(cuerpo);
+  const fin = document.createElement("p"); fin.className = "nota";
+  fin.textContent = "Fuentes: relieve MDT del IGN (PNOA), recintos SIGPAC (FEGA), tiempo de Open-Meteo/ERA5 o SiAR, suelo de SoilGrids (ISRIC) o del análisis; métodos FAO-56, FAO-29, FAO-33, FAO-45, Keller y Bliesner, Pizarro, ISO 11545 y los indicados en cada apartado.";
+  mem.append(fin);
+  window.print();
 }
 
 /* ───────── Economía (bloque 10) ───────── */
@@ -1510,6 +1692,12 @@ async function calcularBalance() {
     const cfg = { cultivo: c, suelo: sueloAgua(), siembra, clima, inicial: Number($("bl-inicial").value), factorKc: E.factorKc || 1,
       metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } };
+    if (estrategia === "cuaderno") {
+      const reg = leerCuaderno();
+      if (!reg.length) { error("El cuaderno de esta parcela está vacío: apunta los riegos en el paso 8."); return; }
+      cfg.riegosReales = EN.riegosPorDia(reg, inst.superficie);
+      if (!reg.some(r => r.fecha >= desde && r.fecha <= hasta)) { error(`Ningún riego del cuaderno cae entre el ${fechaCorta(desde)} y el ${fechaCorta(hasta)}: revisa la fecha de siembra.`); return; }
+    }
     const res = BL.simularBalance(cfg);
     E.balance = { res, clima, inst, cultivo: c, horas, avisoClima, estrategia, cfg };
     if (E.bombeo) { E.bombeo = null; $("bm-res").hidden = true; }            // el bombeo usaba los volúmenes del balance anterior
@@ -1720,6 +1908,37 @@ function conectar() {
   $("f-calidad").addEventListener("submit", ev => { ev.preventDefault(); calcularCalidad(); });
   $("f-eval").addEventListener("submit", ev => { ev.preventDefault(); calcularEvaluacion(); });
   $("f-eco").addEventListener("submit", ev => { ev.preventDefault(); calcularEconomia(); });
+  $("pr-guardar").addEventListener("click", guardarProyecto);
+  $("pr-exportar").addEventListener("click", () => { if (E.anillo) descargar(nombreFichero("json"), JSON.stringify(proyectoActual(), null, 1), "application/json"); });
+  $("pr-importar").addEventListener("change", async ev => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    if (f.size > 5e6) { error("El fichero es demasiado grande para ser un proyecto."); return; }
+    try { await cargarProyecto(JSON.parse(await f.text())); } catch (e) { error(`No se pudo abrir el proyecto: ${e.message}`); }
+  });
+  $("pr-cargar").addEventListener("click", async () => {
+    const p = leerProyectos()[Number($("pr-lista").value)];
+    if (p) try { await cargarProyecto(p); } catch (e) { error(`No se pudo cargar: ${e.message}`); }
+  });
+  $("pr-borrar").addEventListener("click", () => {
+    const i = Number($("pr-lista").value), v = leerProyectos();
+    if (!v[i]) return;
+    const nombre = v[i].nombre; v.splice(i, 1);
+    try { localStorage.setItem(CLAVE_PROYECTOS, JSON.stringify(v)); } catch { /* nada */ }
+    listarProyectos(); prEstado(`Borrado «${nombre}» de este navegador.`);
+  });
+  $("pr-memoria").addEventListener("click", memoria);
+  $("pr-geojson").addEventListener("click", () => exportar("geojson"));
+  $("pr-kml").addEventListener("click", () => exportar("kml"));
+  $("pr-dxf").addEventListener("click", () => exportar("dxf"));
+  $("f-cuaderno").addEventListener("submit", ev => { ev.preventDefault(); apuntarRiego(); });
+  $("cu-tabla").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-borrar]");
+    if (!b) return;
+    const v = leerCuaderno(); v.splice(Number(b.dataset.borrar), 1);
+    if (guardarCuaderno(v)) pintarCuaderno();
+  });
+  $("cu-csv").addEventListener("click", () => { if (E.anillo) descargar(nombreFichero("csv").replace(/\.csv$/, "-cuaderno.csv"), EN.csvCuaderno(leerCuaderno(), { superficie: G.area(E.anillo) / 1e4 }), "text/csv"); });
   $("ev-tipo").addEventListener("change", () => {
     document.querySelectorAll("[data-ev]").forEach(g => { g.hidden = g.dataset.ev !== $("ev-tipo").value; });
     $("ev-res").hidden = true;

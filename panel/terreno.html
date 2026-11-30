@@ -261,6 +261,7 @@
           <option value="fija">Al agotar el agua fácil, con la dosis neta del simulador</option>
           <option value="deficitario">Riego deficitario controlado (estrés buscado en algunas fases)</option>
           <option value="secano">Sin regar (secano, para comparar)</option>
+          <option value="cuaderno">Los riegos apuntados en el cuaderno (paso 8)</option>
         </select></label>
         <label class="t-campo">Horas de riego al día (máx.) <input id="bl-horas" type="number" min="1" max="24" step="1" value="20"></label>
         <label class="t-campo">Coeficiente de cultivo <select id="bl-metodo"><option value="dual" selected>Dual (separa la evaporación del suelo)</option><option value="unico">Único (más sencillo)</option></select></label>
@@ -424,6 +425,40 @@
       </div>
     </section>
 
+    <section class="caja" id="proyecto" hidden>
+      <div class="caja-cab"><h2>Proyecto y entregables</h2><span class="t-chip">Paso 8</span></div>
+      <p class="nota">Guarda el proyecto en este navegador o en un fichero, saca la memoria en PDF y los planos para el SIG o el CAD, y apunta los riegos reales en el cuaderno.</p>
+      <div class="t-form">
+        <div class="t-fila t-ancho">
+          <button type="button" id="pr-guardar">Guardar proyecto</button>
+          <button type="button" class="sec" id="pr-exportar">Descargar proyecto (.json)</button>
+          <label class="sec t-boton-fichero">Abrir proyecto (.json) <input type="file" id="pr-importar" accept=".json,application/json"></label>
+        </div>
+        <label class="t-campo t-ancho2">Proyectos guardados en este navegador <select id="pr-lista"></select></label>
+        <div class="t-fila"><button type="button" class="sec" id="pr-cargar">Cargar</button><button type="button" class="sec" id="pr-borrar">Borrar</button></div>
+        <div class="t-fila t-ancho">
+          <button type="button" id="pr-memoria">Memoria (imprimir o PDF)</button>
+          <button type="button" class="sec" id="pr-geojson">GeoJSON</button>
+          <button type="button" class="sec" id="pr-kml">KML (Google Earth)</button>
+          <button type="button" class="sec" id="pr-dxf">DXF (CAD, UTM)</button>
+        </div>
+        <p class="nota t-ancho" id="pr-estado"></p>
+      </div>
+      <h3 class="t-h3">Cuaderno de riegos</h3>
+      <form id="f-cuaderno" class="t-form" novalidate>
+        <label class="t-campo">Fecha <input id="cu-fecha" type="date"></label>
+        <label class="t-campo">Sector o zona <input id="cu-sector" type="text" maxlength="40" placeholder="Sector 1"></label>
+        <label class="t-campo">Superficie regada (ha) <input id="cu-ha" type="number" min="0.01" max="5000" step="0.01"></label>
+        <label class="t-campo">Horas <input id="cu-horas" type="number" min="0" max="240" step="0.25"></label>
+        <label class="t-campo" title="Lectura final menos inicial del contador">Volumen (m³) <input id="cu-m3" type="number" min="0.1" max="1000000" step="0.1"></label>
+        <label class="t-campo">Nota <input id="cu-nota" type="text" maxlength="120"></label>
+        <button type="submit" class="t-ancho">Apuntar riego</button>
+      </form>
+      <div id="cu-tabla"></div>
+      <div class="t-fila"><button type="button" class="sec" id="cu-csv">Descargar el cuaderno (CSV)</button></div>
+    </section>
+
+
     <section class="caja" id="otros" hidden>
       <div class="caja-cab"><h2>Otros sistemas</h2><span class="t-chip">Comparar</span></div>
       <p class="nota">Cálculos rápidos para sistemas que no se dibujan en el mapa: cañón enrollador, lateral de avance, pivot con brazo de esquina y surcos o tablares. Usan el suelo elegido en el riego y la superficie de la parcela.</p>
@@ -472,5 +507,6 @@
     <p class="nota t-creditos">Datos: SIGPAC © FEGA · MDT y ortofoto PNOA © Instituto Geográfico Nacional (CC BY 4.0). Herramienta orientativa: no sustituye un levantamiento topográfico.</p>
   </aside>
 </main>
+<div id="memoria" class="t-memoria" aria-hidden="true"></div>
 </body>
 </html>

@@ -117,3 +117,40 @@ input[type=range]{width:100%;accent-color:var(--pino-medio)}
 /* grados de riesgo del agua */
 .t-g0{color:var(--pino);font-weight:600}.t-g1{color:#b45309;font-weight:600}.t-g2{color:#b91c1c;font-weight:700}
 .t-campo textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
+
+/* entregables */
+.t-h3{margin:14px 0 6px;font-size:15px}
+.t-boton-fichero{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--linea);border-radius:9px;padding:7px 12px;font-size:14px}
+.t-boton-fichero input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.t-boton-fichero:focus-within{outline:2px solid var(--pino)}
+.t-cuaderno button{padding:2px 8px;font-size:12px}
+.t-plano{width:100%;max-width:720px;height:auto;border:1px solid #ccc;background:#fff}
+.t-plano .p-parcela{fill:#e8f2e4;stroke:#1f7d2f;stroke-width:2}
+.t-plano .p-principal{fill:none;stroke:#111;stroke-width:2.5;stroke-dasharray:8 6}
+.t-plano .p-sector{fill:none;stroke-width:2.5}
+.t-plano .p-pivot{fill:none;stroke:#1f6fb5;stroke-width:2}
+.t-plano .p-toma{fill:#1f6fb5;stroke:#fff;stroke-width:1.5}
+.t-plano .p-asp{fill:#2a9d4b}
+.t-plano .p-ventosa{fill:#fff;stroke:#111;stroke-width:1.5}
+.t-plano text{font:12px sans-serif;fill:#333}
+.t-plano .ps0{stroke:#1f6fb5}.t-plano .ps1{stroke:#c2410c}.t-plano .ps2{stroke:#15803d}.t-plano .ps3{stroke:#7c3aed}.t-plano .ps4{stroke:#b45309}.t-plano .ps5{stroke:#0e7490}.t-plano .ps6{stroke:#be123c}.t-plano .ps7{stroke:#4d7c0f}
+@media screen{.t-memoria{display:none}}
+@media print{
+  body>*:not(#memoria){display:none!important}
+  .t-memoria{display:block;color:#000;font:11pt/1.4 Georgia,serif}
+  .t-memoria h1{font-size:18pt;margin:0 0 4pt}
+  .t-memoria h2{font-size:13pt;margin:14pt 0 6pt;border-bottom:1px solid #999;break-after:avoid}
+  .t-memoria section{break-inside:auto}
+  .t-memoria .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4pt}
+  .t-memoria .tile{border:1px solid #ccc;padding:3pt 5pt;break-inside:avoid}
+  .t-memoria .tile b{font-size:13pt;line-height:1.2}
+  .t-memoria .tile span,.t-memoria .tile small{display:block;font-size:8.5pt;color:#444}
+  .t-memoria table{border-collapse:collapse;width:100%;font-size:9pt;break-inside:auto}
+  .t-memoria td,.t-memoria th{border:1px solid #ccc;padding:2pt 4pt;text-align:left}
+  .t-memoria tr{break-inside:avoid}
+  .t-memoria img{max-width:100%}
+  .t-memoria button,.t-memoria form{display:none!important}
+  .t-memoria .nota{font-size:9pt;color:#333}
+  @page{margin:16mm}
+}
+.caja .t-fila{flex-wrap:wrap}

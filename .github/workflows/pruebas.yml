@@ -38,3 +38,4 @@ jobs:
       - run: node scraper/pruebas/js/test_terreno_calidad.mjs
       - run: node scraper/pruebas/js/test_terreno_evaluacion.mjs
       - run: node scraper/pruebas/js/test_terreno_economia.mjs
+      - run: node scraper/pruebas/js/test_terreno_entregables.mjs
