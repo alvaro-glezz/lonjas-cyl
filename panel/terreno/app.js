@@ -9,6 +9,7 @@ import * as BL from "./balance.js";
 import * as DZ from "./diseno.js";
 import * as SU from "./suelo.js";
 import * as RED from "./red.js";
+import * as BM from "./bombeo.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -567,6 +568,7 @@ function simularRiego() {
       E.riego.cfg = cfg;
       pintarRiego();
       E.balance = null; $("bl-res").hidden = true; $("balance").hidden = false; $("bl-semana-res").hidden = true; $("bl-anos-res").hidden = true;
+      $("bombeo").hidden = false; $("bm-res").hidden = true;
     } catch (e) {
       E.riego = null; capaRiego.clearLayers(); $("rg-res").hidden = true;
       error("No se pudo simular el riego: " + e.message);
@@ -576,6 +578,7 @@ function simularRiego() {
 
 function quitarRiego() {
   E.riego = null; E.balance = null;
+  $("bombeo").hidden = true; $("bm-res").hidden = true;
   $("balance").hidden = true; $("bl-res").hidden = true;
   if (capaRiego) capaRiego.clearLayers();
   $("rg-res").hidden = true;
@@ -727,6 +730,76 @@ function pintarRed(r, cfg) {
     `<tr><th>Tuberías (orientativo)</th>${td(`${fmt(red.costeTuberias, 0)} € (principal ${fmt(p.coste, 0)} €, terciarias ${fmt(red.costeTerciarias, 0)} €; solo tubo, sin zanja ni montaje)`)}</tr>` +
     `<tr><th>Golpe de ariete</th>${td(`onda a ${fmt(g.a, 0)} m/s; cerrando en ${fmt(g.cierre, 1)} s: +${fmt(g.sobrepresion / RG.BAR, 2)} bar (cierre brusco +${fmt(g.brusco / RG.BAR, 2)}); máx. ${fmt((g.hEstMax + g.sobrepresion) / RG.BAR, 1)} de PN ${fmt(g.pn / RG.BAR, 0)} bar ${g.cumple ? "✓" : "✗"}`)}</tr>` +
     `<tr><th>Ventosas</th>${td(red.ventosas.length ? red.ventosas.map(v => `a ${fmt(v.d, 0)} m (${v.motivo})`).join(", ") : "ninguna necesaria en el perfil")}</tr></tbody></table>`;
+}
+
+/* ───────── Bombeo y energía (bloque 6) ───────── */
+
+/** Sectores para el bombeo: los de la red (aspersión y goteo) o el pivot entero. */
+function sectoresBombeo() {
+  const r = E.riego, m = r.metricas;
+  if (r.tipo === "pivot") return [{ Q: m.caudal, presionToma: m.presionNecesaria * RG.BAR, energiaReq: m.caudal * m.presionNecesaria * RG.BAR }];
+  return m.red.sectores.map(x => ({ Q: x.Q, presionToma: x.presionToma, energiaReq: x.energiaReq }));
+}
+
+async function calcularBombeo() {
+  if (!E.riego) return;
+  if (!E.balance) { error("Calcula primero el balance de la campaña: de ahí salen los metros cúbicos de cada día."); return; }
+  const hAsp = leerNumeroSeguro("bm-hasp", 0, 300, "Altura de aspiración"), eta = leerNumeroSeguro("bm-eta", 40, 90, "Rendimiento de la bomba");
+  const precio = leerNumeroSeguro("bm-precio", 0, 1, "Energía de mercado"), kWp = leerNumeroSeguro("bm-kwp", 0, 5000, "Fotovoltaica");
+  if ([hAsp, eta, precio, kWp].includes(null)) return;
+  error("");
+  const sect = sectoresBombeo(), variador = $("bm-variador").checked, horario = $("bm-horario").value;
+  const an = BM.analizarBombeo(sect, hAsp, { variador, etaMax: eta / 100 });
+  const sup = E.balance.inst.superficie, vol = {};
+  for (const d of E.balance.res.dias) if (d.riegoBruto > 0) vol[d.fecha] = d.riegoBruto * 10 * sup;          // mm·ha·10 = m³
+  const Qmedio = sect.reduce((a, x) => a + x.Q * x.Q, 0) / sect.reduce((a, x) => a + x.Q, 0);
+  const hMax = Number($("bl-horas").value) || 24;
+  const coste = BM.costeCampaña(vol, { Q: Qmedio, kWhm3: an.kWhm3, P: an.Pmax, horario, precioMercado: precio, hMax });
+  const otro = BM.costeCampaña(vol, { Q: Qmedio, kWhm3: an.kWhm3, P: an.Pmax, horario: horario === "barato" ? "continuo" : "barato", precioMercado: precio, hMax });
+  let fv = null, pv = null;
+  if (kWp > 0) {
+    cargando("Pidiendo la producción fotovoltaica a PVGIS…");
+    try { const [lon, lat] = centroAnillo(E.anillo); pv = await E.proveedor.pvgis(lon, lat); fv = BM.fotovoltaica(vol, an.kWhm3, pv.Ed, kWp); } catch (e) {
+      if (e instanceof ErrorClave) { volverAlAcceso(); return; }
+      error("No se pudo consultar PVGIS: " + e.message);
+    } finally { cargando(""); }
+  }
+  E.bombeo = { an, coste, otro, fv, pv, kWp, vol, sup, horario, variador, hAsp, precio };
+  pintarBombeo();
+}
+
+function pintarBombeo() {
+  const { an, coste, otro, fv, pv, kWp, vol, sup, horario, variador, hAsp, precio } = E.bombeo;
+  const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+  const V = Object.values(vol).reduce((a, x) => a + x, 0), eur = x => `${fmt(x, 0)} €`;
+  $("bm-fuente").textContent = `Campaña del balance: ${fmt(V, 0)} m³ en ${fmt(sup, 2)} ha. Tarifa: ${BM.TARIFA_61TD_2026.fuente}; energía de mercado ${fmt(precio, 3)} €/kWh; sin impuestos.` +
+    (pv ? ` Fotovoltaica: ${pv.fuente}, inclinación ${fmt(pv.inclinacion, 0)}°, ${fmt(pv.anual, 0)} kWh/kWp al año.` : "");
+  const filas = [
+    tile("Bomba", `${fmt(an.bomba.Qd, 0)} m³/h · ${fmt(an.bomba.Hd, 0)} m`, `motor ${fmt(an.motor, 1)} kW${variador ? " con variador" : ""}`),
+    tile("Energía por m³", `${fmt(an.kWhm3, 3)} kWh/m³`, `media de los sectores, ${fmt(an.bomba.Hd, 0)} m de altura máxima`),
+    tile("Eficiencia del bombeo (EEB)", `${fmt(an.EEB * 100, 0)} % · ${an.letraEEB}`, "IDAE: A > 65 %, E < 45 %"),
+    tile("Eficiencia general (EEG)", `${fmt(an.EEG * 100, 0)} % · ${an.letraEEG}`, `suministro (ESE) ${fmt(an.ESE * 100, 0)} %`),
+    tile("Energía de la campaña", `${fmt(coste.kWhTotal, 0)} kWh`, `${fmt(coste.kWhTotal / sup, 0)} kWh/ha`),
+    tile("Coste eléctrico", eur(coste.total), `${fmt(coste.total / Math.max(V, 1), 3)} €/m³ · ${eur(coste.total / sup)}/ha`),
+    tile(horario === "barato" ? "Ahorro por horario" : "Si regaras en horas baratas", eur(Math.abs(otro.total - coste.total)), horario === "barato" ? "frente a regar a cualquier hora" : `costaría ${eur(otro.total)}`),
+  ];
+  if (fv) filas.push(tile("Fotovoltaica", `${fmt(fv.fraccion * 100, 0)} % del bombeo`, `${fmt(kWp, 0)} kWp; para cubrir el mes punta: ${fmt(fv.kWpNecesarios, 0)} kWp`));
+  $("bm-metricas").innerHTML = filas.join("");
+  const avisos = [];
+  if (an.EEB < 0.6) avisos.push(`El bombeo rinde poco (${fmt(an.EEB * 100, 0)} %): revisa la bomba elegida, su punto de trabajo y el motor.`);
+  if (!variador && an.puntos.some(p => p.sobra > 10)) avisos.push(`Sin variador, en algún sector sobran ${fmt(Math.max(...an.puntos.map(p => p.sobra)), 0)} m de presión que se pierden en válvulas: un variador ahorraría energía.`);
+  if (an.ESE < 0.7) avisos.push(`Los sectores piden presiones muy distintas (ESE ${fmt(an.ESE * 100, 0)} %): agrupar sectores de presión parecida o rebombear los altos ahorra energía.`);
+  if (coste.horasFaltan > 0) avisos.push(`Algunos días haría falta bombear más horas de las ${fmt(Number($("bl-horas").value), 0)} disponibles (${fmt(coste.horasFaltan, 0)} h en la campaña).`);
+  if (fv && fv.fraccion < 0.99) avisos.push("La fotovoltaica solo ayuda si se bombea de día: el horario más barato de la red (noche) y el solar compiten; el reparto real necesita un estudio horario.");
+  $("bm-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+  const td = x => `<td>${x}</td>`;
+  $("bm-tabla").innerHTML = `<p class="nota">Altura de aspiración y tubería hasta la toma: ${fmt(hAsp, 0)} m. Bomba con el mejor rendimiento en el caudal de diseño y altura a válvula cerrada un 20 % mayor.</p>` +
+    `<table class="t-compacta"><thead><tr><th>Sector</th><th>m³/h</th><th>Pide (m)</th><th>Da (m)</th><th>Velocidad</th><th>η total</th><th>kW</th></tr></thead><tbody>` +
+    an.puntos.map((p, i) => `<tr>${td(i + 1)}${td(fmt(p.Q, 1))}${td(fmt(p.Hneed, 1))}${td(fmt(p.H, 1))}${td(`${fmt(p.n * 100, 0)} %`)}${td(`${fmt(p.etaTotal * 100, 0)} %`)}${td(fmt(p.P, 1))}</tr>`).join("") + `</tbody></table>` +
+    `<table class="t-compacta"><thead><tr><th>Periodo</th><th>kWh</th><th>Energía</th><th>Potencia contratada</th><th>Término de potencia</th></tr></thead><tbody>` +
+    coste.kWh.map((k, i) => `<tr>${td(`P${i + 1}`)}${td(fmt(k, 0))}${td(eur(coste.energia[i]))}${td(`${fmt(coste.contratada[i], 1)} kW`)}${td(eur(coste.potencia[i]))}</tr>`).join("") + `</tbody></table>` +
+    `<p class="nota">Potencias en escalones crecientes (P1 ≤ … ≤ P6), como exige la 6.1TD. El término de potencia es anual.</p>`;
+  $("bm-res").hidden = false;
 }
 
 /* ───────── Clima de la zona (bloque 3) ───────── */
@@ -1314,6 +1387,7 @@ function conectar() {
   poblarBalance();
   poblarDiseno();
   $("su-buscar").addEventListener("click", buscarSuelo);
+  $("f-bombeo").addEventListener("submit", ev => { ev.preventDefault(); calcularBombeo(); });
   $("rg-viento-zona").addEventListener("click", vientoZona);
   $("rg-pviento-zona").addEventListener("click", vientoZona);
   $("bl-semana").addEventListener("click", semanaRiego);

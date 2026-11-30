@@ -5,6 +5,7 @@
      ortofoto(caja, ancho, alto)         → Promise<Blob|null>
      clima(lon, lat, desde, hasta)       → Promise<{ fechas, et0, lluvia, fuente, simulado }>   ET0 FAO-56 y lluvia diarias
      historico(lon, lat, años)           → lo mismo para los últimos años completos
+     pvgis(lon, lat)                     → { Ed: kWh/kWp·día por mes, anual, inclinacion }
      viento(lon, lat)                    → { dia:{mediana,p75}, noche:{mediana,p75}, hacia } (m/s a 2 m)
      prevision(lon, lat)                 → { fechas, et0, lluvia, vientoMax }: 10 días pasados y 7 previstos
      suelo(lon, lat)                     → Promise<{ disponible, capas:[{desde,hasta,arena,arcilla,mo,grava}], fuente }>
@@ -35,6 +36,7 @@ export class ProveedorReal {
 
   async recintoEnPunto(lon, lat) { return (await this.pedir({ accion: "recinto", lon: lon.toFixed(7), lat: lat.toFixed(7) })).recintos || []; }
   async recintoPorReferencia(ref) { return (await this.pedir({ accion: "referencia", ref })).recintos || []; }
+  async pvgis(lon, lat) { return this.pedir({ accion: "pvgis", lon: lon.toFixed(3), lat: lat.toFixed(3) }); }
   async viento(lon, lat) { return this.pedir({ accion: "viento", lon: lon.toFixed(3), lat: lat.toFixed(3) }); }
   async prevision(lon, lat) { return this.pedir({ accion: "prevision", lon: lon.toFixed(3), lat: lat.toFixed(3) }); }
   async suelo(lon, lat) { return this.pedir({ accion: "suelo", lon: lon.toFixed(5), lat: lat.toFixed(5) }); }
@@ -103,6 +105,7 @@ export class ProveedorSimulado {
   async ortofoto() { return null; }
   async clima(lon, lat, desde, hasta) { return { ...climaTipico(desde, hasta), simulado: true }; }
   async historico(lon, lat, anos) { return climaVariable(anos); }
+  async pvgis() { return { Ed: [2.7, 3.8, 4.3, 4.6, 5.0, 5.1, 5.4, 5.4, 4.9, 4.0, 3.0, 2.6], anual: 1550, inclinacion: 36, fuente: "Producción inventada (modo simulado)" }; }
   async viento() { return { dia: { mediana: 2.6, p75: 3.6 }, noche: { mediana: 1.2, p75: 1.8 }, hacia: 135, periodo: "veranos inventados", fuente: "Viento inventado (modo simulado)" }; }
   async prevision() {
     const hoy = new Date(), fechas = [], et0 = [], lluvia = [], vientoMax = [];

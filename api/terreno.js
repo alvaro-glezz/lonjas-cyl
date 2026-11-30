@@ -11,6 +11,7 @@
      GET ?accion=suelo&lon=-4.72&lat=41.65                 Textura, materia orgánica y piedras por capas (SoilGrids)
      GET ?accion=viento&lon=-4.72&lat=41.65                Viento de verano de día y de noche (3 últimos veranos)
      GET ?accion=prevision&lon=-4.72&lat=41.65             ET0, lluvia y viento: 10 días pasados y 7 de previsión
+     GET ?accion=pvgis&lon=-4.72&lat=41.65                 Producción fotovoltaica media por kWp y mes (PVGIS, inclinación óptima)
      Clima e histórico usan el SiAR (estación a ≤ 30 km) si hay SIAR_USUARIO y SIAR_CONTRASENA en Vercel.
    Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
 const crypto = require("crypto");
@@ -19,7 +20,7 @@ const T = require("./_terreno");
 const SIGPAC = "https://sigpac-hubcloud.es/servicioconsultassigpac/query";
 const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
 const WMS_PNOA = "https://www.ign.es/wms-inspire/pnoa-ma";
-const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org", "api.open-meteo.com", "servicio.mapa.gob.es"]);
+const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org", "api.open-meteo.com", "servicio.mapa.gob.es", "re.jrc.ec.europa.eu"]);
 const CLIMA = "https://archive-api.open-meteo.com/v1/archive";
 const PREVISION = "https://api.open-meteo.com/v1/forecast";
 const SIAR = "https://servicio.mapa.gob.es/siarapi/API/V1";
@@ -248,6 +249,15 @@ async function manejador(req, res) {
       }));
       res.setHeader("Cache-Control", "private, max-age=604800");
       return res.status(200).json({ ...T.resumenViento(series), periodo: `junio–agosto ${ultimo - 2}–${ultimo}`, fuente: "Open-Meteo (ERA5), viento a 10 m pasado a 2 m" });
+    }
+    if (q.accion === "pvgis") {
+      const lon = Number(q.lon), lat = Number(q.lat);
+      if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
+      const p = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4), peakpower: "1", loss: "14", optimalangles: "1", outputformat: "json" });
+      const r = await traer(`https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?${p}`, 15000);
+      if (!r.ok) throw new Error(`PVGIS respondió ${r.estado}`);
+      res.setHeader("Cache-Control", "private, max-age=2592000");
+      return res.status(200).json(T.normalizarPvgis(JSON.parse(r.buf.toString("utf8"))));
     }
     if (q.accion === "prevision") {
       const lon = Number(q.lon), lat = Number(q.lat);

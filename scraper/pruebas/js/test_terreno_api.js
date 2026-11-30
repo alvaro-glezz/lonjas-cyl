@@ -83,6 +83,8 @@ function tiff(cols, rows, vals, deflate = false) {
     }
     if (u.hostname === "api.open-meteo.com") return resp(200, "application/json", JSON.stringify({ latitude: 41.65, longitude: -4.72,
       daily: { time: ["2026-11-29", "2026-11-30"], et0_fao_evapotranspiration: [1.1, 0.9], precipitation_sum: [0, 4.2], wind_speed_10m_max: [3.33, 7] } }));
+    if (u.hostname === "re.jrc.ec.europa.eu") return resp(200, "application/json", JSON.stringify({ inputs: { mounting_system: { fixed: { slope: { value: 36 }, azimuth: { value: -2 } } } },
+      outputs: { monthly: { fixed: [2.74, 3.86, 4.36, 4.64, 4.98, 5.08, 5.46, 5.42, 4.96, 4.07, 3.04, 2.65].map((E_d, i) => ({ month: 12 - i, E_d })).reverse() }, totals: { fixed: { E_y: 1560.09 } } } }));
     if (u.hostname === "servicio.mapa.gob.es") {
       if (u.pathname.endsWith("/cifrarCadena")) return resp(200, "application/json", JSON.stringify("CIFRADO" + u.searchParams.get("cadena").length));
       if (u.pathname.endsWith("/obtenerToken")) return resp(200, "application/json", JSON.stringify("tok123"));
@@ -158,6 +160,12 @@ function tiff(cols, rows, vals, deflate = false) {
   assert.ok(Math.abs(T.dmsADecimal("391520000N") - (39 + 15 / 60 + 20 / 3600)) < 1e-12 && Math.abs(T.dmsADecimal("015512000W") + (1 + 55 / 60 + 12 / 3600)) < 1e-12);
   assert.ok(Number.isNaN(T.dmsADecimal("4130N")));
 
+  x = await llamar({ accion: "pvgis", lon: "-4.72", lat: "41.65" });
+  assert.strictEqual(x.s, 200); assert.strictEqual(x.j.Ed.length, 12); assert.strictEqual(x.j.inclinacion, 36); assert.strictEqual(x.j.anual, 1560.09);
+  assert.ok(x.j.Ed[6] > x.j.Ed[0]);
+  assert.strictEqual(pedidas.at(-1).searchParams.get("optimalangles"), "1");
+  assert.throws(() => T.normalizarPvgis({ outputs: { monthly: { fixed: [] } } }), /12 meses/);
+
   /* Suelo: SoilGrids en su proyección nativa; celdas a 0 = sin dato */
   x = await llamar({ accion: "suelo", lon: "-4.72", lat: "41.65" });
   assert.strictEqual(x.s, 200); assert.strictEqual(x.j.disponible, true); assert.strictEqual(x.j.capas.length, 5);
@@ -196,7 +204,7 @@ function tiff(cols, rows, vals, deflate = false) {
     });
     assert.strictEqual(r2, 401, otra);
   }
-  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org", "api.open-meteo.com", "servicio.mapa.gob.es"].includes(u.hostname)));
+  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org", "api.open-meteo.com", "servicio.mapa.gob.es", "re.jrc.ec.europa.eu"].includes(u.hostname)));
   assert.ok(pedidas.every(u => !String(u).includes("c".repeat(16))));    // la contraseña nunca sale hacia fuera
   console.log("terreno: todo bien");
 })().catch(e => { console.error(e); process.exit(1); });

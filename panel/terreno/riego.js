@@ -387,10 +387,20 @@ function resolverRed(tramos, cfg, toma, ctx, emisor, di, u, v, factorMuestreo = 
   // sectores: caudal, pérdidas, tolerancia
   const sectores = grupos.map((g, s) => {
     const Q = g.reduce((a, i) => a + resultados[i].r.Qin, 0) * factorMuestreo / 1000;
-    let hmin = Infinity, hmax = -Infinity, hfMax = 0;
-    for (const i of g) { for (const H of resultados[i].r.H) { hmin = Math.min(hmin, H); hmax = Math.max(hmax, H); } hfMax = Math.max(hfMax, resultados[i].hf); }
+    let hmin = Infinity, hmax = -Infinity, hfMax = 0, presionToma = 0, energiaReq = 0;
+    for (const i of g) {
+      const x = resultados[i];
+      for (const H of x.r.H) { hmin = Math.min(hmin, H); hmax = Math.max(hmax, H); }
+      hfMax = Math.max(hfMax, x.hf);
+      // presión que de verdad necesita este lateral en su entrada (la justa para su emisor más bajo) y, sumando pérdidas
+      // y desnivel, en la toma; la energía mínima requerida (IDAE) es Σ Q·H con la que necesita cada lateral
+      const necesaria = info.Hreq ? Math.max(0, x.H0 - (Math.min(...x.r.H) - info.Hreq)) : x.H0;
+      const enToma = necesaria + x.hf + (x.t.entrada.z - toma.z);
+      presionToma = Math.max(presionToma, enToma);
+      energiaReq += x.r.Qin * factorMuestreo / 1000 * Math.max(0, necesaria + (x.t.entrada.z - toma.z));
+    }
     const t = terciarias[s];
-    return { laterales: g.length, Q, dH: hmax - hmin, cumple: hmax - hmin <= (info.tolerancia ?? Infinity) + 0.01, hfPrincipal: hp[s], hfMax,
+    return { laterales: g.length, Q, dH: hmax - hmin, presionToma, energiaReq, cumple: hmax - hmin <= (info.tolerancia ?? Infinity) + 0.01, hfPrincipal: hp[s], hfMax,
       terciaria: t, vTerciaria: t ? RED.velocidad(Q, t.di) : 0, Lterciaria: geometria[s].Lterciaria, Lprincipal: geometria[s].Lprincipal,
       entrada: resultados[geometria[s].entrada].t.entrada, extremos: g.map(i => lat[i].pos), tramos: g,
       // la terciaria: recta, perpendicular a los laterales, a la altura de la entrada del sector

@@ -378,6 +378,17 @@ function normalizarPrevision(datos) {
   return { ...base, vientoMax: base.fechas.map((_, i) => (typeof v[i] === "number" ? Math.round(v[i] * 10) / 10 : null)), fuente: "Previsión de Open-Meteo (modelos meteorológicos)" };
 }
 
+/** PVGIS PVcalc → { Ed: kWh/kWp·día por mes (12), anual (kWh/kWp), inclinacion, orientacion }. */
+function normalizarPvgis(j) {
+  const m = j && j.outputs && j.outputs.monthly && j.outputs.monthly.fixed;
+  if (!Array.isArray(m) || m.length !== 12) throw new Error("PVGIS no devolvió los 12 meses");
+  const Ed = m.sort((a, b) => a.month - b.month).map(x => Number(x.E_d));
+  if (Ed.some(x => !(x >= 0 && x < 15))) throw new Error("PVGIS devolvió valores raros");
+  const fijo = (j.inputs && j.inputs.mounting_system && j.inputs.mounting_system.fixed) || {};
+  return { Ed, anual: Number(j.outputs.totals && j.outputs.totals.fixed && j.outputs.totals.fixed.E_y) || Ed.reduce((a, x) => a + x * 30.4, 0),
+    inclinacion: fijo.slope && fijo.slope.value, orientacion: fijo.azimuth && fijo.azimuth.value, fuente: "PVGIS 5.3 (JRC, Comisión Europea), 14 % de pérdidas" };
+}
+
 /* ───────── Clima diario (Open-Meteo archive) ───────── */
 const FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 function fechaUTC(txt) {
@@ -414,4 +425,4 @@ function normalizarClima(datos) {
 
 module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia,
   leerFechas, normalizarClima, rangoAños, igh, urlSoilGrids, valorVentana, capasSoilGrids, SG_PROPIEDADES, SG_PROFUNDIDADES,
-  dmsADecimal, distanciaKm, estacionCercana, normalizarSiar, resumenViento, normalizarPrevision };
+  dmsADecimal, distanciaKm, estacionCercana, normalizarSiar, resumenViento, normalizarPrevision, normalizarPvgis };
