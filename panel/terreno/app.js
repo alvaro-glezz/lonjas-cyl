@@ -539,6 +539,7 @@ function leerConfigRiego() {
   if (tipo === "pivot") {
     const a = leerNumero("rg-sec-a", 0, 359, "Sector desde"), b = leerNumero("rg-sec-b", 0, 359, "Sector hasta");
     return { tipo, ...comun, emisor: RG.EMISORES_PIVOT[$("rg-emisor-piv").value], longitud: leerNumero("rg-long", 50, 900, "Longitud del brazo"),
+      sepSalidas: leerNumero("rg-sepsal", 1, 6, "Separación de salidas"),
       canon: $("rg-canon").checked, sectorDesde: a, sectorHasta: b, caudalEsp: leerNumero("rg-qesp", 0.3, 2.5, "Caudal por hectárea"),
       velocidad: leerNumero("rg-vel", 0.5, 5, "Velocidad de la última torre"), temporizador: leerNumero("rg-temp", 5, 100, "Temporizador"),
       tubo: RG.TUBOS_PIVOT[$("rg-tubo-piv").value], viento: leerNumero("rg-pviento", 0, 12, "Viento"), nocturno: $("rg-phorario").value === "noche" };
@@ -645,7 +646,8 @@ function pintarRiego() {
       tile("Dosis neta por vuelta", `${fmt(m.dosisNeta, 1)} mm`, `bruta ${fmt(m.dosisVuelta, 1)} mm · Ea ${fmt(m.ea * 100, 0)} %`), tile("Pluviometría pico", `${fmt(m.pluvPico, 0)} mm/h`, "en el extremo"),
       tile("Escorrentía estimada", pct(m.escorrentia * 100), `${fmt(m.escorrentiaExterior * 100, 0)} % en el tercio exterior`), tile("Uniformidad CU", Number.isFinite(m.cu) ? pct(m.cu) : "—", Number.isFinite(m.cuPresion) ? `por presión ${fmt(m.cuPresion, 0)} %` : "sin solape con el recinto"),
       tile("Presión emisores", Number.isFinite(m.presionMin) ? `${bar(m.presionMin)}–${bar(m.presionMax)} bar` : "—", `necesaria en el pivot ≈ ${bar(m.presionNecesaria)} bar`), tile("Torres", fmt(m.torres, 0), `pendiente máx. ${fmt(m.pendMaxRodada, 0)} %`),
-      tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, para), tile("Fuera del recinto", `${fmt(m.fuera, 1)} ha`, "naranja")];
+      tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, para), tile("Fuera del recinto", `${fmt(m.fuera, 1)} ha`, "naranja"),
+      tile("Carta de boquillas", `${fmt(m.carta.salidas, 0)} salidas`, `#${m.carta.nMin} a #${m.carta.nMax} · redondeo máx. ${fmt(m.carta.errorMax * 100, 1)} %`)];
     nota = "Color de fondo: agua por vuelta; en rojo, donde parte del agua escurre porque llueve más rápido de lo que el suelo infiltra. Gris: recinto sin regar. Naranja: riego fuera del recinto. Círculos discontinuos: rodadas de las torres." +
       (cfg.sectorDesde !== cfg.sectorHasta ? " En sector, la «vuelta» es una pasada del sector." : "");
   } else {
@@ -681,7 +683,18 @@ function pintarRiego() {
     const ud = r.tipo === "pivot" ? "mm" : "mm/h";
     $("rg-leyenda-min").textContent = `0 ${ud}`; $("rg-leyenda-max").textContent = `${fmt(maxLeyenda, 1)} ${ud}`;
   }
-  $("rg-nota").textContent = nota;
+  const fuente = r.tipo === "aspersion" ? cfg.aspersor.fuente : r.tipo === "goteo" ? cfg.gotero.fuente : null;
+  $("rg-nota").textContent = nota + (fuente ? ` Datos del emisor: ${fuente}.` : "");
+  // carta de boquillas del pivot: tabla de salidas
+  const det = $("rg-carta-det");
+  det.hidden = r.tipo !== "pivot";
+  if (r.tipo === "pivot") {
+    const c = m.carta, td = x => `<td>${x}</td>`;
+    $("rg-carta").innerHTML = `<p class="nota">Boquillas en 1/128" para ${fmt(cfg.emisor.preg, 1)} bar en el emisor, coeficiente de descarga 0,95 (supuesto): contrasta con la carta del fabricante. ` +
+      `Cerca del centro, donde no llega a la boquilla #${cfg.emisor.boquillaMin}, las salidas se espacian más.</p>` +
+      `<table><thead><tr><th>Salida a (m)</th><th>Boquilla</th><th>Necesario (l/h)</th><th>Da (l/h)</th><th>Error</th></tr></thead><tbody>` +
+      c.lista.map(x => `<tr>${td(fmt(x.r, 1))}${td(`#${x.n}`)}${td(fmt(x.qNecesario, 0))}${td(fmt(x.qReal, 0))}${td(`${fmt((x.qReal / x.qNecesario - 1) * 100, 1)} %`)}</tr>`).join("") + `</tbody></table>`;
+  }
   $("rg-res").hidden = false;
   if (marcadorToma) marcadorToma.setZIndexOffset(1000);
 }
@@ -695,10 +708,11 @@ async function vientoZona() {
   if (!E.anillo) return;
   error(""); cargando("Mirando el viento de los últimos veranos…");
   try {
-    const [lon, lat] = centroAnillo(E.anillo), v = await E.proveedor.viento(lon, lat), noche = $("rg-horario").value === "noche";
-    const usado = noche ? v.noche.mediana : v.dia.mediana;
-    $("rg-viento").value = Math.min(12, Math.round(usado * 2) / 2); $("rg-viento-dir").value = String(v.hacia);
-    const txt = $("rg-viento-txt");
+    const pivot = $("rg-tipo").value === "pivot";
+    const [lon, lat] = centroAnillo(E.anillo), v = await E.proveedor.viento(lon, lat), noche = $(pivot ? "rg-phorario" : "rg-horario").value === "noche";
+    const usado = Math.min(12, Math.round((noche ? v.noche.mediana : v.dia.mediana) * 2) / 2);
+    $("rg-viento").value = usado; $("rg-pviento").value = usado; $("rg-viento-dir").value = String(v.hacia);
+    const txt = $(pivot ? "rg-pviento-txt" : "rg-viento-txt");
     txt.textContent = `Verano (${v.periodo}), a 2 m: de día ${fmt(v.dia.mediana, 1)} m/s (1 de cada 4 horas pasa de ${fmt(v.dia.p75, 1)}), de noche ${fmt(v.noche.mediana, 1)} m/s. ` +
       (v.dia.mediana > v.noche.mediana * 1.6 ? "Regar de noche gana bastante uniformidad y pierde menos agua." : "El viento cambia poco entre el día y la noche.") + ` ${v.fuente}.`;
     txt.hidden = false;
@@ -1271,6 +1285,7 @@ function conectar() {
   poblarDiseno();
   $("su-buscar").addEventListener("click", buscarSuelo);
   $("rg-viento-zona").addEventListener("click", vientoZona);
+  $("rg-pviento-zona").addEventListener("click", vientoZona);
   $("bl-semana").addEventListener("click", semanaRiego);
   $("bl-anos").addEventListener("click", añosAnteriores);
   $("f-suelo").addEventListener("submit", ev => { ev.preventDefault(); calcularSuelo(); });

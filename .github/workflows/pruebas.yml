@@ -31,3 +31,4 @@ jobs:
       - run: node scraper/pruebas/js/test_terreno_diseno.mjs
       - run: node scraper/pruebas/js/test_terreno_suelo.mjs
       - run: node scraper/pruebas/js/test_terreno_clima.mjs
+      - run: node scraper/pruebas/js/test_terreno_emisores.mjs
