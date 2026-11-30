@@ -400,6 +400,30 @@
       </div>
     </section>
 
+    <section class="caja" id="economia" hidden>
+      <div class="caja-cab"><h2>Economía</h2><span class="t-chip">Paso 7</span></div>
+      <p class="nota">Inversión, coste anual por hectárea y por metro cúbico, comparación con otros sistemas y límites de la concesión. Usa el riego simulado, el balance y el bombeo si los has calculado; los precios son orientativos de 2026, sin IVA.</p>
+      <form id="f-eco" class="t-form" novalidate>
+        <label class="t-campo">Interés (%) <input id="ec-interes" type="number" min="0" max="15" step="0.5" value="4"></label>
+        <label class="t-campo" title="Tarifa por volumen de la comunidad de regantes o del suministro">Agua (€/m³) <input id="ec-agua" type="number" min="0" max="2" step="0.005" value="0.02"></label>
+        <label class="t-campo" title="Cuota fija de la comunidad de regantes">Cuota fija (€/ha·año) <input id="ec-cuota" type="number" min="0" max="2000" step="5" value="60"></label>
+        <label class="t-campo">Mano de obra (€/h) <input id="ec-hora" type="number" min="0" max="100" step="0.5" value="16"></label>
+        <label class="t-campo" title="Si no has calculado el bombeo">Energía media (€/kWh) <input id="ec-kwh" type="number" min="0" max="1" step="0.005" value="0.15"></label>
+        <label class="t-campo">Cosecha esperada (t/ha) <input id="ec-cosecha" type="number" min="0.5" max="150" step="0.5" value=""></label>
+        <label class="t-campo"><span id="ec-precio-txt">Precio de la cosecha (€/t)</span> <input id="ec-precio" type="number" min="1" max="5000" step="1" value=""></label>
+        <label class="t-campo" title="Dotación de la concesión de aguas">Volumen concedido (m³/ha·año) <input id="ec-vol" type="number" min="0" max="20000" step="100" value=""></label>
+        <label class="t-campo">Caudal concedido (l/s) <input id="ec-caudal" type="number" min="0" max="5000" step="0.5" value=""></label>
+        <button type="submit" class="t-ancho" id="ec-calcular">Calcular la economía</button>
+      </form>
+      <div id="ec-res" hidden>
+        <div class="tiles t-tiles" id="ec-metricas"></div>
+        <ul class="t-avisos" id="ec-avisos"></ul>
+        <details class="t-tabla"><summary>Inversión y coste anual por partidas</summary><div id="ec-partidas"></div></details>
+        <details class="t-tabla" open><summary>Comparación de sistemas para esta parcela</summary><div id="ec-comparar"></div></details>
+        <p class="nota" id="ec-nota"></p>
+      </div>
+    </section>
+
     <section class="caja" id="otros" hidden>
       <div class="caja-cab"><h2>Otros sistemas</h2><span class="t-chip">Comparar</span></div>
       <p class="nota">Cálculos rápidos para sistemas que no se dibujan en el mapa: cañón enrollador, lateral de avance, pivot con brazo de esquina y surcos o tablares. Usan el suelo elegido en el riego y la superficie de la parcela.</p>

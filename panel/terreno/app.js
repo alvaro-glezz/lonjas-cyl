@@ -13,6 +13,7 @@ import * as BM from "./bombeo.js";
 import * as OT from "./otros.js";
 import * as CA from "./calidad.js";
 import * as EV from "./evaluacion.js";
+import * as EC from "./economia.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -329,7 +330,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis; $("economia").hidden = !E.analisis;
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -584,7 +585,7 @@ function simularRiego() {
       E.riego.cfg = cfg;
       pintarRiego();
       E.balance = null; $("bl-res").hidden = true; $("balance").hidden = false; $("bl-semana-res").hidden = true; $("bl-anos-res").hidden = true;
-      $("bombeo").hidden = false; $("bm-res").hidden = true;
+      $("bombeo").hidden = false; $("bm-res").hidden = true; E.bombeo = null;
     } catch (e) {
       E.riego = null; capaRiego.clearLayers(); $("rg-res").hidden = true;
       error("No se pudo simular el riego: " + e.message);
@@ -593,7 +594,7 @@ function simularRiego() {
 }
 
 function quitarRiego() {
-  E.riego = null; E.balance = null;
+  E.riego = null; E.balance = null; E.bombeo = null;
   $("bombeo").hidden = true; $("bm-res").hidden = true;
   $("balance").hidden = true; $("bl-res").hidden = true;
   if (capaRiego) capaRiego.clearLayers();
@@ -764,6 +765,94 @@ function fwRiego() {
   return E.riego.cfg.gotero.micro ? Math.min(0.9, Math.max(0.2, P)) : Math.min(0.4, Math.max(0.1, P * 0.6));
 }
 
+/** Cultivo con el que se calculó el balance (si lo hay) o el elegido en el selector. */
+function claveCultivoActual() {
+  if (E.balance) { const k = Object.keys(BL.CULTIVOS).find(x => BL.CULTIVOS[x] === E.balance.cultivo); if (k) return k; }
+  return $("bl-cultivo").value;
+}
+
+/* ───────── Economía (bloque 10) ───────── */
+
+/** Cotizaciones de la propia web, una vez por sesión (mismo origen). */
+let preciosLonja;
+async function cargarPreciosLonja() {
+  if (preciosLonja !== undefined) return preciosLonja;
+  try { const r = await fetch("/data/precios.json", { cache: "no-store" }); preciosLonja = r.ok ? await r.json() : null; } catch { preciosLonja = null; }
+  return preciosLonja;
+}
+
+async function calcularEconomia() {
+  error("");
+  try {
+    const r = E.riego, m = r && r.metricas, bal = E.balance && E.balance.res.totales;
+    // superficie regada: la del balance (en el pivot, el círculo dentro del recinto), si no la de la parcela
+    const ha = E.balance ? E.balance.inst.superficie : r && r.tipo === "pivot" ? m.dentro : G.area(E.anillo) / 1e4;
+    const interes = leerNumero("ec-interes", 0, 15, "Interés") / 100, precioAgua = leerNumero("ec-agua", 0, 2, "Agua"), cuotaHa = leerNumero("ec-cuota", 0, 2000, "Cuota");
+    const precioHora = leerNumero("ec-hora", 0, 100, "Mano de obra"), precioKWh = leerNumero("ec-kwh", 0, 1, "Energía");
+    const claveCultivo = claveCultivoActual(), cultivo = BL.CULTIVOS[claveCultivo];
+    const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+    const eur = v => `${fmt(v, 0)} €`, filas = [], avisos = [];
+    // precio de la cosecha: el escrito, la mediana de las lonjas de la web o uno orientativo
+    let precio = leerOpcional("ec-precio", 1, 5000, "Precio"), origenPrecio = "escrito";
+    if (precio == null) {
+      const l = EC.precioDeLonjas(await cargarPreciosLonja(), claveCultivo);
+      if (l) { precio = l.precio; origenPrecio = `mediana de ${l.n} lonja${l.n > 1 ? "s" : ""} de la web`; } else { precio = EC.PRECIO_COSECHA[claveCultivo]; origenPrecio = "orientativo"; }
+    }
+    const cosecha = leerOpcional("ec-cosecha", 0.5, 150, "Cosecha") ?? CA.EXTRACCION[claveCultivo].t;
+    const netaMm = bal ? bal.riegoNeto : null;
+    let coste = null, inv = null;
+    if (r) {
+      const tipoInv = r.tipo, goteo = r.tipo === "goteo";
+      const bm = E.bombeo, kW = bm ? bm.an.motor : 0;
+      inv = EC.inversion({ tipo: tipoInv, ha, red: m.red && m.red.costeTuberias != null ? m.red.costeTuberias : null, aspersores: m.n || 0,
+        metrosLateral: goteo ? m.goteros * r.cfg.sepGoteros : 0, nEmisores: goteo ? m.goteros : 0, gotero: goteo ? r.cfg.gotero : null,
+        Lpivot: r.tipo === "pivot" ? r.L : 0, Q: m.caudalTurno || m.caudal || m.caudalTotal, sectores: m.turnos || 1, kW, variador: bm ? bm.variador : false, kWp: bm ? bm.kWp : 0 });
+      const volumen = bal ? bal.volumen : 0;
+      const energia = bm ? bm.coste.total * (bm.fv ? 1 - bm.fv.fraccion : 1) : volumen * EC.kWhPorM3(r.cfg.presion || 3, 15) * precioKWh;
+      const sist = r.tipo === "goteo" ? (r.cfg.gotero.cinta ? "cinta" : "goteo") : r.tipo;
+      coste = EC.costeAnual({ partidas: inv.partidas, interes, energia, volumen, precioAgua, cuotaHa, ha, horasHa: EC.SISTEMAS[sist].horas, precioHora });
+      filas.push(tile("Inversión", eur(inv.total), `${eur(inv.porHa)}/ha`), tile("Coste anual del riego", `${eur(coste.porHa)}/ha`, `${eur(coste.total)} en total`),
+        tile("Coste del agua aplicada", coste.porM3 != null ? `${fmt(coste.porM3, 3)} €/m³` : "—", bal ? `${fmt(bal.volumen, 0)} m³ en la campaña` : "calcula el balance"),
+        tile("Energía", `${eur(coste.energia / ha)}/ha`, bm ? (bm.fv ? "con la fotovoltaica" : "del cálculo de bombeo") : "estimada (sin calcular el bombeo)"));
+      const td = x => `<td>${x}</td>`;
+      $("ec-partidas").innerHTML = `<table><thead><tr><th>Partida</th><th>Inversión</th><th>Vida (años)</th><th>Amortización/año</th><th>Mantenimiento/año</th></tr></thead><tbody>` +
+        coste.filas.map(f => `<tr>${td(f.nombre)}${td(eur(f.eur))}${td(f.vida)}${td(eur(f.amortizacion))}${td(eur(f.mantenimiento))}</tr>`).join("") +
+        `<tr>${td("<b>Energía</b>")}${td("")}${td("")}${td(eur(coste.energia))}${td("")}</tr><tr>${td("<b>Agua y cuota</b>")}${td("")}${td("")}${td(eur(coste.agua))}${td("")}</tr>` +
+        `<tr>${td("<b>Mano de obra</b>")}${td("")}${td("")}${td(eur(coste.manoObra))}${td("")}</tr><tr>${td("<b>Total</b>")}${td(`<b>${eur(inv.total)}</b>`)}${td("")}${td(`<b>${eur(coste.total)}</b>`)}${td("")}</tr></tbody></table>`;
+    } else $("ec-partidas").innerHTML = `<p class="nota">Simula el riego (paso 2) para ver la inversión por partidas.</p>`;
+    // valor de la cosecha y margen sobre el coste del riego
+    if (bal) {
+      const merma = bal.mermaFases ?? bal.mermaRendimiento ?? 0, ingreso = cosecha * (1 - merma) * precio;
+      filas.push(tile("Valor de la cosecha", `${eur(ingreso)}/ha`, `${fmt(cosecha * (1 - merma), 1)} t/ha a ${fmt(precio, 0)} €/t (${origenPrecio})`));
+      if (coste) filas.push(tile("Margen sobre el riego", `${eur(ingreso - coste.porHa)}/ha`, "valor de la cosecha − coste del riego (sin otros gastos)"));
+      if (bal.volumen > 0) filas.push(tile("Productividad del agua", `${fmt(cosecha * (1 - merma) * 1000 / (bal.volumen / ha), 2)} kg/m³`, `${fmt(ingreso / (bal.volumen / ha), 2)} €/m³`));
+    }
+    // comparador
+    if (netaMm != null) {
+      const cmp = EC.comparar({ ha, netaMm, hAsp: E.bombeo ? E.bombeo.hAsp : 15, precioKWh, interes, precioAgua, cuotaHa, precioHora, simulado: r ? { tipo: r.tipo } : null });
+      if (coste) { const s = cmp.find(x => x.simulado); if (s) { s.total = coste.total; s.porHa = coste.porHa; s.porM3 = coste.porM3; s.inversion = inv.total; s.nombre += " (simulado)"; } }
+      const mejor = Math.min(...cmp.map(x => x.porHa)), td = x => `<td>${x}</td>`;
+      $("ec-comparar").innerHTML = `<p class="nota">Misma necesidad neta (${fmt(netaMm, 0)} mm) con la eficiencia, presión, inversión y horas de trabajo típicas de cada sistema.</p>` +
+        `<table><thead><tr><th>Sistema</th><th>Ea</th><th>Riego bruto (mm)</th><th>Inversión (€/ha)</th><th>Coste (€/ha·año)</th><th>€/m³</th></tr></thead><tbody>` +
+        cmp.map(x => `<tr>${td(x.porHa === mejor ? `<b>${x.nombre}</b>` : x.nombre)}${td(`${fmt(x.ea * 100, 0)} %`)}${td(fmt(x.bruto, 0))}${td(fmt(x.inversion / ha, 0))}${td(fmt(x.porHa, 0))}${td(fmt(x.porM3, 3))}</tr>`).join("") + `</tbody></table>`;
+    } else $("ec-comparar").innerHTML = `<p class="nota">Calcula el balance de la campaña (paso 3) para comparar sistemas con la misma necesidad de agua.</p>`;
+    // concesión
+    const volHa = leerOpcional("ec-vol", 0, 20000, "Volumen concedido"), qLs = leerOpcional("ec-caudal", 0, 5000, "Caudal concedido");
+    if ((volHa || qLs) && (bal || r)) {
+      const c = EC.concesion({ volumenHa: volHa, caudalLs: qLs, volumenCampañaHa: bal ? bal.volumen / ha : 0, caudalPuntaM3h: r ? (m.caudalTurno || m.caudal || m.caudalTotal) : 0 });
+      if (c.usoVolumen != null && bal) filas.push(tile("Volumen de la concesión", `${fmt(c.usoVolumen * 100, 0)} %`, `${fmt(bal.volumen / ha, 0)} de ${fmt(volHa, 0)} m³/ha`));
+      if (c.usoCaudal != null && r) filas.push(tile("Caudal de la concesión", `${fmt(c.usoCaudal * 100, 0)} %`, `${fmt(c.caudalLs, 1)} de ${fmt(qLs, 1)} l/s`));
+      avisos.push(...c.avisos);
+    }
+    if (!r && !bal) throw new Error("Simula el riego (paso 2) o calcula el balance (paso 3) para tener algo que valorar.");
+    $("ec-metricas").innerHTML = filas.join("");
+    $("ec-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+    $("ec-nota").textContent = `Amortización con interés del ${fmt(interes * 100, 1)} % y la vida útil de cada partida; mantenimiento 0,5–3 % de la inversión al año. ` +
+      `Precios unitarios orientativos (pivot ≈ ${fmt(EC.PRECIOS.pivotFijo, 0)} € + ${fmt(EC.PRECIOS.pivotM, 0)} €/m; aspersión ≈ ${fmt(EC.PRECIOS.aspersor, 0)} € por aspersor instalado): pide presupuesto para decidir. ${cultivo ? cultivo.nombre : ""}.`;
+    $("ec-res").hidden = false;
+  } catch (e) { $("ec-res").hidden = true; error(e.message); }
+}
+
 /* ───────── Evaluación en campo y calibración (bloque 9) ───────── */
 
 function calcularEvaluacion() {
@@ -852,7 +941,7 @@ function calcularCalidad() {
       hco3: leerOpcional("ca-hco3", 0, 30, "Bicarbonato"), b: leerOpcional("ca-b", 0, 20, "Boro"), no3n: leerOpcional("ca-no3", 0, 200, "N nítrico"),
       ss: leerOpcional("ca-ss", 0, 2000, "Sólidos"), fe: leerOpcional("ca-fe", 0, 50, "Hierro"), mn: leerOpcional("ca-mn", 0, 50, "Manganeso") };
     const riego = E.riego ? E.riego.tipo : $("rg-tipo").value, goteo = riego === "goteo";
-    const claveCultivo = $("bl-cultivo") ? $("bl-cultivo").value : "maiz";
+    const claveCultivo = claveCultivoActual();
     const an = CA.analizarAgua(a, { cultivo: claveCultivo, riego });
     // lavado: lo que ya percola según el balance de la campaña, si está calculado
     const t = E.balance && E.balance.res.totales;
@@ -1423,6 +1512,7 @@ async function calcularBalance() {
       superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } };
     const res = BL.simularBalance(cfg);
     E.balance = { res, clima, inst, cultivo: c, horas, avisoClima, estrategia, cfg };
+    if (E.bombeo) { E.bombeo = null; $("bm-res").hidden = true; }            // el bombeo usaba los volúmenes del balance anterior
     pintarBalance();
   } catch (e) { error("No se pudo calcular el balance: " + e.message); } finally { cargando(""); }
 }
@@ -1629,6 +1719,7 @@ function conectar() {
   $("f-otros").addEventListener("submit", ev => { ev.preventDefault(); calcularOtros(); });
   $("f-calidad").addEventListener("submit", ev => { ev.preventDefault(); calcularCalidad(); });
   $("f-eval").addEventListener("submit", ev => { ev.preventDefault(); calcularEvaluacion(); });
+  $("f-eco").addEventListener("submit", ev => { ev.preventDefault(); calcularEconomia(); });
   $("ev-tipo").addEventListener("change", () => {
     document.querySelectorAll("[data-ev]").forEach(g => { g.hidden = g.dataset.ev !== $("ev-tipo").value; });
     $("ev-res").hidden = true;
