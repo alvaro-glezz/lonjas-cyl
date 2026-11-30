@@ -1,15 +1,15 @@
 {
- "fecha": "2026-11-30T15:02",
+ "fecha": "2026-11-30T18:41",
  "fuente": "Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de gasolineras)",
  "fuente_url": "https://geoportalgasolineras.es/geoportal-instalaciones/Inicio",
  "unidad": "€/l",
  "espana": {
-  "media": 1.588,
+  "media": 1.587,
   "min": 1.26,
-  "n": 2258
+  "n": 2257
  },
  "cyl": {
-  "media": 1.55,
+  "media": 1.547,
   "min": 1.289,
   "n": 166
  },
@@ -19,7 +19,7 @@
    "nombre": "A Coruña",
    "cyl": false,
    "n": 85,
-   "media": 1.671,
+   "media": 1.669,
    "mediana": 1.688,
    "min": 1.44,
    "max": 1.839,
@@ -117,10 +117,10 @@
    "nombre": "Albacete",
    "cyl": false,
    "n": 40,
-   "media": 1.576,
+   "media": 1.572,
    "mediana": 1.596,
    "min": 1.299,
-   "max": 1.869,
+   "max": 1.809,
    "descartados": 1,
    "baratas": [
     {
@@ -136,6 +136,18 @@
      "lon": -2.14775
     },
     {
+     "id": "4390",
+     "nombre": "Gasolineras del Rey",
+     "precio": 1.35,
+     "municipio": "Casas de Juan Núñez",
+     "direccion": "Avda. Albacete, 33",
+     "localidad": "Casas de Juan Nuñez",
+     "cp": "02151",
+     "horario": "L-D: 07:00-23:00",
+     "lat": 39.100792,
+     "lon": -1.560857
+    },
+    {
      "id": "10526",
      "nombre": "Bodegas Santiago Apostol",
      "precio": 1.369,
@@ -146,18 +158,6 @@
      "horario": "L-D: 06:30-23:00",
      "lat": 38.789694,
      "lon": -1.32875
-    },
-    {
-     "id": "12074",
-     "nombre": "Virgen de las Nieves",
-     "precio": 1.382,
-     "municipio": "Cenizate",
-     "direccion": "Calle Virgen de las Nieves, 17",
-     "localidad": "Cenizate",
-     "cp": "02247",
-     "horario": "L-D: 24H",
-     "lat": 39.301,
-     "lon": -1.664167
     }
    ]
   },
@@ -313,7 +313,7 @@
    "nombre": "Ávila",
    "cyl": true,
    "n": 15,
-   "media": 1.608,
+   "media": 1.607,
    "mediana": 1.59,
    "min": 1.359,
    "max": 1.799,
@@ -334,7 +334,7 @@
     {
      "id": "13508",
      "nombre": "An Energeticos - Madrigal",
-     "precio": 1.439,
+     "precio": 1.419,
      "municipio": "Madrigal de las Altas Torres",
      "direccion": "Camino Bajorro, S/n",
      "localidad": "Madrigal Altas Torres",
@@ -372,7 +372,7 @@
     {
      "id": "13508",
      "nombre": "An Energeticos - Madrigal",
-     "precio": 1.439,
+     "precio": 1.419,
      "municipio": "Madrigal de las Altas Torres",
      "direccion": "Camino Bajorro, S/n",
      "localidad": "Madrigal Altas Torres",
@@ -544,7 +544,7 @@
    "nombre": "Badajoz",
    "cyl": false,
    "n": 79,
-   "media": 1.58,
+   "media": 1.579,
    "mediana": 1.59,
    "min": 1.26,
    "max": 1.829,
@@ -593,7 +593,7 @@
    "nombre": "Barcelona",
    "cyl": false,
    "n": 40,
-   "media": 1.59,
+   "media": 1.589,
    "mediana": 1.613,
    "min": 1.35,
    "max": 1.819,
@@ -642,7 +642,7 @@
    "nombre": "Bizkaia",
    "cyl": false,
    "n": 13,
-   "media": 1.689,
+   "media": 1.687,
    "mediana": 1.699,
    "min": 1.44,
    "max": 1.899,
@@ -675,7 +675,7 @@
     {
      "id": "16559",
      "nombre": "Nieves",
-     "precio": 1.629,
+     "precio": 1.599,
      "municipio": "Ortuella",
      "direccion": "Calle Bañales Auzoa, 38",
      "localidad": "Ortuella",
@@ -691,7 +691,7 @@
    "nombre": "Burgos",
    "cyl": true,
    "n": 30,
-   "media": 1.515,
+   "media": 1.508,
    "mediana": 1.529,
    "min": 1.289,
    "max": 1.729,
@@ -710,6 +710,18 @@
      "lon": -2.932667
     },
     {
+     "id": "4934",
+     "nombre": "E.s. Rivera",
+     "precio": 1.319,
+     "municipio": "Villarcayo de Merindad de Castilla la Vieja",
+     "direccion": "Calle Calle San Roque (carretera Burgos-villarcayo), 13",
+     "localidad": "Villarcayo",
+     "cp": "09556",
+     "horario": "L-D: 07:30-23:00",
+     "lat": 42.940389,
+     "lon": -3.570556
+    },
+    {
      "id": "9215",
      "nombre": "Coridu",
      "precio": 1.344,
@@ -720,18 +732,6 @@
      "horario": "L-V: 09:00-14:00 y 16:00-19:00",
      "lat": 41.690528,
      "lon": -3.925778
-    },
-    {
-     "id": "13238",
-     "nombre": "Beroil",
-     "precio": 1.349,
-     "municipio": "Aranda de Duero",
-     "direccion": "Avenida Portugal, 82",
-     "localidad": "Aranda de Duero",
-     "cp": "09400",
-     "horario": "L-D: 24H",
-     "lat": 41.666444,
-     "lon": -3.727861
     }
    ],
    "todas": [
@@ -746,6 +746,18 @@
      "horario": "L-D: 06:30-22:30",
      "lat": 42.68575,
      "lon": -2.932667
+    },
+    {
+     "id": "4934",
+     "nombre": "E.s. Rivera",
+     "precio": 1.319,
+     "municipio": "Villarcayo de Merindad de Castilla la Vieja",
+     "direccion": "Calle Calle San Roque (carretera Burgos-villarcayo), 13",
+     "localidad": "Villarcayo",
+     "cp": "09556",
+     "horario": "L-D: 07:30-23:00",
+     "lat": 42.940389,
+     "lon": -3.570556
     },
     {
      "id": "9215",
@@ -808,6 +820,18 @@
      "lon": -3.89175
     },
     {
+     "id": "12449",
+     "nombre": "Avia",
+     "precio": 1.399,
+     "municipio": "Medina de Pomar",
+     "direccion": "Poligono Navas, 1",
+     "localidad": "Medina de Pomar",
+     "cp": "09500",
+     "horario": "L-D: 24H",
+     "lat": 42.943167,
+     "lon": -3.485278
+    },
+    {
      "id": "4908",
      "nombre": "Beroil, S.l.",
      "precio": 1.399,
@@ -818,18 +842,6 @@
      "horario": "L-D: 24H",
      "lat": 42.37675,
      "lon": -3.590833
-    },
-    {
-     "id": "4934",
-     "nombre": "E.s. Rivera",
-     "precio": 1.429,
-     "municipio": "Villarcayo de Merindad de Castilla la Vieja",
-     "direccion": "Calle Calle San Roque (carretera Burgos-villarcayo), 13",
-     "localidad": "Villarcayo",
-     "cp": "09556",
-     "horario": "L-D: 07:30-23:00",
-     "lat": 42.940389,
-     "lon": -3.570556
     },
     {
      "id": "8034",
@@ -866,18 +878,6 @@
      "horario": "L-D: 07:00-22:00",
      "lat": 42.417333,
      "lon": -3.207111
-    },
-    {
-     "id": "12449",
-     "nombre": "Avia",
-     "precio": 1.499,
-     "municipio": "Medina de Pomar",
-     "direccion": "Poligono Navas, 1",
-     "localidad": "Medina de Pomar",
-     "cp": "09500",
-     "horario": "L-D: 24H",
-     "lat": 42.943167,
-     "lon": -3.485278
     },
     {
      "id": "4750",
@@ -1151,8 +1151,8 @@
    "nombre": "Cádiz",
    "cyl": false,
    "n": 32,
-   "media": 1.617,
-   "mediana": 1.652,
+   "media": 1.615,
+   "mediana": 1.649,
    "min": 1.35,
    "max": 1.762,
    "descartados": 0,
@@ -1200,7 +1200,7 @@
    "nombre": "Cantabria",
    "cyl": false,
    "n": 30,
-   "media": 1.638,
+   "media": 1.637,
    "mediana": 1.652,
    "min": 1.48,
    "max": 1.799,
@@ -1297,12 +1297,12 @@
    "id": "13",
    "nombre": "Ciudad Real",
    "cyl": false,
-   "n": 78,
-   "media": 1.537,
-   "mediana": 1.504,
+   "n": 77,
+   "media": 1.532,
+   "mediana": 1.499,
    "min": 1.335,
-   "max": 1.799,
-   "descartados": 3,
+   "max": 1.759,
+   "descartados": 4,
    "baratas": [
     {
      "id": "12514",
@@ -1445,10 +1445,10 @@
    "nombre": "Gipuzkoa",
    "cyl": false,
    "n": 24,
-   "media": 1.688,
+   "media": 1.687,
    "mediana": 1.694,
    "min": 1.576,
-   "max": 1.749,
+   "max": 1.729,
    "descartados": 0,
    "baratas": [
     {
@@ -1494,12 +1494,24 @@
    "nombre": "Girona",
    "cyl": false,
    "n": 50,
-   "media": 1.665,
+   "media": 1.661,
    "mediana": 1.675,
    "min": 1.399,
    "max": 1.799,
    "descartados": 1,
    "baratas": [
+    {
+     "id": "1836",
+     "nombre": "Aoil",
+     "precio": 1.399,
+     "municipio": "Borrassà",
+     "direccion": "Carretera Ctra N Ii Km. 747",
+     "localidad": "Borrassa",
+     "cp": "17770",
+     "horario": "L: 24H",
+     "lat": 42.215194,
+     "lon": 2.947806
+    },
     {
      "id": "13225",
      "nombre": "Globaltank",
@@ -1523,18 +1535,6 @@
      "horario": "L-S: 07:00-21:00; D: 09:00-14:00",
      "lat": 42.070694,
      "lon": 2.95875
-    },
-    {
-     "id": "1636",
-     "nombre": "Galp",
-     "precio": 1.479,
-     "municipio": "La Jonquera",
-     "direccion": "Carretera N-ii Km. 774",
-     "localidad": "La Jonquera",
-     "cp": "17700",
-     "horario": "L-D: 24H",
-     "lat": 42.410333,
-     "lon": 2.876306
     }
    ]
   },
@@ -1543,12 +1543,24 @@
    "nombre": "Granada",
    "cyl": false,
    "n": 58,
-   "media": 1.557,
+   "media": 1.555,
    "mediana": 1.569,
-   "min": 1.359,
+   "min": 1.349,
    "max": 1.759,
    "descartados": 1,
    "baratas": [
+    {
+     "id": "10352",
+     "nombre": "Agro-olivarera Ntra. Sra. de la Cabeza, S. C. A.",
+     "precio": 1.349,
+     "municipio": "Cúllar",
+     "direccion": "AVDA. ANDALUCIA, 3 (A-330 km 3.0)",
+     "localidad": "Cullar",
+     "cp": "18850",
+     "horario": "L-D: 24H",
+     "lat": 37.584943,
+     "lon": -2.583103
+    },
     {
      "id": "9993",
      "nombre": "Shell",
@@ -1572,18 +1584,6 @@
      "horario": "L-D: 07:00-23:00",
      "lat": 37.157833,
      "lon": -3.641639
-    },
-    {
-     "id": "13103",
-     "nombre": "Shell Puerto Lope",
-     "precio": 1.359,
-     "municipio": "Moclín",
-     "direccion": "Carretera de Montefrio, Gr-3410. Km. 0,3",
-     "localidad": "Puerto Lope",
-     "cp": "18249",
-     "horario": "L-D: 06:30-22:30",
-     "lat": 37.344611,
-     "lon": -3.834028
     }
    ]
   },
@@ -1690,7 +1690,7 @@
    "nombre": "Huesca",
    "cyl": false,
    "n": 57,
-   "media": 1.546,
+   "media": 1.544,
    "mediana": 1.526,
    "min": 1.328,
    "max": 1.719,
@@ -1739,7 +1739,7 @@
    "nombre": "Illes Balears",
    "cyl": false,
    "n": 33,
-   "media": 1.69,
+   "media": 1.689,
    "mediana": 1.689,
    "min": 1.509,
    "max": 1.799,
@@ -1886,7 +1886,7 @@
    "nombre": "León",
    "cyl": true,
    "n": 21,
-   "media": 1.536,
+   "media": 1.529,
    "mediana": 1.559,
    "min": 1.369,
    "max": 1.739,
@@ -2015,6 +2015,18 @@
      "lon": -5.512083
     },
     {
+     "id": "6076",
+     "nombre": "Saenz de Miera Sl",
+     "precio": 1.499,
+     "municipio": "Valencia de Don Juan",
+     "direccion": "Avenida Palanquinos, 2",
+     "localidad": "Valencia de Don Juan",
+     "cp": "24200",
+     "horario": "L-D: 06:00-00:00",
+     "lat": 42.296694,
+     "lon": -5.515528
+    },
+    {
      "id": "6070",
      "nombre": "Cepsa",
      "precio": 1.5,
@@ -2135,18 +2147,6 @@
      "lon": -5.890694
     },
     {
-     "id": "6076",
-     "nombre": "Saenz de Miera Sl",
-     "precio": 1.629,
-     "municipio": "Valencia de Don Juan",
-     "direccion": "Avenida Palanquinos, 2",
-     "localidad": "Valencia de Don Juan",
-     "cp": "24200",
-     "horario": "L-D: 06:00-00:00",
-     "lat": 42.296694,
-     "lon": -5.515528
-    },
-    {
      "id": "5021",
      "nombre": "Moeve",
      "precio": 1.679,
@@ -2189,7 +2189,7 @@
    "nombre": "Lleida",
    "cyl": false,
    "n": 55,
-   "media": 1.531,
+   "media": 1.53,
    "mediana": 1.502,
    "min": 1.317,
    "max": 1.745,
@@ -2306,18 +2306,6 @@
      "lon": -3.811139
     },
     {
-     "id": "14817",
-     "nombre": "Bp Taraza 365",
-     "precio": 1.469,
-     "municipio": "Leganés",
-     "direccion": "Calle Marc Gene, 2",
-     "localidad": "Leganes",
-     "cp": "28914",
-     "horario": "L-D: 24H",
-     "lat": 40.311361,
-     "lon": -3.776056
-    },
-    {
      "id": "8328",
      "nombre": "Repsol",
      "precio": 1.469,
@@ -2328,6 +2316,18 @@
      "horario": "L-D: 24H",
      "lat": 40.318833,
      "lon": -3.76325
+    },
+    {
+     "id": "14817",
+     "nombre": "Bp Taraza 365",
+     "precio": 1.469,
+     "municipio": "Leganés",
+     "direccion": "Calle Marc Gene, 2",
+     "localidad": "Leganes",
+     "cp": "28914",
+     "horario": "L-D: 24H",
+     "lat": 40.311361,
+     "lon": -3.776056
     }
    ]
   },
@@ -2434,7 +2434,7 @@
    "nombre": "Navarra",
    "cyl": false,
    "n": 104,
-   "media": 1.532,
+   "media": 1.526,
    "mediana": 1.5,
    "min": 1.299,
    "max": 1.759,
@@ -2453,28 +2453,28 @@
      "lon": -1.700306
     },
     {
-     "id": "11100",
-     "nombre": "Transportes Cruz",
-     "precio": 1.369,
-     "municipio": "Tudela",
-     "direccion": "Vial Rioja, 3,1",
-     "localidad": "Tudela",
-     "cp": "31500",
+     "id": "9557",
+     "nombre": "An Energeticos - Peralta",
+     "precio": 1.355,
+     "municipio": "Peralta",
+     "direccion": "Avenida San Silvestre, S/n",
+     "localidad": "Peralta",
+     "cp": "31350",
      "horario": "L-D: 24H",
-     "lat": 42.064333,
-     "lon": -1.634778
+     "lat": 42.337694,
+     "lon": -1.809778
     },
     {
-     "id": "11922",
-     "nombre": "E.s. Bardenas",
-     "precio": 1.384,
-     "municipio": "Tudela",
-     "direccion": "Poligono la Serna - Calle B - A68(n232) Salida 91, S/n",
-     "localidad": "Tudela",
-     "cp": "31500",
+     "id": "12279",
+     "nombre": "An Energeticos - Artajona",
+     "precio": 1.365,
+     "municipio": "Artajona",
+     "direccion": "Travesía San Isidro Labrador, S/n",
+     "localidad": "Artajona",
+     "cp": "31140",
      "horario": "L-D: 24H",
-     "lat": 42.076222,
-     "lon": -1.642889
+     "lat": 42.586972,
+     "lon": -1.766083
     }
    ]
   },
@@ -2739,7 +2739,7 @@
    "nombre": "Pontevedra",
    "cyl": false,
    "n": 33,
-   "media": 1.579,
+   "media": 1.577,
    "mediana": 1.559,
    "min": 1.459,
    "max": 1.729,
@@ -2788,8 +2788,8 @@
    "nombre": "Salamanca",
    "cyl": true,
    "n": 20,
-   "media": 1.563,
-   "mediana": 1.565,
+   "media": 1.559,
+   "mediana": 1.562,
    "min": 1.379,
    "max": 1.739,
    "descartados": 0,
@@ -2807,21 +2807,9 @@
      "lon": -5.352872
     },
     {
-     "id": "15627",
-     "nombre": "Cooperativa San Isidro",
-     "precio": 1.419,
-     "municipio": "Macotera",
-     "direccion": "Carretera Guijuelo-anaya de Alba Km. 26",
-     "localidad": "Macotera",
-     "cp": "37310",
-     "horario": "L-D: 24H",
-     "lat": 40.833722,
-     "lon": -5.285528
-    },
-    {
      "id": "14564",
      "nombre": "An Energeticos - Peñaranda",
-     "precio": 1.419,
+     "precio": 1.399,
      "municipio": "Peñaranda de Bracamonte",
      "direccion": "Camino Camino del Villar, 0",
      "localidad": "Peñaranda de Bracamonte",
@@ -2829,6 +2817,18 @@
      "horario": "L-D: 24H",
      "lat": 40.91125,
      "lon": -5.20475
+    },
+    {
+     "id": "15627",
+     "nombre": "Cooperativa San Isidro",
+     "precio": 1.409,
+     "municipio": "Macotera",
+     "direccion": "Carretera Guijuelo-anaya de Alba Km. 26",
+     "localidad": "Macotera",
+     "cp": "37310",
+     "horario": "L-D: 24H",
+     "lat": 40.833722,
+     "lon": -5.285528
     }
    ],
    "todas": [
@@ -2845,21 +2845,9 @@
      "lon": -5.352872
     },
     {
-     "id": "15627",
-     "nombre": "Cooperativa San Isidro",
-     "precio": 1.419,
-     "municipio": "Macotera",
-     "direccion": "Carretera Guijuelo-anaya de Alba Km. 26",
-     "localidad": "Macotera",
-     "cp": "37310",
-     "horario": "L-D: 24H",
-     "lat": 40.833722,
-     "lon": -5.285528
-    },
-    {
      "id": "14564",
      "nombre": "An Energeticos - Peñaranda",
-     "precio": 1.419,
+     "precio": 1.399,
      "municipio": "Peñaranda de Bracamonte",
      "direccion": "Camino Camino del Villar, 0",
      "localidad": "Peñaranda de Bracamonte",
@@ -2867,6 +2855,18 @@
      "horario": "L-D: 24H",
      "lat": 40.91125,
      "lon": -5.20475
+    },
+    {
+     "id": "15627",
+     "nombre": "Cooperativa San Isidro",
+     "precio": 1.409,
+     "municipio": "Macotera",
+     "direccion": "Carretera Guijuelo-anaya de Alba Km. 26",
+     "localidad": "Macotera",
+     "cp": "37310",
+     "horario": "L-D: 24H",
+     "lat": 40.833722,
+     "lon": -5.285528
     },
     {
      "id": "6208",
@@ -2903,6 +2903,18 @@
      "horario": "L-S: 07:00-22:00; D: 08:00-22:00",
      "lat": 40.894167,
      "lon": -5.58675
+    },
+    {
+     "id": "8780",
+     "nombre": "Repsol",
+     "precio": 1.559,
+     "municipio": "Lumbrales",
+     "direccion": "Carretera Estacion Km. 89",
+     "localidad": "Lumbrales",
+     "cp": "37240",
+     "horario": "L-V: 07:00-21:00; S-D: 08:00-21:00",
+     "lat": 40.937472,
+     "lon": -6.710583
     },
     {
      "id": "4952",
@@ -3001,18 +3013,6 @@
      "lon": -5.697028
     },
     {
-     "id": "8780",
-     "nombre": "Repsol",
-     "precio": 1.599,
-     "municipio": "Lumbrales",
-     "direccion": "Carretera Estacion Km. 89",
-     "localidad": "Lumbrales",
-     "cp": "37240",
-     "horario": "L-V: 07:00-21:00; S-D: 08:00-21:00",
-     "lat": 40.937472,
-     "lon": -6.710583
-    },
-    {
      "id": "6223",
      "nombre": "Repsol",
      "precio": 1.599,
@@ -3079,8 +3079,8 @@
    "nombre": "Segovia",
    "cyl": true,
    "n": 20,
-   "media": 1.605,
-   "mediana": 1.611,
+   "media": 1.602,
+   "mediana": 1.592,
    "min": 1.372,
    "max": 1.795,
    "descartados": 0,
@@ -3100,7 +3100,7 @@
     {
      "id": "12646",
      "nombre": "An Energeticos - Carbonero el Mayor Mesenor",
-     "precio": 1.419,
+     "precio": 1.399,
      "municipio": "Carbonero el Mayor",
      "direccion": "Autovia A-601 Valladolid-segovia Km. 90,800",
      "localidad": "Carbonero el Mayor",
@@ -3138,7 +3138,7 @@
     {
      "id": "12646",
      "nombre": "An Energeticos - Carbonero el Mayor Mesenor",
-     "precio": 1.419,
+     "precio": 1.399,
      "municipio": "Carbonero el Mayor",
      "direccion": "Autovia A-601 Valladolid-segovia Km. 90,800",
      "localidad": "Carbonero el Mayor",
@@ -3220,6 +3220,30 @@
      "lon": -4.441861
     },
     {
+     "id": "6177",
+     "nombre": "Galp",
+     "precio": 1.589,
+     "municipio": "Villacastín",
+     "direccion": "Autopista A6 Km. 0",
+     "localidad": "Villacastin",
+     "cp": "40150",
+     "horario": "L-D: 24H",
+     "lat": 40.7975,
+     "lon": -4.460889
+    },
+    {
+     "id": "6401",
+     "nombre": "Galp",
+     "precio": 1.589,
+     "municipio": "Villacastín",
+     "direccion": "Autopista A6 Km. 0",
+     "localidad": "Villacastin",
+     "cp": "40150",
+     "horario": "L-D: 06:00-22:00",
+     "lat": 40.7975,
+     "lon": -4.462889
+    },
+    {
      "id": "6113",
      "nombre": "Moeve",
      "precio": 1.595,
@@ -3242,30 +3266,6 @@
      "horario": "L-D: 07:00-22:00",
      "lat": 41.417472,
      "lon": -3.383889
-    },
-    {
-     "id": "6177",
-     "nombre": "Galp",
-     "precio": 1.614,
-     "municipio": "Villacastín",
-     "direccion": "Autopista A6 Km. 0",
-     "localidad": "Villacastin",
-     "cp": "40150",
-     "horario": "L-D: 24H",
-     "lat": 40.7975,
-     "lon": -4.460889
-    },
-    {
-     "id": "6401",
-     "nombre": "Galp",
-     "precio": 1.614,
-     "municipio": "Villacastín",
-     "direccion": "Autopista A6 Km. 0",
-     "localidad": "Villacastin",
-     "cp": "40150",
-     "horario": "L-D: 06:00-22:00",
-     "lat": 40.7975,
-     "lon": -4.462889
     },
     {
      "id": "6315",
@@ -3370,7 +3370,7 @@
    "nombre": "Sevilla",
    "cyl": false,
    "n": 74,
-   "media": 1.618,
+   "media": 1.617,
    "mediana": 1.639,
    "min": 1.399,
    "max": 1.829,
@@ -3530,7 +3530,7 @@
    "nombre": "Tarragona",
    "cyl": false,
    "n": 53,
-   "media": 1.534,
+   "media": 1.533,
    "mediana": 1.53,
    "min": 1.385,
    "max": 1.689,
@@ -3628,7 +3628,7 @@
    "nombre": "Toledo",
    "cyl": false,
    "n": 36,
-   "media": 1.561,
+   "media": 1.559,
    "mediana": 1.554,
    "min": 1.379,
    "max": 1.789,
@@ -3726,7 +3726,7 @@
    "nombre": "Valladolid",
    "cyl": true,
    "n": 19,
-   "media": 1.562,
+   "media": 1.561,
    "mediana": 1.575,
    "min": 1.368,
    "max": 1.809,
@@ -3845,7 +3845,7 @@
     {
      "id": "9406",
      "nombre": "An Energeticos - Jaramiel",
-     "precio": 1.519,
+     "precio": 1.499,
      "municipio": "Tudela de Duero",
      "direccion": "VILLABAÑEZ km 2,5",
      "localidad": "Tudela de Duero",
