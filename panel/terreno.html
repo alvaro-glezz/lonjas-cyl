@@ -183,6 +183,8 @@
           <label class="t-campo">Disposición <select id="rg-disp"><option value="rect">Rectangular</option><option value="tres">Tresbolillo</option></select></label>
           <label class="t-campo">Tubería lateral <select id="rg-tubo-asp"></select></label>
           <label class="t-campo">Viento (m/s) <input id="rg-viento" type="number" min="0" max="12" step="0.5" value="2"></label>
+          <button type="button" class="t-campo" id="rg-viento-zona" title="Mediana del viento de junio a agosto de los tres últimos años">Viento de verano de esta zona</button>
+          <p class="nota t-ancho" id="rg-viento-txt" hidden></p>
           <label class="t-campo">Sopla hacia <select id="rg-viento-dir"><option value="0">Norte</option><option value="45">Noreste</option><option value="90">Este</option><option value="135">Sureste</option><option value="180">Sur</option><option value="225">Suroeste</option><option value="270">Oeste</option><option value="315">Noroeste</option></select></label>
           <label class="t-campo">Horario <select id="rg-horario"><option value="noche">Noche</option><option value="dia">Día</option></select></label>
         </fieldset>
@@ -255,7 +257,18 @@
         <label class="t-campo">Coeficiente de cultivo <select id="bl-metodo"><option value="dual" selected>Dual (separa la evaporación del suelo)</option><option value="unico">Único (más sencillo)</option></select></label>
         <label class="t-campo">Suelo al empezar <select id="bl-inicial"><option value="0">A capacidad de campo</option><option value="0.5">A media reserva</option><option value="1">Seco</option></select></label>
         <button type="submit" class="t-ancho" id="bl-calcular">Calcular balance</button>
+        <div class="t-fila t-ancho"><button type="button" id="bl-semana">¿Cuánto regar esta semana?</button><button type="button" id="bl-anos">Comparar con años anteriores</button></div>
       </form>
+      <div id="bl-semana-res" hidden>
+        <p class="nota" id="bl-semana-fuente"></p>
+        <div class="tiles t-tiles" id="bl-semana-metricas"></div>
+        <ul class="t-avisos" id="bl-semana-lista"></ul>
+      </div>
+      <div id="bl-anos-res" hidden>
+        <p class="nota" id="bl-anos-fuente"></p>
+        <div class="tiles t-tiles" id="bl-anos-metricas"></div>
+        <details class="t-tabla"><summary>Año a año</summary><div id="bl-anos-tabla"></div></details>
+      </div>
       <div id="bl-res" hidden>
         <p class="nota" id="bl-fuente"></p>
         <div class="tiles t-tiles" id="bl-metricas"></div>

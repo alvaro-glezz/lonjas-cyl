@@ -307,6 +307,77 @@ function capasSoilGrids(valores) {
   });
 }
 
+/* ───────── SiAR (estaciones agroclimáticas del MAPA) ───────── */
+/** «391520000N» / «015512000W» (GGMMSSsss + hemisferio) → grados decimales. */
+function dmsADecimal(txt) {
+  const m = /^(\d{2,3})(\d{2})(\d{2})(\d{3})([NSEW])$/.exec(String(txt || "").trim());
+  if (!m) return NaN;
+  const v = Number(m[1]) + Number(m[2]) / 60 + (Number(m[3]) + Number(m[4]) / 1000) / 3600;
+  return m[5] === "S" || m[5] === "W" ? -v : v;
+}
+function distanciaKm(lon1, lat1, lon2, lat2) {
+  const r = Math.PI / 180, a = Math.sin((lat2 - lat1) * r / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin((lon2 - lon1) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(a));
+}
+/** Estación activa más cercana (null si ninguna a menos de maxKm). */
+function estacionCercana(estaciones, lon, lat, maxKm = 30) {
+  let mejor = null;
+  for (const e of estaciones || []) {
+    if (e.Fecha_Baja) continue;
+    const elon = dmsADecimal(e.Longitud), elat = dmsADecimal(e.Latitud);
+    if (!Number.isFinite(elon) || !Number.isFinite(elat)) continue;
+    const d = distanciaKm(lon, lat, elon, elat);
+    if (d <= maxKm && (!mejor || d < mejor.km)) mejor = { codigo: e.Codigo, nombre: e.Estacion, km: d, altitud: e.Altitud };
+  }
+  return mejor;
+}
+/** Datos diarios del SiAR → { fechas, et0, lluvia } con todos los días del rango (huecos a null). */
+function normalizarSiar(datos, desde, hasta) {
+  const porFecha = new Map();
+  for (const d of datos || []) {
+    const f = String(d.Fecha || "").slice(0, 10);
+    if (FECHA.test(f)) porFecha.set(f, d);
+  }
+  const num = v => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 500 ? Math.round(v * 100) / 100 : null);
+  const fechas = [], et0 = [], lluvia = [];
+  for (let t = fechaUTC(desde).getTime(), fin = fechaUTC(hasta).getTime(); t <= fin; t += 864e5) {
+    const f = new Date(t).toISOString().slice(0, 10), d = porFecha.get(f) || {};
+    fechas.push(f); et0.push(num(d.EtPMon)); lluvia.push(num(d.Precipitacion));
+  }
+  return { fechas, et0, lluvia };
+}
+
+/* ───────── Viento de verano (Open-Meteo, horario) ───────── */
+/** Resumen del viento horario a 10 m (m/s): mediana y percentil 75 de día (9–19 h) y de noche (21–7 h), y hacia dónde sopla
+    de día. Pasado a 2 m con el perfil logarítmico de la FAO-56 (ec. 47: u2 = u10 · 4,87 / ln(67,8·10 − 5,42) = 0,748·u10). */
+function resumenViento(series) {
+  const dia = [], noche = [];
+  let sx = 0, sy = 0;
+  for (const s of series) {
+    const hh = (s && s.hourly) || {}, t = hh.time || [], v = hh.wind_speed_10m || [], dir = hh.wind_direction_10m || [];
+    for (let i = 0; i < t.length; i++) {
+      const h = Number(String(t[i]).slice(11, 13)), u = v[i];
+      if (!(typeof u === "number" && Number.isFinite(u) && u >= 0 && u < 60)) continue;
+      if (h >= 9 && h <= 19) {
+        dia.push(u);
+        if (typeof dir[i] === "number") { const a = (dir[i] + 180) * Math.PI / 180; sx += u * Math.sin(a); sy += u * Math.cos(a); }   // «hacia»
+      } else if (h >= 21 || h <= 7) noche.push(u);
+    }
+  }
+  if (dia.length < 50 || noche.length < 50) throw new Error("Pocos datos de viento");
+  const pc = (l, p) => { const o = [...l].sort((a, b) => a - b); return o[Math.min(o.length - 1, Math.floor(p * (o.length - 1)))]; };
+  const a2 = x => Math.round(x * 0.748 * 10) / 10;
+  const hacia = (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360;
+  return { dia: { mediana: a2(pc(dia, 0.5)), p75: a2(pc(dia, 0.75)) }, noche: { mediana: a2(pc(noche, 0.5)), p75: a2(pc(noche, 0.75)) },
+    hacia: Math.round(hacia / 45) % 8 * 45, horas: dia.length + noche.length };
+}
+
+/** Previsión diaria de Open-Meteo → { fechas, et0, lluvia, vientoMax } (m/s). */
+function normalizarPrevision(datos) {
+  const base = normalizarClima(datos), v = (datos.daily && datos.daily.wind_speed_10m_max) || [];
+  return { ...base, vientoMax: base.fechas.map((_, i) => (typeof v[i] === "number" ? Math.round(v[i] * 10) / 10 : null)), fuente: "Previsión de Open-Meteo (modelos meteorológicos)" };
+}
+
 /* ───────── Clima diario (Open-Meteo archive) ───────── */
 const FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 function fechaUTC(txt) {
@@ -342,4 +413,5 @@ function normalizarClima(datos) {
 }
 
 module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia,
-  leerFechas, normalizarClima, rangoAños, igh, urlSoilGrids, valorVentana, capasSoilGrids, SG_PROPIEDADES, SG_PROFUNDIDADES };
+  leerFechas, normalizarClima, rangoAños, igh, urlSoilGrids, valorVentana, capasSoilGrids, SG_PROPIEDADES, SG_PROFUNDIDADES,
+  dmsADecimal, distanciaKm, estacionCercana, normalizarSiar, resumenViento, normalizarPrevision };

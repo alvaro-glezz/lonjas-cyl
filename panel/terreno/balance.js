@@ -157,14 +157,17 @@ export function rellenarClima(clima) {
  * @param {boolean} [cfg.localizado=false]  Goteo: lo mojado queda bajo la copa y evapora menos (fw · (1 − 2/3·fc), FAO-56 ec. 75)
  *   cfg.riego.estrategia puede ser también "deficitario": en cada fase solo se repone la fracción cultivo.rdc[fase] del agotamiento.
  * @param {number} [cfg.superficie=1] ha, para el volumen
+ * @param {string} [cfg.hasta]  AAAA-MM-DD: corta la campaña ese día (campaña en curso con previsión)
  */
 export function simularBalance(cfg) {
   const c = cfg.cultivo, s = cfg.suelo, r = cfg.riego || { estrategia: "secano" };
-  const { desde, hasta } = campaña(c, cfg.siembra), n = duracion(c);
+  const camp = campaña(c, cfg.siembra), desde = camp.desde;
+  const hasta = cfg.hasta && cfg.hasta < camp.hasta ? cfg.hasta : camp.hasta, n = Math.round((deFecha(hasta) - deFecha(desde)) / DIA) + 1;
+  if (n < 1) throw new Error("La fecha final es anterior a la siembra");
   const idx = new Map(cfg.clima.fechas.map((f, i) => [f, i]));
   if (!idx.has(desde) || !idx.has(hasta)) throw new Error(`Faltan datos de clima entre ${desde} y ${hasta}`);
   const ea = r.ea > 0 ? Math.min(1, r.ea) : 1, umbral = r.umbral ?? 1, capacidad = r.capacidadDia > 0 ? r.capacidadDia : Infinity;
-  const finRiego = n - (c.cortaRiego || 0);
+  const finRiego = duracion(c) - (c.cortaRiego || 0);
   const dual = cfg.metodo === "dual" && Array.isArray(c.kcb), fw = Math.min(1, Math.max(0.05, cfg.fw ?? 1));
   const tew = 1000 * (s.cc - 0.5 * s.pm) * 0.1, rew = Math.min(s.rew ?? 9, tew * 0.9);   // capa evaporable de 10 cm
   let de = 0;                                                                            // agotamiento de la capa evaporable
@@ -236,4 +239,57 @@ export function simularBalance(cfg) {
   // cierre: el agotamiento final se explica entero por las entradas y salidas
   totales.cierre = (totales.drInicial - totales.drFinal) - (totales.efectiva + riegoNeto - eta - totales.dp);
   return { desde, hasta, dias, totales };
+}
+
+/* ───────── Campaña en curso: tiempo pasado + previsión ───────── */
+
+/** Une el archivo (días ≤ corte) con la previsión (días posteriores, y huecos del archivo). */
+export function unirClima(archivo, prevision, corte) {
+  const mapa = new Map();
+  if (prevision) prevision.fechas.forEach((f, i) => mapa.set(f, { et0: prevision.et0[i], lluvia: prevision.lluvia[i], prev: f > corte }));
+  if (archivo) archivo.fechas.forEach((f, i) => {
+    if (f > corte) return;
+    const a = { et0: archivo.et0[i], lluvia: archivo.lluvia[i], prev: false }, p = mapa.get(f);
+    mapa.set(f, { et0: a.et0 ?? (p && p.et0), lluvia: a.lluvia ?? (p && p.lluvia), prev: false });
+  });
+  const fechas = [...mapa.keys()].sort();
+  return { fechas, et0: fechas.map(f => mapa.get(f).et0 ?? null), lluvia: fechas.map(f => mapa.get(f).lluvia ?? null), previsto: fechas.map(f => mapa.get(f).prev) };
+}
+
+/** Qué hacer desde `hoy`: estado del suelo hoy y riegos que el balance programa en los días siguientes. */
+export function recomendacionSemana(res, hoy) {
+  const iHoy = res.dias.findIndex(x => x.fecha === hoy);
+  const actual = iHoy >= 0 ? res.dias[iHoy] : res.dias.at(-1);
+  const futuros = res.dias.filter(x => x.fecha > (iHoy >= 0 ? hoy : actual.fecha));
+  const riegos = [];
+  for (const x of futuros) {
+    if (!(x.riego > 0)) continue;
+    const ultimo = riegos.at(-1);
+    if (ultimo && Math.round((deFecha(x.fecha) - deFecha(ultimo.hasta)) / DIA) === 1) { ultimo.hasta = x.fecha; ultimo.neto += x.riego; ultimo.bruto += x.riegoBruto; }
+    else riegos.push({ desde: x.fecha, hasta: x.fecha, neto: x.riego, bruto: x.riegoBruto });
+  }
+  return {
+    hoy: actual.fecha, aguaUtil: actual.adt - actual.dr, adt: actual.adt, afa: actual.afa, agotamiento: actual.dr, estres: actual.ks < 0.999, ks: actual.ks,
+    riegos, lluviaPrevista: futuros.reduce((a, x) => a + x.lluvia, 0), consumoPrevisto: futuros.reduce((a, x) => a + x.etc, 0), dias: futuros.length,
+  };
+}
+
+/* ───────── La misma campaña en muchos años ───────── */
+
+/** Simula la campaña con la siembra `mmdd` en cada año completo del clima. Devuelve una fila por año y la estadística. */
+export function variosAños(clima, cfgBase, mmdd) {
+  const años = [...new Set(clima.fechas.map(f => Number(f.slice(0, 4))))];
+  const filas = [];
+  for (const año of años) {
+    const siembra = `${mmdd.startsWith("10") || mmdd.startsWith("11") || mmdd.startsWith("12") ? año - 1 : año}-${mmdd}`;
+    try {
+      const r = simularBalance({ ...cfgBase, siembra, clima });
+      filas.push({ año: Number(r.hasta.slice(0, 4)), neto: r.totales.riegoNeto, bruto: r.totales.riegoBruto, lluvia: r.totales.lluvia,
+        etc: r.totales.etc, merma: r.totales.mermaFases, estres: r.totales.diasEstres });
+    } catch { /* campaña que no cabe en el clima disponible */ }
+  }
+  const pct = (k, p) => { const v = filas.map(f => f[k]).sort((a, b) => a - b); const x = (v.length - 1) * p, i = Math.floor(x); return v.length ? (i + 1 < v.length ? v[i] + (v[i + 1] - v[i]) * (x - i) : v[i]) : NaN; };
+  const media = k => filas.reduce((a, f) => a + f[k], 0) / Math.max(1, filas.length);
+  return { filas, n: filas.length, neto: { media: media("neto"), p80: pct("neto", 0.8), max: pct("neto", 1), min: pct("neto", 0) },
+    bruto: { media: media("bruto"), p80: pct("bruto", 0.8) }, merma: { media: media("merma"), max: pct("merma", 1) } };
 }

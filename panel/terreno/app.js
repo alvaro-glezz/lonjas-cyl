@@ -561,7 +561,7 @@ function simularRiego() {
         : RG.simularGoteo(E.anillo, rejilla, h, cfg);
       E.riego.cfg = cfg;
       pintarRiego();
-      E.balance = null; $("bl-res").hidden = true; $("balance").hidden = false;
+      E.balance = null; $("bl-res").hidden = true; $("balance").hidden = false; $("bl-semana-res").hidden = true; $("bl-anos-res").hidden = true;
     } catch (e) {
       E.riego = null; capaRiego.clearLayers(); $("rg-res").hidden = true;
       error("No se pudo simular el riego: " + e.message);
@@ -686,6 +686,114 @@ function pintarRiego() {
   if (marcadorToma) marcadorToma.setZIndexOffset(1000);
 }
 
+/* ───────── Clima de la zona (bloque 3) ───────── */
+
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const fechaCorta = f => `${Number(f.slice(8, 10))} ${MESES[Number(f.slice(5, 7)) - 1]} ${f.slice(0, 4)}`;
+
+async function vientoZona() {
+  if (!E.anillo) return;
+  error(""); cargando("Mirando el viento de los últimos veranos…");
+  try {
+    const [lon, lat] = centroAnillo(E.anillo), v = await E.proveedor.viento(lon, lat), noche = $("rg-horario").value === "noche";
+    const usado = noche ? v.noche.mediana : v.dia.mediana;
+    $("rg-viento").value = Math.min(12, Math.round(usado * 2) / 2); $("rg-viento-dir").value = String(v.hacia);
+    const txt = $("rg-viento-txt");
+    txt.textContent = `Verano (${v.periodo}), a 2 m: de día ${fmt(v.dia.mediana, 1)} m/s (1 de cada 4 horas pasa de ${fmt(v.dia.p75, 1)}), de noche ${fmt(v.noche.mediana, 1)} m/s. ` +
+      (v.dia.mediana > v.noche.mediana * 1.6 ? "Regar de noche gana bastante uniformidad y pierde menos agua." : "El viento cambia poco entre el día y la noche.") + ` ${v.fuente}.`;
+    txt.hidden = false;
+  } catch (e) {
+    if (e instanceof ErrorClave) { volverAlAcceso(); return; }
+    error("No se pudo consultar el viento: " + e.message);
+  } finally { cargando(""); }
+}
+
+/** Siembra de este año (la del formulario con el año actual) y si la campaña está en marcha hoy. */
+function campañaEnCurso() {
+  const c = BL.CULTIVOS[$("bl-cultivo").value], hoy = BL.aFecha(Date.now());
+  const mmdd = ($("bl-siembra").value || `2000-${c.siembra}`).slice(5);
+  for (const año of [Number(hoy.slice(0, 4)), Number(hoy.slice(0, 4)) - 1]) {
+    const siembra = `${año}-${mmdd}`, camp = BL.campaña(c, siembra);
+    if (siembra <= hoy && camp.hasta >= hoy) return { c, siembra, camp, hoy };
+  }
+  return { c, hoy, fuera: true, mmdd };
+}
+
+async function semanaRiego() {
+  if (!E.riego) return;
+  const cc = campañaEnCurso();
+  if (cc.fuera) { error(`Hoy no hay campaña de ${cc.c.nombre.toLowerCase()} con siembra el ${Number(cc.mmdd.slice(3))}/${Number(cc.mmdd.slice(0, 2))}: la recomendación semanal es para la campaña en marcha.`); return; }
+  const horas = leerNumeroSeguro("bl-horas", 1, 24, "Horas de riego al día");
+  if (horas === null) return;
+  error(""); cargando("Bajando el tiempo de la campaña y la previsión…");
+  try {
+    const [lon, lat] = centroAnillo(E.anillo), corte = BL.sumarDias(cc.hoy, -6);
+    const fin = BL.sumarDias(cc.hoy, 6) < cc.camp.hasta ? BL.sumarDias(cc.hoy, 6) : cc.camp.hasta;
+    const [archivo, prev] = await Promise.all([
+      corte >= cc.siembra ? E.proveedor.clima(lon, lat, cc.siembra, corte).catch(() => null) : Promise.resolve(null),
+      E.proveedor.prevision(lon, lat)]);
+    let clima = BL.unirClima(archivo, prev, corte);
+    const falta = BL.climaTipico(cc.siembra, fin);                 // días sin dato de ninguna fuente → típicos
+    clima = BL.rellenarClima(BL.unirClima(falta, clima, "9999-12-31"));
+    const inst = instalacionParaBalance(), fw = E.riego.tipo === "goteo" ? 0.3 : 1;
+    const res = BL.simularBalance({ cultivo: cc.c, suelo: sueloAgua(), siembra: cc.siembra, clima, hasta: fin, metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
+      riego: { estrategia: $("bl-estrategia").value === "secano" ? "rellenar" : $("bl-estrategia").value, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
+    const rec = BL.recomendacionSemana(res, cc.hoy), mm = v => `${fmt(v, 0)} mm`;
+    const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+    $("bl-semana-fuente").textContent = `${cc.c.nombre}, sembrado el ${fechaCorta(cc.siembra)}. Hasta hace 6 días: ${archivo ? archivo.fuente : "sin datos de archivo"}; después: ${prev.fuente}. ` +
+      `Supone que se ha regado como dice la estrategia elegida: si no, ajusta «Suelo al empezar».`;
+    $("bl-semana-metricas").innerHTML = [
+      tile("Agua útil hoy", mm(rec.aguaUtil), `de ${mm(rec.adt)} · ${rec.estres ? `con estrés (${fmt(rec.ks * 100, 0)} %)` : "sin estrés"}`),
+      tile("Margen hasta el estrés", mm(Math.max(0, rec.afa - rec.agotamiento)), `agua fácil ${mm(rec.afa)}`),
+      tile("Consumo previsto", mm(rec.consumoPrevisto), `en ${rec.dias} días`),
+      tile("Lluvia prevista", mm(rec.lluviaPrevista)),
+    ].join("");
+    const lista = rec.riegos.length
+      ? rec.riegos.map(r => `Regar ${fmt(r.neto, 0)} mm netos (${fmt(r.bruto, 0)} brutos, ≈ ${fmtH(r.neto / inst.tasaNeta)}) ${r.desde === r.hasta ? `el ${fechaCorta(r.desde)}` : `del ${fechaCorta(r.desde)} al ${fechaCorta(r.hasta)}`}.`)
+      : [rec.dias ? `No hace falta regar en los próximos ${rec.dias} días.` : "La campaña termina hoy."];
+    $("bl-semana-lista").replaceChildren(...lista.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+    $("bl-semana-res").hidden = false;
+  } catch (e) {
+    if (e instanceof ErrorClave) { volverAlAcceso(); return; }
+    error("No se pudo preparar la recomendación: " + e.message);
+  } finally { cargando(""); }
+}
+
+async function añosAnteriores() {
+  if (!E.riego) return;
+  const c = BL.CULTIVOS[$("bl-cultivo").value], mmdd = ($("bl-siembra").value || `2000-${c.siembra}`).slice(5);
+  const horas = leerNumeroSeguro("bl-horas", 1, 24, "Horas de riego al día"), anos = Number($("dz-anos").value) || 20;
+  if (horas === null) return;
+  error(""); cargando(`Simulando la campaña en ${anos} años…`);
+  try {
+    const [lon, lat] = centroAnillo(E.anillo);
+    let clima;
+    try { clima = await E.proveedor.historico(lon, lat, Math.min(30, Math.max(5, anos))); } catch (e) {
+      if (e instanceof ErrorClave) { volverAlAcceso(); return; }
+      clima = BL.climaVariable(anos);
+    }
+    clima = BL.rellenarClima(clima);
+    const inst = instalacionParaBalance(), fw = E.riego.tipo === "goteo" ? 0.3 : 1;
+    const v = BL.variosAños(clima, { cultivo: c, suelo: sueloAgua(), metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo", inicial: Number($("bl-inicial").value),
+      superficie: inst.superficie, riego: { estrategia: $("bl-estrategia").value, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } }, mmdd);
+    if (!v.n) throw new Error("ninguna campaña completa con esos datos");
+    const mm = x => `${fmt(x, 0)} mm`, tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+    const m3 = x => `${fmt(x * 10, 0)} m³/ha`;
+    $("bl-anos-fuente").textContent = `${c.nombre}, siembra el ${Number(mmdd.slice(3))}/${Number(mmdd.slice(0, 2))} en ${v.n} años (${v.filas[0].año}–${v.filas.at(-1).año}). ${clima.fuente}.`;
+    $("bl-anos-metricas").innerHTML = [
+      tile("Riego neto medio", mm(v.neto.media), `brutos ${mm(v.bruto.media)} · ${m3(v.bruto.media)}`),
+      tile("Año seco (1 de cada 5)", mm(v.neto.p80), `brutos ${mm(v.bruto.p80)} · ${m3(v.bruto.p80)}`),
+      tile("Rango", `${fmt(v.neto.min, 0)}–${fmt(v.neto.max, 0)} mm`, "netos, del año más húmedo al más seco"),
+      tile("Merma media", `${fmt(v.merma.media * 100, 0)} %`, `peor año ${fmt(v.merma.max * 100, 0)} %`),
+    ].join("");
+    const td = x => `<td>${x}</td>`;
+    $("bl-anos-tabla").innerHTML = `<table><thead><tr><th>Año</th><th>Lluvia</th><th>ETc</th><th>Riego neto</th><th>Bruto</th><th>Días estrés</th><th>Merma</th></tr></thead><tbody>` +
+      v.filas.map(f => `<tr>${td(f.año)}${td(fmt(f.lluvia, 0))}${td(fmt(f.etc, 0))}${td(fmt(f.neto, 0))}${td(fmt(f.bruto, 0))}${td(fmt(f.estres, 0))}${td(`${fmt(f.merma * 100, 0)} %`)}</tr>`).join("") +
+      `</tbody></table><p class="nota">Todo en mm salvo días y merma.</p>`;
+    $("bl-anos-res").hidden = false;
+  } catch (e) { error("No se pudo comparar con otros años: " + e.message); } finally { cargando(""); }
+}
+
 /* ───────── Suelo de la parcela (paso 0) ───────── */
 
 const usaParcela = () => $("rg-suelo").value === "parcela" && !!E.suelo;
@@ -780,8 +888,6 @@ function pintarSuelo() {
 
 /* ───────── Diseño agronómico (paso 1) ───────── */
 
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const fechaCorta = f => `${Number(f.slice(8, 10))} ${MESES[Number(f.slice(5, 7)) - 1]} ${f.slice(0, 4)}`;
 
 const EA_TIPICA = { aspersion: 0.8, pivot: 0.85, goteo: 0.9 };
 
@@ -1164,6 +1270,9 @@ function conectar() {
   poblarBalance();
   poblarDiseno();
   $("su-buscar").addEventListener("click", buscarSuelo);
+  $("rg-viento-zona").addEventListener("click", vientoZona);
+  $("bl-semana").addEventListener("click", semanaRiego);
+  $("bl-anos").addEventListener("click", añosAnteriores);
   $("f-suelo").addEventListener("submit", ev => { ev.preventDefault(); calcularSuelo(); });
   $("dz-cultivo").addEventListener("change", camposDiseno);
   $("rg-tipo").addEventListener("change", camposDiseno);

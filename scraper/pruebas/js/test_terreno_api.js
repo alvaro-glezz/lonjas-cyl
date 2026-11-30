@@ -75,6 +75,24 @@ function tiff(cols, rows, vals, deflate = false) {
       const prop = /map\/(\w+)\.map/.exec(u.search)[1], v = { clay: 250, sand: 400, soc: 120, cfvo: 80 }[prop];
       return resp(200, "image/tiff", tiff(3, 3, [v, v, v, v, v, v, v, v, 0]));
     }
+    if (u.hostname === "archive-api.open-meteo.com" && u.searchParams.get("hourly")) {
+      // verano: de día 4 m/s del noroeste (sopla hacia el sureste), de noche 1,5 m/s
+      const time = [], v = [], d = [];
+      for (let k = 0; k < 92 * 24; k++) { const h = k % 24; time.push(`2025-06-01T${String(h).padStart(2, "0")}:00`); v.push(h >= 9 && h <= 19 ? 4 : 1.5); d.push(315); }
+      return resp(200, "application/json", JSON.stringify({ hourly: { time, wind_speed_10m: v, wind_direction_10m: d } }));
+    }
+    if (u.hostname === "api.open-meteo.com") return resp(200, "application/json", JSON.stringify({ latitude: 41.65, longitude: -4.72,
+      daily: { time: ["2026-11-29", "2026-11-30"], et0_fao_evapotranspiration: [1.1, 0.9], precipitation_sum: [0, 4.2], wind_speed_10m_max: [3.33, 7] } }));
+    if (u.hostname === "servicio.mapa.gob.es") {
+      if (u.pathname.endsWith("/cifrarCadena")) return resp(200, "application/json", JSON.stringify("CIFRADO" + u.searchParams.get("cadena").length));
+      if (u.pathname.endsWith("/obtenerToken")) return resp(200, "application/json", JSON.stringify("tok123"));
+      if (u.pathname.endsWith("/Info/ESTACIONES")) return resp(200, "application/json", JSON.stringify({ datos: [
+        { Estacion: "Valladolid", Codigo: "VA01", Longitud: "044300000W", Latitud: "413900000N", Altitud: 690 },
+        { Estacion: "Lejana", Codigo: "SO01", Longitud: "022800000W", Latitud: "414600000N" }], MensajeRespuesta: null }));
+      if (u.pathname.endsWith("/Datos/Diarios/ESTACION")) return resp(200, "application/json", JSON.stringify({ datos: [
+        { Fecha: "2025-06-01T00:00:00", EtPMon: 5.5, Precipitacion: 0 }, { Fecha: "2025-06-02T00:00:00", EtPMon: 6.1, Precipitacion: 2.4 },
+        { Fecha: "2025-06-03T00:00:00", EtPMon: 6.4, Precipitacion: 0 }], MensajeRespuesta: null }));
+    }
     if (u.hostname === "archive-api.open-meteo.com") return resp(200, "application/json", JSON.stringify({ latitude: 41.65, longitude: -4.72,
       daily: { time: ["2025-06-01", "2025-06-02", "2025-06-03"], et0_fao_evapotranspiration: [5.12, null, 6.3], precipitation_sum: [0, 12.4, -3] } }));
     throw new Error("host inesperado " + u.hostname);
@@ -118,6 +136,28 @@ function tiff(cols, rows, vals, deflate = false) {
   assert.deepStrictEqual(T.rangoAños(20, new Date(Date.UTC(2026, 10, 30))), ["2006-01-01", "2025-12-31"]);
   assert.deepStrictEqual(T.rangoAños(3, new Date(Date.UTC(2026, 0, 3))), ["2022-01-01", "2024-12-31"], "a primeros de enero el año pasado aún no está completo");
   assert.strictEqual(T.rangoAños("2.5"), null);
+  /* Viento de verano y previsión */
+  x = await llamar({ accion: "viento", lon: "-4.72", lat: "41.65" });
+  assert.strictEqual(x.s, 200);
+  assert.strictEqual(x.j.dia.mediana, 3); assert.strictEqual(x.j.noche.mediana, 1.1, "1,5 m/s a 10 m ≈ 1,1 a 2 m");
+  assert.strictEqual(x.j.hacia, 135, "del noroeste → hacia el sureste");
+  x = await llamar({ accion: "prevision", lon: "-4.72", lat: "41.65" });
+  assert.strictEqual(x.s, 200); assert.deepStrictEqual(x.j.vientoMax, [3.3, 7]); assert.deepStrictEqual(x.j.lluvia, [0, 4.2]);
+  assert.strictEqual(pedidas.at(-1).searchParams.get("past_days"), "10");
+  /* SiAR: solo con credenciales en el entorno; estación a ≤ 30 km; días sin dato → hueco */
+  process.env.SIAR_USUARIO = "00000000T"; process.env.SIAR_CONTRASENA = "x";
+  x = await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2025-06-01", hasta: "2025-06-03" });
+  assert.strictEqual(x.s, 200); assert.match(x.j.fuente, /SiAR, estación Valladolid \(VA01\)/);
+  assert.deepStrictEqual(x.j.et0, [5.5, 6.1, 6.4]); assert.deepStrictEqual(x.j.lluvia, [0, 2.4, 0]);
+  assert.ok(pedidas.some(p => p.pathname.endsWith("/Datos/Diarios/ESTACION") && p.searchParams.get("Id") === "VA01" && p.searchParams.get("DatosCalculados") === "true"));
+  x = await llamar({ accion: "clima", lon: "-4.72", lat: "41.65", desde: "2025-06-01", hasta: "2025-06-10" });
+  assert.match(x.j.fuente, /Open-Meteo/, "la estación tiene demasiados huecos → Open-Meteo");
+  x = await llamar({ accion: "clima", lon: "-6.5", lat: "42.6", desde: "2025-06-01", hasta: "2025-06-03" });
+  assert.match(x.j.fuente, /Open-Meteo/, "ninguna estación a menos de 30 km");
+  delete process.env.SIAR_USUARIO; delete process.env.SIAR_CONTRASENA;
+  assert.ok(Math.abs(T.dmsADecimal("391520000N") - (39 + 15 / 60 + 20 / 3600)) < 1e-12 && Math.abs(T.dmsADecimal("015512000W") + (1 + 55 / 60 + 12 / 3600)) < 1e-12);
+  assert.ok(Number.isNaN(T.dmsADecimal("4130N")));
+
   /* Suelo: SoilGrids en su proyección nativa; celdas a 0 = sin dato */
   x = await llamar({ accion: "suelo", lon: "-4.72", lat: "41.65" });
   assert.strictEqual(x.s, 200); assert.strictEqual(x.j.disponible, true); assert.strictEqual(x.j.capas.length, 5);
@@ -156,7 +196,7 @@ function tiff(cols, rows, vals, deflate = false) {
     });
     assert.strictEqual(r2, 401, otra);
   }
-  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org"].includes(u.hostname)));
+  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org", "api.open-meteo.com", "servicio.mapa.gob.es"].includes(u.hostname)));
   assert.ok(pedidas.every(u => !String(u).includes("c".repeat(16))));    // la contraseña nunca sale hacia fuera
   console.log("terreno: todo bien");
 })().catch(e => { console.error(e); process.exit(1); });

@@ -9,6 +9,9 @@
                                                          ET0 FAO-56 y lluvia diarias (Open-Meteo, reanálisis ERA5)
      GET ?accion=historico&lon=-4.72&lat=41.65&anos=20    Lo mismo para los últimos años completos (diseño con año seco)
      GET ?accion=suelo&lon=-4.72&lat=41.65                 Textura, materia orgánica y piedras por capas (SoilGrids)
+     GET ?accion=viento&lon=-4.72&lat=41.65                Viento de verano de día y de noche (3 últimos veranos)
+     GET ?accion=prevision&lon=-4.72&lat=41.65             ET0, lluvia y viento: 10 días pasados y 7 de previsión
+     Clima e histórico usan el SiAR (estación a ≤ 30 km) si hay SIAR_USUARIO y SIAR_CONTRASENA en Vercel.
    Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
 const crypto = require("crypto");
 const T = require("./_terreno");
@@ -16,8 +19,59 @@ const T = require("./_terreno");
 const SIGPAC = "https://sigpac-hubcloud.es/servicioconsultassigpac/query";
 const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
 const WMS_PNOA = "https://www.ign.es/wms-inspire/pnoa-ma";
-const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org"]);
+const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org", "api.open-meteo.com", "servicio.mapa.gob.es"]);
 const CLIMA = "https://archive-api.open-meteo.com/v1/archive";
+const PREVISION = "https://api.open-meteo.com/v1/forecast";
+const SIAR = "https://servicio.mapa.gob.es/siarapi/API/V1";
+
+/* SiAR: solo si el dueño pone SIAR_USUARIO (NIF) y SIAR_CONTRASENA en Vercel. Token y estaciones se guardan mientras
+   la función siga viva. Cualquier fallo → se sigue con Open-Meteo. */
+const siarCache = { token: null, caduca: 0, estaciones: null };
+async function siarJson(url, ms = 12000) {
+  const r = await traer(url, ms);
+  if (!r.ok) throw new Error(`SiAR respondió ${r.estado}`);
+  const j = JSON.parse(r.buf.toString("utf8"));
+  if (j && j.MensajeRespuesta && !j.datos) throw new Error(`SiAR: ${String(j.MensajeRespuesta).slice(0, 120)}`);
+  return j;
+}
+async function siarToken() {
+  if (siarCache.token && Date.now() < siarCache.caduca) return siarCache.token;
+  const usuario = process.env.SIAR_USUARIO, clave = process.env.SIAR_CONTRASENA;
+  if (!usuario || !clave) return null;
+  const cifrar = async t => { const j = await siarJson(`${SIAR}/Autenticacion/cifrarCadena?cadena=${encodeURIComponent(t)}`); return typeof j === "string" ? j : j.datos || j.cadena || j; };
+  const u = await cifrar(usuario), c = await cifrar(clave);
+  const j = await siarJson(`${SIAR}/Autenticacion/obtenerToken?Usuario=${encodeURIComponent(u)}&Password=${encodeURIComponent(c)}`);
+  const token = typeof j === "string" ? j : j.datos || j.token;
+  if (!token || typeof token !== "string") throw new Error("SiAR no dio token");
+  siarCache.token = token; siarCache.caduca = Date.now() + 50 * 60 * 1000;
+  return token;
+}
+/** Clima diario del SiAR para el punto, o null si no está configurado o no hay estación cerca. */
+async function climaSiar(lon, lat, desde, hasta) {
+  const token = await siarToken();
+  if (!token) return null;
+  if (!siarCache.estaciones) siarCache.estaciones = (await siarJson(`${SIAR}/Info/ESTACIONES?token=${encodeURIComponent(token)}`)).datos || [];
+  const est = T.estacionCercana(siarCache.estaciones, lon, lat, 30);
+  if (!est) return null;
+  const j = await siarJson(`${SIAR}/Datos/Diarios/ESTACION?token=${encodeURIComponent(token)}&Id=${encodeURIComponent(est.codigo)}&FechaInicial=${desde}&FechaFinal=${hasta}&DatosCalculados=true`, 20000);
+  const datos = T.normalizarSiar(j.datos, desde, hasta);
+  const huecos = datos.et0.filter(v => v == null).length;
+  if (huecos > datos.fechas.length * 0.2) return null;                       // estación con demasiados huecos: mejor Open-Meteo
+  return { ...datos, fuente: `SiAR, estación ${est.nombre} (${est.codigo}) a ${est.km.toFixed(0)} km`, estacion: est };
+}
+/** Clima diario: SiAR si se puede; si no, Open-Meteo (archivo ERA5). */
+async function climaDiario(lon, lat, desde, hasta) {
+  let aviso = "";
+  try { const s = await climaSiar(lon, lat, desde, hasta); if (s) return s; } catch (e) { aviso = `SiAR no disponible (${e.message}); `; }
+  const p = new URLSearchParams({ latitude: lat.toFixed(4), longitude: lon.toFixed(4), start_date: desde, end_date: hasta,
+    daily: "et0_fao_evapotranspiration,precipitation_sum", timezone: "Europe/Madrid" });
+  const r = await traer(`${CLIMA}?${p}`, 20000);
+  let datos;
+  try { datos = JSON.parse(r.buf.toString("utf8")); } catch { throw new Error("Open-Meteo devolvió algo que no es JSON"); }
+  if (!r.ok) throw new Error(`Open-Meteo respondió ${r.estado}${datos && datos.reason ? `: ${String(datos.reason).slice(0, 120)}` : ""}`);
+  const n = T.normalizarClima(datos);
+  return aviso ? { ...n, fuente: aviso + n.fuente } : n;
+}
 const COBERTURAS = [["Elevacion4258_5", "MDT05 (IGN, 5 m, LiDAR PNOA)"], ["Elevacion4258_25", "MDT25 (IGN, 25 m)"]];
 const FORMATOS = ["application/asc", "ArcGrid", "GEOTIFFINT16"];   // comprobado 29-11-2026: asc da decímetros; INT16 solo metros enteros
 let formatoBueno = null;                              // se recuerda mientras la función siga caliente
@@ -171,27 +225,41 @@ async function manejador(req, res) {
       const lon = Number(q.lon), lat = Number(q.lat), rango = T.rangoAños(q.anos);
       if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
       if (!rango) return res.status(400).json({ error: "Número de años no válido (3–30)" });
-      const p = new URLSearchParams({ latitude: lat.toFixed(3), longitude: lon.toFixed(3), start_date: rango[0], end_date: rango[1],
-        daily: "et0_fao_evapotranspiration,precipitation_sum", timezone: "Europe/Madrid" });
-      const r = await traer(`${CLIMA}?${p}`, 20000);
-      let datos;
-      try { datos = JSON.parse(r.buf.toString("utf8")); } catch { throw new Error("Open-Meteo devolvió algo que no es JSON"); }
-      if (!r.ok) throw new Error(`Open-Meteo respondió ${r.estado}${datos && datos.reason ? `: ${String(datos.reason).slice(0, 120)}` : ""}`);
       res.setHeader("Cache-Control", "private, max-age=604800");
-      return res.status(200).json(T.normalizarClima(datos));
+      return res.status(200).json(await climaDiario(lon, lat, rango[0], rango[1]));
     }
     if (q.accion === "clima") {
       const lon = Number(q.lon), lat = Number(q.lat), fechas = T.leerFechas(q.desde, q.hasta);
       if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
       if (!fechas) return res.status(400).json({ error: "Fechas no válidas (AAAA-MM-DD, desde 1950, máximo 400 días)" });
-      const p = new URLSearchParams({ latitude: lat.toFixed(4), longitude: lon.toFixed(4), start_date: fechas[0], end_date: fechas[1],
-        daily: "et0_fao_evapotranspiration,precipitation_sum", timezone: "Europe/Madrid" });
-      const r = await traer(`${CLIMA}?${p}`, 12000);
+      res.setHeader("Cache-Control", "private, max-age=21600");
+      return res.status(200).json(await climaDiario(lon, lat, fechas[0], fechas[1]));
+    }
+    if (q.accion === "viento") {
+      const lon = Number(q.lon), lat = Number(q.lat);
+      if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
+      const ultimo = new Date().getUTCFullYear() - 1;
+      const series = await Promise.all([ultimo - 2, ultimo - 1, ultimo].map(async año => {
+        const p = new URLSearchParams({ latitude: lat.toFixed(3), longitude: lon.toFixed(3), start_date: `${año}-06-01`, end_date: `${año}-08-31`,
+          hourly: "wind_speed_10m,wind_direction_10m", wind_speed_unit: "ms", timezone: "Europe/Madrid" });
+        const r = await traer(`${CLIMA}?${p}`, 15000);
+        if (!r.ok) throw new Error(`Open-Meteo respondió ${r.estado}`);
+        return JSON.parse(r.buf.toString("utf8"));
+      }));
+      res.setHeader("Cache-Control", "private, max-age=604800");
+      return res.status(200).json({ ...T.resumenViento(series), periodo: `junio–agosto ${ultimo - 2}–${ultimo}`, fuente: "Open-Meteo (ERA5), viento a 10 m pasado a 2 m" });
+    }
+    if (q.accion === "prevision") {
+      const lon = Number(q.lon), lat = Number(q.lat);
+      if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
+      const p = new URLSearchParams({ latitude: lat.toFixed(4), longitude: lon.toFixed(4), past_days: "10", forecast_days: "7",
+        daily: "et0_fao_evapotranspiration,precipitation_sum,wind_speed_10m_max", wind_speed_unit: "ms", timezone: "Europe/Madrid" });
+      const r = await traer(`${PREVISION}?${p}`, 12000);
       let datos;
       try { datos = JSON.parse(r.buf.toString("utf8")); } catch { throw new Error("Open-Meteo devolvió algo que no es JSON"); }
-      if (!r.ok) throw new Error(`Open-Meteo respondió ${r.estado}${datos && datos.reason ? `: ${String(datos.reason).slice(0, 120)}` : ""}`);
-      res.setHeader("Cache-Control", "private, max-age=21600");
-      return res.status(200).json(T.normalizarClima(datos));
+      if (!r.ok) throw new Error(`Open-Meteo respondió ${r.estado}`);
+      res.setHeader("Cache-Control", "private, max-age=3600");
+      return res.status(200).json(T.normalizarPrevision(datos));
     }
     return res.status(400).json({ error: "Acción desconocida" });
   } catch (e) {
