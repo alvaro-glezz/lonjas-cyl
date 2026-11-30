@@ -256,7 +256,8 @@ async function analizar(forzarSimulado = false) {
     const nivel = $("r-nivel");
     nivel.min = stats.min.toFixed(1); nivel.max = stats.max.toFixed(1); nivel.value = (stats.min + stats.desnivel * 0.15).toFixed(1);
     quitarRiego();
-    if (!E.toma || !G.dentro(E.toma, E.anillo)) ponerToma(tomaPorDefecto()); else ponerToma(E.toma);
+    if ($("rg-tipo").value === "pivot") ajustarPivot();
+    else if (!E.toma || !G.dentro(E.toma, E.anillo)) ponerToma(tomaPorDefecto()); else ponerToma(E.toma);
     pintarCapas(); pintarPanel();
     $("b-3d").disabled = false;
   } catch (e) {
@@ -387,10 +388,12 @@ async function abrir3d(conRiego = false) {
     cerrarVisor();
     let riego = null;
     if (conRiego && E.riego) {
-      const suelo = RG.SUELOS[$("rg-suelo").value];
+      const suelo = E.riego.cfg.suelo;                    // el de la simulación, aunque luego se haya cambiado el formulario
       riego = { ...RG.aRejilla(E.riego, a.rejilla, suelo.infil, a.masc), goteo: E.riego.tipo === "goteo" };
+      if (E.riego.tipo === "pivot") riego.pivot = { centro: E.riego.cfg.toma, L: E.riego.L, R: E.riego.R,
+        desde: E.riego.cfg.sectorDesde, hasta: E.riego.cfg.sectorHasta };
     }
-    E.modo3d = riego ? (riego.goteo ? "goteo" : "aspersion") : "lluvia";
+    E.modo3d = riego ? E.riego.tipo : "lluvia";
     E.visor = crearVisor($("visor-lienzo"), { rejilla: a.rejilla, h: a.h, masc: a.masc, textura: lienzo, riego });
     $("r-exag").value = String(Math.round(E.visor.exageracion * 2) / 2); $("o-exag").textContent = `${fmt(E.visor.exageracion)}×`;
     E.visor.intensidad = $("r-intensidad").value; E.visor.velocidad = $("r-velocidad").value;
@@ -424,7 +427,8 @@ function marcarLluvia(on) {
 /* ───────── Simulador de riego ───────── */
 
 const fmtH = h => !Number.isFinite(h) ? "—" : h < 1 ? `${Math.round(h * 60)} min` : `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, "0")} min`;
-const DEFECTOS = { aspersion: { presion: 3.8, regulador: false, lmax: 108, entrada: "alto" }, goteo: { presion: 1.5, regulador: true, lmax: 100, entrada: "alto" } };
+const DEFECTOS = { aspersion: { presion: 3.8, regulador: false, lmax: 108, entrada: "alto" }, goteo: { presion: 1.5, regulador: true, lmax: 100, entrada: "alto" },
+  pivot: { presion: 2.0, regulador: true, lmax: 100, entrada: "alto" } };
 
 function poblarRiego() {
   const llenar = (id, obj, def) => { const sel = $(id); sel.replaceChildren(...Object.entries(obj).map(([k, v]) => new Option(v.nombre, k, k === def, k === def))); };
@@ -432,14 +436,21 @@ function poblarRiego() {
   llenar("rg-gotero", RG.GOTEROS, "pc22");
   llenar("rg-tubo-asp", RG.TUBOS.aspersion, "pe50");
   llenar("rg-tubo-got", RG.TUBOS.goteo, "g16");
+  llenar("rg-emisor-piv", RG.EMISORES_PIVOT, "rotator");
+  llenar("rg-tubo-piv", RG.TUBOS_PIVOT, "t8");
   $("rg-suelo").replaceChildren(...Object.entries(RG.SUELOS).map(([k, v]) => new Option(`${v.nombre} (≈ ${v.infil} mm/h)`, k, k === "franco", k === "franco")));
   cambiarTipoRiego();
 }
 
 function cambiarTipoRiego() {
   const tipo = $("rg-tipo").value, d = DEFECTOS[tipo];
-  $("rg-asp").hidden = tipo !== "aspersion"; $("rg-got").hidden = tipo !== "goteo";
+  $("rg-asp").hidden = tipo !== "aspersion"; $("rg-got").hidden = tipo !== "goteo"; $("rg-piv").hidden = tipo !== "pivot";
+  document.querySelectorAll(".solo-lineas").forEach(el => { el.hidden = tipo === "pivot"; });
+  $("rg-regulador-txt").textContent = tipo === "pivot" ? "Reguladores en los emisores" : "Regulador en cada lateral";
+  $("rg-toma").textContent = tipo === "pivot" ? "⊕ Mover pivot" : "⊕ Mover toma";
   $("rg-presion").value = d.presion; $("rg-regulador").checked = d.regulador; $("rg-lmax").value = d.lmax; $("rg-entrada").value = d.entrada;
+  if (tipo === "pivot" && E.analisis) ajustarPivot();
+  actualizarTomaTxt();
   quitarRiego();
 }
 
@@ -465,7 +476,25 @@ function ponerToma(p) {
 function actualizarTomaTxt() {
   if (!E.analisis || !E.toma) return;
   const ctx = RG.crearContexto(E.analisis.rejilla, E.analisis.h, E.toma);
-  $("rg-toma-txt").textContent = `Toma a ${fmt(ctx.cota(E.toma[0], E.toma[1]))} m (marcador azul)`;
+  const que = $("rg-tipo").value === "pivot" ? "Punto pivot" : "Toma";
+  $("rg-toma-txt").textContent = `${que} a ${fmt(ctx.cota(E.toma[0], E.toma[1]))} m (marcador azul)`;
+}
+
+/** Pone el pivot donde cabe el círculo más grande y ajusta el brazo para no regar fuera. */
+function ajustarPivot() {
+  const { rejilla, h } = E.analisis, mc = RG.mejorCentro(E.anillo, rejilla, h);
+  const em = RG.EMISORES_PIVOT[$("rg-emisor-piv").value], canon = $("rg-canon").checked ? 18 : 0;
+  const L = Math.floor(mc.distancia - canon - em.radio * 0.5);
+  if (L < 50) { error("El recinto es demasiado estrecho para un pivot (cabe un brazo de menos de 50 m)."); return; }
+  error("");
+  const Lf = Math.min(800, L), Rr = Lf + canon + em.radio * 0.5;
+  $("rg-long").value = Lf;
+  $("rg-tubo-piv").value = RG.tuboPivotPara(Number($("rg-qesp").value || 1) * Math.PI * Rr * Rr / 1e4 * 3.6);
+  ponerToma(mc.centro);
+  try {                                                // presión necesaria en el punto pivot con este relieve
+    const prueba = RG.simularPivot(E.anillo, rejilla, h, E.analisis.pend, leerConfigRiego());
+    $("rg-presion").value = Math.min(8, Math.ceil(prueba.metricas.presionNecesaria * 10) / 10);
+  } catch { /* si el formulario tiene algún valor no válido se deja la presión como está */ }
 }
 
 function leerNumero(id, min, max, nombre) {
@@ -485,6 +514,13 @@ function leerConfigRiego() {
     sepLaterales: leerNumero("rg-sl", 6, 40, "Separación entre laterales"), sepAspersores: leerNumero("rg-se", 6, 40, "Separación entre aspersores"),
     tresbolillo: $("rg-disp").value === "tres", tubo: RG.TUBOS.aspersion[$("rg-tubo-asp").value],
     viento: leerNumero("rg-viento", 0, 12, "Viento"), vientoHacia: Number($("rg-viento-dir").value), nocturno: $("rg-horario").value === "noche" };
+  if (tipo === "pivot") {
+    const a = leerNumero("rg-sec-a", 0, 359, "Sector desde"), b = leerNumero("rg-sec-b", 0, 359, "Sector hasta");
+    return { tipo, ...comun, emisor: RG.EMISORES_PIVOT[$("rg-emisor-piv").value], longitud: leerNumero("rg-long", 50, 900, "Longitud del brazo"),
+      canon: $("rg-canon").checked, sectorDesde: a, sectorHasta: b, caudalEsp: leerNumero("rg-qesp", 0.3, 2.5, "Caudal por hectárea"),
+      velocidad: leerNumero("rg-vel", 0.5, 5, "Velocidad de la última torre"), temporizador: leerNumero("rg-temp", 5, 100, "Temporizador"),
+      tubo: RG.TUBOS_PIVOT[$("rg-tubo-piv").value], viento: leerNumero("rg-pviento", 0, 12, "Viento"), nocturno: $("rg-phorario").value === "noche" };
+  }
   return { tipo, ...comun, gotero: RG.GOTEROS[$("rg-gotero").value], sepLineas: leerNumero("rg-sll", 0.2, 10, "Separación entre líneas"),
     sepGoteros: leerNumero("rg-sg", 0.1, 5, "Separación entre goteros"), tubo: RG.TUBOS.goteo[$("rg-tubo-got").value], porPlanta: leerNumero("rg-porplanta", 1, 12, "Goteros por planta") };
 }
@@ -498,7 +534,9 @@ function simularRiego() {
   setTimeout(() => {                                   // deja pintar el aviso de carga antes del cálculo
     try {
       const { rejilla, h } = E.analisis;
-      E.riego = cfg.tipo === "aspersion" ? RG.simularAspersion(E.anillo, rejilla, h, cfg) : RG.simularGoteo(E.anillo, rejilla, h, cfg);
+      E.riego = cfg.tipo === "aspersion" ? RG.simularAspersion(E.anillo, rejilla, h, cfg)
+        : cfg.tipo === "pivot" ? RG.simularPivot(E.anillo, rejilla, h, E.analisis.pend, cfg)
+        : RG.simularGoteo(E.anillo, rejilla, h, cfg);
       E.riego.cfg = cfg;
       pintarRiego();
     } catch (e) {
@@ -527,6 +565,7 @@ function colorAgua(t) {
 function pintarRiego() {
   const r = E.riego, m = r.metricas, cfg = r.cfg;
   capaRiego.clearLayers();
+  if (E.color !== "no") document.querySelector('[data-color="no"]').click();   // el color de elevación confunde bajo el riego
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
   const pct = v => `${fmt(v, 0)} %`, bar = v => fmt(v, 2);
   let filas, maxLeyenda, nota;
@@ -546,10 +585,42 @@ function pintarRiego() {
         .bindTooltip(`${bar(s.H / RG.BAR)} bar · ${fmt(s.q, 0)} l/h · alcance ${fmt(s.R)} m`).addTo(capaRiego);
     }
     filas = [tile("Aspersores", fmt(m.n, 0), `${m.tramos} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, "todo a la vez"),
-      tile("Pluviometría", `${fmt(m.pluviometria, 1)} mm/h`, `suelo ≈ ${m.infil} mm/h`), tile("Uniformidad CU", pct(m.cu), m.interior ? "interior de la parcela" : "toda la parcela"),
+      tile("Pluviometría neta", `${fmt(m.pluviometria, 1)} mm/h`, `suelo ≈ ${m.infil} mm/h`), tile("Uniformidad CU", pct(m.cu), m.interior ? "interior de la parcela" : "toda la parcela"),
       tile("Presión", `${bar(m.presionMin)}–${bar(m.presionMax)} bar`, `media ${bar(m.presionMedia)}`), tile("Cuarto más seco (DU)", pct(m.du)),
       tile(`Tiempo para ${fmt(cfg.dosis, 0)} mm`, fmtH(m.tiempo)), tile("Evaporación y arrastre", pct(m.pea), cfg.nocturno ? "riego nocturno" : "riego diurno")];
     nota = `Puntos: aspersores (verde ±10 % de ${fmt(asp.pn, 1)} bar, naranja más desviados, rojo fuera de ${fmt(asp.pmin, 1)}–${fmt(asp.pmax, 1)} bar). El color de fondo es el agua que llega a cada punto. Los bordes llevarían aspersores sectoriales, que no se simulan. El caudal total supone regar toda la zona a la vez: en la realidad se divide en sectores.`;
+  } else if (r.tipo === "pivot") {
+    const g = r.malla, c = document.createElement("canvas");
+    c.width = g.nx; c.height = g.ny;
+    const ctx2 = c.getContext("2d"), img = ctx2.createImageData(g.nx, g.ny);
+    maxLeyenda = Math.max(1, m.dosisVuelta * 1.2);
+    for (let k = 0; k < g.lamina.length; k++) {
+      const cl = g.dentro[k];
+      if (cl === 1) {
+        const base = colorAgua(g.lamina[k] / maxLeyenda), e2 = Math.min(1, g.escorre[k] * 2.5);
+        img.data.set([...base.map((v, i) => Math.round(v * (1 - e2) + [214, 40, 40][i] * e2)), 230], k * 4);
+      } else if (cl === 2) img.data.set([244, 162, 97, 200], k * 4);
+      else if (cl === 3) img.data.set([150, 150, 150, 215], k * 4);
+    }
+    ctx2.putImageData(img, 0, 0);
+    const nw = r.ctx.aGeo([g.x0, g.y1]), se = r.ctx.aGeo([g.x0 + g.nx * g.celda, g.y1 - g.ny * g.celda]);
+    L.imageOverlay(c.toDataURL(), [[se[1], nw[0]], [nw[1], se[0]]], { opacity: 0.8, interactive: false }).addTo(capaRiego);
+    const centro = [cfg.toma[1], cfg.toma[0]];
+    L.circle(centro, { radius: r.R, color: "#1f6fb5", weight: 2, fill: false, interactive: false }).addTo(capaRiego);
+    r.torres.forEach(rt => L.circle(centro, { radius: rt, color: "#fff", weight: 1, opacity: 0.7, dashArray: "4 6", fill: false, interactive: false }).addTo(capaRiego));
+    const ang = (cfg.sectorDesde === cfg.sectorHasta ? 0 : cfg.sectorDesde) * Math.PI / 180;
+    const fin = r.ctx.aGeo([r.L * Math.sin(ang), r.L * Math.cos(ang)]);
+    L.polyline([centro, [fin[1], fin[0]]], { color: "#1f6fb5", weight: 4, interactive: false }).addTo(capaRiego);
+    const pctRec = m.recinto ? m.dentro / m.recinto * 100 : 0, horas = fmtH(m.tiempoVuelta);
+    const para = m.vueltasPara <= 1 ? `temporizador al ${fmt(m.temporizadorPara, 0)} %` : `${fmt(Math.ceil(m.vueltasPara), 0)} vueltas al ${fmt(cfg.temporizador, 0)} %`;
+    filas = [tile("Regado del recinto", `${fmt(m.dentro, 1)} ha`, `${fmt(pctRec, 0)} % del recinto`), tile("Sin regar", `${fmt(m.sinRegar, 1)} ha`, "esquinas (gris)"),
+      tile("Caudal", `${fmt(m.caudal, 0)} m³/h`, `${fmt(m.caudalEsp, 2)} l/s·ha`), tile("Vuelta", horas, `extremo a ${fmt(m.velocidadExtremo, 2)} m/min`),
+      tile("Dosis por vuelta", `${fmt(m.dosisNeta, 1)} mm`, `bruta ${fmt(m.dosisVuelta, 1)} mm`), tile("Pluviometría pico", `${fmt(m.pluvPico, 0)} mm/h`, "en el extremo"),
+      tile("Escorrentía estimada", pct(m.escorrentia * 100), `${fmt(m.escorrentiaExterior * 100, 0)} % en el tercio exterior`), tile("Uniformidad CU", pct(m.cu), `por presión ${fmt(m.cuPresion, 0)} %`),
+      tile("Presión emisores", Number.isFinite(m.presionMin) ? `${bar(m.presionMin)}–${bar(m.presionMax)} bar` : "—", `necesaria en el pivot ≈ ${bar(m.presionNecesaria)} bar`), tile("Torres", fmt(m.torres, 0), `pendiente máx. ${fmt(m.pendMaxRodada, 0)} %`),
+      tile(`Para ${fmt(cfg.dosis, 0)} mm`, para), tile("Fuera del recinto", `${fmt(m.fuera, 1)} ha`, "naranja")];
+    nota = "Color de fondo: agua por vuelta; en rojo, donde parte del agua escurre porque llueve más rápido de lo que el suelo infiltra. Gris: recinto sin regar. Naranja: riego fuera del recinto. Círculos discontinuos: rodadas de las torres." +
+      (cfg.sectorDesde !== cfg.sectorHasta ? " En sector, la «vuelta» es una pasada del sector." : "");
   } else {
     maxLeyenda = null;
     const qref = m.qmed, paso = Math.max(1, Math.ceil(r.tramos.length / 2500));
@@ -580,7 +651,8 @@ function pintarRiego() {
   $("rg-leyenda").hidden = !maxLeyenda;
   if (maxLeyenda) {
     $("rg-leyenda-barra").style.background = `linear-gradient(90deg, ${RAMPA_AGUA.map(([t, c]) => `rgb(${c}) ${t * 100}%`).join(", ")})`;
-    $("rg-leyenda-min").textContent = "0 mm/h"; $("rg-leyenda-max").textContent = `${fmt(maxLeyenda, 1)} mm/h`;
+    const ud = r.tipo === "pivot" ? "mm" : "mm/h";
+    $("rg-leyenda-min").textContent = `0 ${ud}`; $("rg-leyenda-max").textContent = `${fmt(maxLeyenda, 1)} ${ud}`;
   }
   $("rg-nota").textContent = nota;
   $("rg-res").hidden = false;
@@ -642,7 +714,7 @@ function conectar() {
     if (E.modo === "dibujo" && ev.key === "Escape") cancelarDibujo();
     else if (E.modo === "dibujo" && ev.key === "Enter") terminarDibujo();
     else if (E.modo === "dibujo" && (ev.key === "Backspace" || (ev.key === "z" && (ev.ctrlKey || ev.metaKey)))) { ev.preventDefault(); E.borrador.pop(); pintarBorrador(); }
-    else if (E.modo === "sigpac" && ev.key === "Escape") { ponerModo("nada"); estado(""); }
+    else if ((E.modo === "sigpac" || E.modo === "toma") && ev.key === "Escape") { ponerModo("nada"); estado(""); }
   });
   window.addEventListener("pagehide", cerrarVisor);
   poblarRiego();
@@ -652,6 +724,7 @@ function conectar() {
   $("rg-ang").addEventListener("input", () => { $("rg-ang-o").textContent = `${$("rg-ang").value}°`; });
   $("rg-3d").addEventListener("click", () => abrir3d(true));
   $("rg-quitar").addEventListener("click", quitarRiego);
+  $("rg-ajustar").addEventListener("click", () => { if (E.analisis) { ajustarPivot(); if (E.riego) simularRiego(); } });
 }
 
 conectar();

@@ -114,13 +114,13 @@
 
 
     <section class="caja" id="riego" hidden>
-      <div class="caja-cab"><h2>Simular riego</h2><span class="t-chip">Fase 1</span></div>
+      <div class="caja-cab"><h2>Simular riego</h2><span class="t-chip">Fase 2</span></div>
       <form id="f-riego" class="t-form" novalidate>
         <label class="t-campo t-ancho2">Sistema
           <select id="rg-tipo">
             <option value="aspersion">Aspersión en cobertura</option>
             <option value="goteo">Goteo</option>
-            <option disabled>Pivot (próximamente)</option>
+            <option value="pivot">Pivot</option>
             <option disabled>Microaspersión (próximamente)</option>
             <option disabled>Surcos o inundación (próximamente)</option>
           </select></label>
@@ -144,12 +144,28 @@
           <label class="t-campo">Goteros por planta <input id="rg-porplanta" type="number" min="1" max="12" step="1" value="1"></label>
         </fieldset>
 
+        <fieldset id="rg-piv" class="t-grupo-campos" hidden>
+          <label class="t-campo t-ancho2">Emisores <select id="rg-emisor-piv"></select></label>
+          <label class="t-campo">Longitud del brazo (m) <input id="rg-long" type="number" min="50" max="900" step="1" value="300"></label>
+          <label class="t-campo">Tubería <select id="rg-tubo-piv"></select></label>
+          <div class="t-ancho2 t-fila"><button type="button" class="sec" id="rg-ajustar">Ajustar al recinto</button><span class="nota">pone el pivot donde cabe el círculo más grande</span></div>
+          <label class="t-check t-campo t-ancho2"><input type="checkbox" id="rg-canon"> Cañón final (+18 m de alcance)</label>
+          <label class="t-campo">Sector desde (°) <input id="rg-sec-a" type="number" min="0" max="359" step="1" value="0"></label>
+          <label class="t-campo">hasta (°) <input id="rg-sec-b" type="number" min="0" max="359" step="1" value="0"></label>
+          <p class="nota t-ancho2">Rumbos de brújula (0 = norte, 90 = este), en sentido horario. Iguales = círculo completo.</p>
+          <label class="t-campo">Caudal (l/s por ha) <input id="rg-qesp" type="number" min="0.3" max="2.5" step="0.05" value="1"></label>
+          <label class="t-campo">Velocidad última torre (m/min) <input id="rg-vel" type="number" min="0.5" max="5" step="0.1" value="2.7"></label>
+          <label class="t-campo">Temporizador (%) <input id="rg-temp" type="number" min="5" max="100" step="5" value="50"></label>
+          <label class="t-campo">Viento (m/s) <input id="rg-pviento" type="number" min="0" max="12" step="0.5" value="2"></label>
+          <label class="t-campo">Horario <select id="rg-phorario"><option value="noche">Noche</option><option value="dia">Día</option></select></label>
+        </fieldset>
+
         <fieldset class="t-grupo-campos">
           <label class="t-campo">Presión (bar) <input id="rg-presion" type="number" min="0.3" max="8" step="0.1" value="3.8"></label>
-          <label class="t-check t-campo"><input type="checkbox" id="rg-regulador"> Regulador en cada lateral</label>
-          <label class="t-campo">Lateral máx. (m) <input id="rg-lmax" type="number" min="10" max="400" step="1" value="108"></label>
-          <label class="t-campo">Entra el agua por <select id="rg-entrada"><option value="alto">el extremo alto</option><option value="bajo">el extremo bajo</option><option value="centro">el centro</option></select></label>
-          <label class="t-campo t-ancho2">Orientación de las líneas (0° = este–oeste, 90° = norte–sur) <output id="rg-ang-o">0°</output><input id="rg-ang" type="range" min="0" max="179" step="1" value="0"></label>
+          <label class="t-check t-campo"><input type="checkbox" id="rg-regulador"> <span id="rg-regulador-txt">Regulador en cada lateral</span></label>
+          <label class="t-campo solo-lineas">Lateral máx. (m) <input id="rg-lmax" type="number" min="10" max="400" step="1" value="108"></label>
+          <label class="t-campo solo-lineas">Entra el agua por <select id="rg-entrada"><option value="alto">el extremo alto</option><option value="bajo">el extremo bajo</option><option value="centro">el centro</option></select></label>
+          <label class="t-campo t-ancho2 solo-lineas">Orientación de las líneas (0° = este–oeste, 90° = norte–sur) <output id="rg-ang-o">0°</output><input id="rg-ang" type="range" min="0" max="179" step="1" value="0"></label>
           <label class="t-campo">Suelo <select id="rg-suelo"></select></label>
           <label class="t-campo">Dosis (mm) <input id="rg-dosis" type="number" min="1" max="100" step="1" value="20"></label>
         </fieldset>

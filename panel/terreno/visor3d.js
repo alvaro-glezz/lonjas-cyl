@@ -110,7 +110,54 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura, riego = null
     return dentroIdx.length ? dentroIdx[(Math.random() * dentroIdx.length) | 0] : (Math.random() * n) | 0;
   };
   const celdaDe = p => Math.min(rows - 1, Math.max(0, Math.round(pz[p] / alto * (rows - 1)))) * cols + Math.min(cols - 1, Math.max(0, Math.round(px[p] / ancho * (cols - 1))));
+  /* Pivot: brazo que gira; las gotas salen de él con densidad proporcional a la distancia al centro */
+  let piv = null;
+  if (riego && riego.pivot) {
+    const [w0, s0, e0, n0] = rejilla.caja, P = riego.pivot;
+    const cxm = ((P.centro[0] - w0) / (e0 - w0) * cols - 0.5) / (cols - 1) * ancho;
+    const czm = ((n0 - P.centro[1]) / (n0 - s0) * rows - 0.5) / (rows - 1) * alto;
+    const completo = P.desde === P.hasta, ancho0 = ((P.hasta - P.desde) % 360 + 360) % 360;
+    piv = { cx: cxm, cz: czm, L: P.L, R: P.R, ang: (completo ? 0 : P.desde) * Math.PI / 180, dir: 1,
+      desde: P.desde * Math.PI / 180, hasta: (P.desde + ancho0) * Math.PI / 180, completo, periodo: 24 };
+    const N = 48, posBrazo = new Float32Array((N + 1) * 3), geoBrazo = new THREE.BufferGeometry();
+    geoBrazo.setAttribute("position", new THREE.BufferAttribute(posBrazo, 3));
+    piv.geo = geoBrazo; piv.pos = posBrazo; piv.N = N;
+    piv.mat = new THREE.LineBasicMaterial({ color: 0xe8eef2 });
+    piv.linea = new THREE.Line(geoBrazo, piv.mat); piv.linea.frustumCulled = false;
+    escena.add(piv.linea);
+  }
+  const moverBrazo = dt => {
+    if (!piv) return;
+    const paso = 2 * Math.PI / piv.periodo * dt * estado.velocidad;
+    if (piv.completo) piv.ang = (piv.ang + paso) % (2 * Math.PI);
+    else {                                                        // en sector va y vuelve
+      piv.ang += paso * piv.dir;
+      if (piv.ang > piv.hasta) { piv.ang = piv.hasta; piv.dir = -1; }
+      if (piv.ang < piv.desde) { piv.ang = piv.desde; piv.dir = 1; }
+    }
+    const altura = Math.max(3, lado / 150);
+    for (let i = 0; i <= piv.N; i++) {
+      const r = piv.L * i / piv.N, x = piv.cx + r * Math.sin(piv.ang), z = piv.cz - r * Math.cos(piv.ang);
+      const xx = Math.min(ancho, Math.max(0, x)), zz = Math.min(alto, Math.max(0, z));
+      piv.pos.set([x - ancho / 2, yVisual(alturaEn(xx, zz)) + altura * estado.exag / 2 + altura, z - alto / 2], i * 3);
+    }
+    piv.geo.attributes.position.needsUpdate = true;
+    piv.geo.computeBoundingSphere();
+  };
   const nacer = (p, arriba = true) => {
+    if (piv) {
+      for (let intento = 0; intento < 8; intento++) {             // el círculo puede salirse de la malla del relieve
+        const r = piv.R * Math.sqrt(Math.random()), a = piv.ang + (Math.random() - 0.5) * 0.04;
+        const x = piv.cx + r * Math.sin(a), z = piv.cz - r * Math.cos(a);
+        if (x >= 0 && z >= 0 && x <= ancho && z <= alto) {
+          px[p] = x; pz[p] = z; py[p] = Math.max(2, lado / 200); vx[p] = vz[p] = 0; quieta[p] = 0; vida[p] = 0; cayendo[p] = 1;
+          return;
+        }
+      }
+      px[p] = Math.min(ancho, Math.max(0, piv.cx)); pz[p] = Math.min(alto, Math.max(0, piv.cz));
+      py[p] = Math.max(2, lado / 200); vx[p] = vz[p] = 0; quieta[p] = 0; vida[p] = 0; cayendo[p] = 1;
+      return;
+    }
     const k = elegirCelda();
     if (riego && riego.goteo) arriba = false;
     px[p] = Math.min(ancho, Math.max(0, ((k % cols) + Math.random() - 0.5) / (cols - 1) * ancho));
@@ -189,7 +236,7 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura, riego = null
     if (!vivo) return;
     raf = requestAnimationFrame(bucle);
     const dt = Math.min(0.05, (t - antes) / 1000); antes = t;
-    if (estado.lluvia) pasoGotas(dt);
+    if (estado.lluvia) { moverBrazo(dt); pasoGotas(dt); } else if (piv && !piv.dibujado) { moverBrazo(0); piv.dibujado = true; }
     if (estado.lluvia && ++cuadro % 6 === 0) pintarAgua();
     controles.update();
     renderer.render(escena, camara);
@@ -200,7 +247,7 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura, riego = null
 
   return {
     get exageracion() { return estado.exag; },
-    set exageracion(v) { estado.exag = Math.min(20, Math.max(0.5, Number(v) || 1)); aplicarExageracion(); },
+    set exageracion(v) { estado.exag = Math.min(20, Math.max(0.5, Number(v) || 1)); aplicarExageracion(); moverBrazo(0); },
     set lluvia(v) { estado.lluvia = !!v; if (!v) geoGotas.setDrawRange(0, 0); },
     get lluvia() { return estado.lluvia; },
     set intensidad(v) { estado.intensidad = Math.min(MAX, Math.max(50, Number(v) || 1000)); },
@@ -214,6 +261,7 @@ export function crearVisor(contenedor, { rejilla, h, masc, textura, riego = null
       document.removeEventListener("visibilitychange", alVolverVisible);
       controles.dispose();
       for (const o of [geo, geoAgua, geoGotas, matTerreno, matAgua, matGotas, tex]) o.dispose();
+      if (piv) { piv.geo.dispose(); piv.mat.dispose(); }
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();

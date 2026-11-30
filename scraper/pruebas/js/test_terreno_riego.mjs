@@ -67,4 +67,45 @@ const rj = R.aRejilla(asp({ suelo: R.SUELOS.arcilloso }), rejilla, 3);
 assert.ok(rj.peso.some(v => v > 0) && rj.escorre.some(v => v > 0) && rj.escorre.every(v => v >= 0 && v < 1));
 const rjg = R.aRejilla(g, rejilla, 15, new Uint8Array(cols * rows).fill(1));
 assert.ok(rjg.escorre.every(v => v === 0));
+/* Goteros sin repetir en la unión de tramos */
+const t2 = R.trazar(anillo, ctx, { angulo: 0, sepLineas: 18, sepEmisor: 1, lMax: 50, alimentacion: "alto" });
+for (const linea of new Set(t2.tramos.map(t => t.linea))) {
+  const ts = t2.tramos.filter(t => t.linea === linea).flatMap(t => t.emisores.map(e => Math.round(e.t * 1000)));
+  assert.strictEqual(new Set(ts).size, ts.length, "ningún emisor repetido entre tramos");
+}
+
+/* Pivot (parcela de 300 m: brazo de 140 m) */
+const pend0 = new Float32Array(cols * rows);
+const piv = (extra = {}, h = relieve(0), p = pend0) => R.simularPivot(anillo, rejilla, h, p, { emisor: R.EMISORES_PIVOT.spray, longitud: 140, canon: false,
+  sectorDesde: 0, sectorHasta: 0, caudalEsp: 1, velocidad: 2.7, temporizador: 50, tubo: R.TUBOS_PIVOT.t6, presion: 2, regulador: true, viento: 0,
+  nocturno: true, suelo: R.SUELOS.franco, dosis: 20, toma, ...extra });
+const p1 = piv();
+const Rr = 140 + 5.5 * 0.5;
+assert.ok(Math.abs(p1.metricas.caudal - Math.PI * Rr * Rr / 1e4 * 3.6) < 0.5, "Q = l/s·ha × superficie");
+assert.ok(Math.abs(p1.metricas.dosisVuelta - 1 * 0.36 * p1.metricas.tiempoVuelta) < 0.05, "dosis = q·0,36·T");
+assert.ok(Math.abs(p1.metricas.tiempoVuelta - 2 * Math.PI * 140 / (2.7 * 60 * 0.5)) < 1e-6);
+assert.ok(Math.abs(p1.metricas.dentro - Math.PI * Rr * Rr / 1e4) < 0.15, `superficie regada ${p1.metricas.dentro}`);
+assert.ok(p1.metricas.sinRegar > 1.5 && p1.metricas.fuera < 0.05, "esquinas sin regar, nada fuera");
+assert.ok(Math.abs(R.hazenWilliams(180, 213) * 100 - 0.94) < 0.05, "Hazen-Williams 8\" a 180 m³/h");
+// difusor giratorio (más alcance) → pico más bajo y menos escorrentía; suelo arcilloso → más escorrentía
+const lento = piv({ temporizador: 15, suelo: R.SUELOS.franco_arcilloso }), pRot = piv({ temporizador: 15, suelo: R.SUELOS.franco_arcilloso, emisor: R.EMISORES_PIVOT.rotator });
+assert.ok(pRot.metricas.pluvPico < lento.metricas.pluvPico && pRot.metricas.escorrentia < lento.metricas.escorrentia, `rotator ${pRot.metricas.escorrentia} spray ${lento.metricas.escorrentia}`);
+assert.ok(piv({ temporizador: 15, suelo: R.SUELOS.arcilloso }).metricas.escorrentia > lento.metricas.escorrentia);
+assert.ok(piv({ temporizador: 100 }).metricas.dosisVuelta < p1.metricas.dosisVuelta);
+// brazo demasiado largo → riega fuera; sector → menos superficie
+assert.ok(piv({ longitud: 220 }).avisos.some(t => /fuera del recinto/.test(t)));
+const sec = piv({ sectorDesde: 0, sectorHasta: 180 });
+assert.ok(Math.abs(sec.metricas.dentro - p1.metricas.dentro / 2) < 0.2);
+assert.ok(R.enSector(90, 0, 180) && !R.enSector(270, 0, 180) && R.enSector(10, 300, 60) && R.enSector(123, 0, 0));
+// pendiente sin reguladores → presiones dispares y peor uniformidad
+const rel = relieve(0.05), pend5 = new Float32Array(cols * rows).fill(5);
+const pSinReg = piv({ regulador: false, presion: 2.5 }, rel, pend5), conReg = piv({ presion: 3 }, rel, pend5);
+assert.ok(pSinReg.metricas.cuPresion < conReg.metricas.cuPresion);
+assert.ok(R.escorrentiaPase(100, 0.1, 10, 15, 0) > R.escorrentiaPase(100, 0.1, 10, 35, 0));
+assert.strictEqual(R.escorrentiaPase(10, 0.5, 5, 15, 0), 0, "lluvia por debajo de la infiltración no escurre");
+const mc = R.mejorCentro(anillo, rejilla, relieve(0));
+assert.ok(Math.abs(mc.distancia - 150) < 2, `mejor centro a ${mc.distancia} m del borde`);
+const rjp = R.aRejilla(piv({ temporizador: 15, suelo: R.SUELOS.arcilloso }), rejilla, 3);
+assert.ok(rjp.peso.some(v => v > 0) && rjp.escorre.some(v => v > 0) && rjp.escorre.every(v => v >= 0 && v <= 1));
+
 console.log("riego: todo bien");

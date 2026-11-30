@@ -108,7 +108,7 @@ export function trazar(anilloGeo, ctx, { angulo = 0, sepLineas, sepEmisor, lMax 
         const a0 = t0 + k * lt, a1 = a0 + lt, emis = [];
         for (let q = Math.ceil(a0 / sepEmisor - shift); ; q += agrupar) {
           const t = (q + shift) * sepEmisor;
-          if (t > a1) break;
+          if (t > a1 || (k < m - 1 && t >= a1)) break;           // intervalos semiabiertos: sin goteros repetidos en la unión
           if (t < a0) continue;
           const xy = [p[0] + u[0] * t, p[1] + u[1] * t], ll = ctx.aGeo(xy);
           if (!dentro(xy, poly)) continue;
@@ -182,6 +182,8 @@ export function duCuarto(v) {
   const m = o.reduce((s, x) => s + x, 0) / o.length;
   return m > 0 ? 100 * (o.slice(0, k).reduce((s, x) => s + x, 0) / k) / m : 0;
 }
+const minimo = v => v.reduce((m, x) => (x < m ? x : m), Infinity);
+const maximo = v => v.reduce((m, x) => (x > m ? x : m), -Infinity);
 const percentil = (v, p) => { const o = [...v].sort((a, b) => a - b); return o[Math.min(o.length - 1, Math.max(0, Math.round((o.length - 1) * p)))]; };
 
 /* ───────── Aspersión en cobertura ───────── */
@@ -309,12 +311,13 @@ export function simularAspersion(anillo, rejilla, h, cfg) {
   if (sobra > 0.05) avisos.push(`La pluviometría supera la infiltración del suelo (${infil} mm/h) en el ${Math.round(sobra * 100)} % de la parcela: habrá encharcamientos y escorrentía.`);
   if (cu < 75) avisos.push(`Uniformidad baja (CU ${Math.round(cu)} %). Mínimos de referencia: 75 % en cultivos extensivos, 85 % en hortícolas o de alto valor.`);
   if (V > 4) avisos.push("Con más de 4 m/s de viento la uniformidad cae mucho: mejor regar de noche o con menos viento.");
+  if (aspersores.some(a => a.H <= 0)) avisos.push("En algunos aspersores no llega presión (están demasiado altos respecto a la toma): sube la presión o pon la toma más arriba.");
   return {
     tipo: "aspersion", aspersores, tramos: traz.tramos, avisos,
     malla: { x0, y1, celda, nx, ny, lamina, dentro: dentroM }, ctx,
     metricas: {
       n: aspersores.length, laterales: traz.totalLineas, tramos: traz.tramos.length, caudalTotal: Q / 1000,
-      presionMin: Math.min(...H) / BAR, presionMax: Math.max(...H) / BAR, presionMedia: H.reduce((s, x) => s + x, 0) / H.length / BAR,
+      presionMin: minimo(H) / BAR, presionMax: maximo(H) / BAR, presionMedia: H.reduce((s, x) => s + x, 0) / H.length / BAR,
       fueraRango: fuera, variacionMax: peorVariacion, velMax, pluviometria: media, pluvMax: percentil(todos, 0.98),
       cu, du, pea: perdida * 100, infil, sobreInfil: sobra, tiempo: media > 0 ? cfg.dosis / media : Infinity,
       pctMarco, maxPct, interior: ref === interior,
@@ -379,11 +382,219 @@ export function simularGoteo(anillo, rejilla, h, cfg) {
     metricas: {
       goteros: Math.round(goterosReales), simulados: total, laterales: traz.totalLineas, tramos: traz.tramos.length, muestreo: traz.paso,
       caudalTotal: goterosReales * qmed / 1000, qmed, qmin: o[0], qmax: o[o.length - 1], ue, cv: g.cv * 100,
-      variacionQ: peorVarQ, variacionP: peorVarP, velMax, presionMin: Math.min(...presiones) / BAR, presionMax: Math.max(...presiones) / BAR,
+      variacionQ: peorVarQ, variacionP: peorVarP, velMax, presionMin: minimo(presiones) / BAR, presionMax: maximo(presiones) / BAR,
       fueraRango: fuera / total, pluviometria: pluv, tiempo: pluv > 0 ? cfg.dosis / pluv : Infinity, longitud: traz.longitudTotal,
     },
   };
 }
+
+/* ───────── Pivot (fase 2) ───────── */
+
+/** Emisores de pivot: radio mojado típico (m), presión del regulador (bar) y uniformidad de solape de referencia (%). */
+export const EMISORES_PIVOT = {
+  spray: { nombre: "Difusor fijo de baja presión (spray)", radio: 5.5, preg: 1.0, cuBase: 90, pea: 0.6 },
+  rotator: { nombre: "Difusor giratorio (rotator)", radio: 8.5, preg: 1.4, cuBase: 92, pea: 0.7 },
+  impacto: { nombre: "Aspersor de impacto (media presión)", radio: 13, preg: 2.8, cuBase: 88, pea: 1.0 },
+};
+/** Tubería del pivot (acero galvanizado): diámetro interior (mm). */
+export const TUBOS_PIVOT = {
+  t6: { nombre: '6 5/8" (168 mm)', di: 162 },
+  t8: { nombre: '8 5/8" (219 mm)', di: 213 },
+  t10: { nombre: '10" (254 mm)', di: 248 },
+};
+/** Tubería más pequeña del catálogo en la que el agua no pasa de 2,5 m/s (o la mayor). */
+export function tuboPivotPara(Q) {
+  const lista = Object.entries(TUBOS_PIVOT);
+  for (const [k, t] of lista) if (Q / 3600 / (Math.PI * (t.di / 1000) ** 2 / 4) <= 2.5) return k;
+  return lista[lista.length - 1][0];
+}
+/** Pérdida de carga unitaria (m/m), Hazen-Williams: Q en m³/h, D en mm, C = 130 (acero galvanizado). */
+export const hazenWilliams = (Q, D, C = 130) => 10.67 * Math.pow(Math.max(Q, 0) / 3600, 1.852) / (Math.pow(C, 1.852) * Math.pow(D / 1000, 4.87));
+
+/** Fracción del agua que escurre al pasar el brazo (elipse en el tiempo frente a infiltración de Horton y almacenamiento en superficie). */
+export function escorrentiaPase(Ipico, tApp, dosis, fc, pendientePct) {
+  if (!(Ipico > 0 && tApp > 0 && dosis > 0)) return 0;
+  const f0 = 3 * fc, k = 2;                                      // h⁻¹; suelo con algo de humedad al empezar el pase
+  const S = Math.max(0.5, 3 * (1 - Math.min(1, pendientePct / 8)));   // mm retenidos en charquitos; menos cuanto más pendiente
+  let exceso = 0;
+  const N = 40, dt = tApp / N;
+  for (let i = 0; i < N; i++) {
+    const t = (i + 0.5) * dt, x = (t - tApp / 2) / (tApp / 2);
+    const I = Ipico * Math.sqrt(Math.max(0, 1 - x * x)), f = fc + (f0 - fc) * Math.exp(-k * t);
+    exceso += Math.max(0, I - f) * dt;
+  }
+  return Math.min(1, Math.max(0, exceso - S) / dosis);
+}
+
+/** Ángulo de brújula (0 = norte, 90 = este) del punto (x, y) local. */
+const rumbo = (x, y) => (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+/** ¿Está el rumbo dentro del sector [desde, hasta] (en sentido horario)? */
+export function enSector(a, desde, hasta) {
+  if (desde === hasta || Math.abs(hasta - desde) >= 360) return true;
+  const d = ((a - desde) % 360 + 360) % 360, ancho = ((hasta - desde) % 360 + 360) % 360;
+  return d <= ancho;
+}
+
+/** Punto más alejado de los bordes (polo de inaccesibilidad aproximado) y su distancia al borde (m). */
+export function mejorCentro(anillo, rejilla, h) {
+  const c0 = anillo.reduce((s, p) => [s[0] + p[0] / anillo.length, s[1] + p[1] / anillo.length], [0, 0]);
+  const ctx = crearContexto(rejilla, h, c0), poly = anillo.map(ctx.aLocal);
+  const dist = (x, y) => {
+    let d = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length], ex = bx - ax, ey = by - ay, l = ex * ex + ey * ey;
+      const t = l ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l)) : 0;
+      d = Math.min(d, Math.hypot(x - ax - t * ex, y - ay - t * ey));
+    }
+    return dentro([x, y], poly) ? d : -d;
+  };
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  let mejor = [0, 0], dm = -Infinity, paso = Math.max(x1 - x0, y1 - y0) / 24;
+  let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, radio = Math.max(x1 - x0, y1 - y0) / 2;
+  for (let ronda = 0; ronda < 6; ronda++) {                     // rejilla cada vez más fina alrededor del mejor punto
+    for (let x = cx - radio; x <= cx + radio; x += paso) for (let y = cy - radio; y <= cy + radio; y += paso) {
+      const d = dist(x, y);
+      if (d > dm) { dm = d; mejor = [x, y]; }
+    }
+    cx = mejor[0]; cy = mejor[1]; radio = paso * 2; paso /= 4;
+  }
+  return { centro: ctx.aGeo(mejor), distancia: Math.max(0, dm) };
+}
+
+/**
+ * Simula un pivot sobre el recinto.
+ * cfg: { emisor, longitud (m), canon (bool), sectorDesde, sectorHasta (rumbos), caudalEsp (l/s/ha), velocidad (m/min de la última torre),
+ *        temporizador (%), tubo, presion (bar en el punto pivot), regulador, viento, nocturno, suelo, dosis (mm), toma (= punto pivot) }
+ * pend: pendiente (%) por celda del MDT, para la escorrentía y las rodadas.
+ */
+export function simularPivot(anillo, rejilla, h, pend, cfg) {
+  const em = cfg.emisor, ctx = crearContexto(rejilla, h, cfg.toma), z0 = ctx.cota(cfg.toma[0], cfg.toma[1]);
+  const L = cfg.longitud, canon = cfg.canon ? 18 : 0, R = L + canon + em.radio * 0.5;   // radio regado (m)
+  const sectorCompleto = cfg.sectorDesde === cfg.sectorHasta;
+  const fraccion = sectorCompleto ? 1 : (((cfg.sectorHasta - cfg.sectorDesde) % 360 + 360) % 360) / 360;
+  const areaRegada = Math.PI * R * R * fraccion;                                  // m²
+  const Q = cfg.caudalEsp * areaRegada / 10000 * 3.6;                             // m³/h
+  const vel = cfg.velocidad * 60 * (cfg.temporizador / 100);                       // m/h de la última torre
+  const T = 2 * Math.PI * L * fraccion / vel;                                       // h por vuelta (o por pasada del sector)
+  const dosisVuelta = Q * T / areaRegada * 1000;                                    // mm
+  const perdida = Math.min(0.3, pea(cfg.viento || 0, cfg.nocturno) / 100 * em.pea);
+  const [w, s, e, n] = rejilla.caja, celdaDe = (lon, lat) => {
+    const i = Math.floor((lon - w) / (e - w) * rejilla.cols), j = Math.floor((n - lat) / (n - s) * rejilla.rows);
+    return Math.min(rejilla.rows - 1, Math.max(0, j)) * rejilla.cols + Math.min(rejilla.cols - 1, Math.max(0, i));
+  };
+  // hidráulica a lo largo del brazo: Q(r) = Q·(1 − r²/R²), pérdidas con Hazen-Williams
+  const NR = 60, hf = new Float64Array(NR + 1);
+  for (let k = 1; k <= NR; k++) {
+    const r = (k - 0.5) / NR * L, Qr = Q * (1 - (r * r) / (R * R));
+    hf[k] = hf[k - 1] + hazenWilliams(Qr, cfg.tubo.di) * L / NR;
+  }
+  const Hp = cfg.presion * BAR, Hreg = em.preg * BAR, margenReg = 0.35 * BAR;
+  const hfEn = r => hf[Math.min(NR, Math.round(r / L * NR))];
+  const presionEmisor = (r, z) => {
+    const H = Hp - hfEn(Math.min(r, L)) - (z - z0);
+    if (!cfg.regulador) return { H, diseño: Hp - hfEn(Math.min(r, L)) };
+    return { H: H >= Hreg + margenReg ? Hreg : Math.max(0, H - margenReg), diseño: Hreg };
+  };
+  // muestreo en una malla local que cubre el recinto y el círculo
+  const poly = anillo.map(ctx.aLocal);
+  let x0 = -R, y0 = -R, x1 = R, y1 = R;
+  for (const [x, y] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const celda = Math.max(2, Math.sqrt((x1 - x0) * (y1 - y0) / 90000));
+  const nx = Math.ceil((x1 - x0) / celda), ny = Math.ceil((y1 - y0) / celda);
+  const lamina = new Float32Array(nx * ny), escorre = new Float32Array(nx * ny), clase = new Uint8Array(nx * ny);   // 1 regado dentro · 2 regado fuera · 3 sin regar
+  let aDentro = 0, aFuera = 0, aSin = 0, aRecinto = 0, sumaEsc = 0, sumaAgua = 0, escExt = 0, aguaExt = 0;
+  const muestras = [], pesos = [], presiones = [];
+  let pendMaxRodada = 0, Hmin = Infinity, Hmax = -Infinity;
+  const torres = Math.max(1, Math.round(L / 54)), radiosTorre = Array.from({ length: torres }, (_, i) => (i + 1) * L / torres);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + (i + 0.5) * celda, y = y1 - (j + 0.5) * celda, k = j * nx + i;
+    const r = Math.hypot(x, y), enRecinto = dentro([x, y], poly);
+    const regado = r <= R && enSector(rumbo(x, y), cfg.sectorDesde, cfg.sectorHasta);
+    const a = celda * celda;
+    if (enRecinto) aRecinto += a;
+    if (!regado) { if (enRecinto) { aSin += a; clase[k] = 3; } continue; }
+    clase[k] = enRecinto ? 1 : 2;
+    if (enRecinto) aDentro += a; else aFuera += a;
+    const [lon, lat] = ctx.aGeo([x, y]), z = ctx.cota(lon, lat), c = celdaDe(lon, lat);
+    const rr = Math.max(r, 1);
+    const { H, diseño } = presionEmisor(rr, z);
+    const factor = diseño > 0 ? Math.sqrt(Math.max(0, H) / diseño) : 0;          // caudal ∝ √P frente a la boquilla calculada en llano
+    const d = dosisVuelta * factor * (1 - perdida);
+    // pluviometría pico y tiempo de paso a esa distancia
+    const lambda = 2 * rr * Q / (R * R);                                            // m³/h por metro de brazo
+    const Ipico = (4 / Math.PI) * lambda / (2 * em.radio) * 1000;                  // mm/h (patrón elíptico)
+    const tApp = 2 * em.radio / (2 * Math.PI * rr / (T / fraccion));               // h que tarda en pasar el brazo
+    const fr = escorrentiaPase(Ipico * factor, tApp, d, cfg.suelo.infil, pend[c] || 0);
+    lamina[k] = d; escorre[k] = fr;
+    if (enRecinto) {
+      muestras.push(d); pesos.push(a);
+      sumaEsc += fr * d * a; sumaAgua += d * a;
+      if (r > (2 / 3) * R) { escExt += fr * d * a; aguaExt += d * a; }
+      if (r <= L) { Hmin = Math.min(Hmin, H); Hmax = Math.max(Hmax, H); presiones.push(H); }
+    }
+  }
+  // rodadas: pendiente máxima bajo cada torre
+  for (const rt of radiosTorre) for (let g = 0; g < 360; g += 3) {
+    if (!enSector(g, cfg.sectorDesde, cfg.sectorHasta)) continue;
+    const x = rt * Math.sin(g * Math.PI / 180), y = rt * Math.cos(g * Math.PI / 180), [lon, lat] = ctx.aGeo([x, y]);
+    pendMaxRodada = Math.max(pendMaxRodada, pend[celdaDe(lon, lat)] || 0);
+  }
+  // uniformidad: la debida a presión y cota (ponderada por superficie) combinada con la de solape de los emisores
+  let m = 0, pt = 0;
+  muestras.forEach((v, i) => { m += v * pesos[i]; pt += pesos[i]; });
+  m = pt ? m / pt : 0;
+  let dev = 0;
+  muestras.forEach((v, i) => { dev += Math.abs(v - m) * pesos[i]; });
+  const cuPresion = m > 0 ? 100 * (1 - dev / (pt * m)) : 0;
+  const cu = Math.max(0, Math.min(100, 100 - Math.hypot(100 - Math.max(0, cuPresion), 100 - em.cuBase)));
+  // presión necesaria en el punto pivot para que todo el círculo trabaje bien, y velocidad del agua al entrar al brazo
+  let hNecesaria = 0;
+  for (let k = 1; k <= 12; k++) {
+    const r = k / 12 * L;
+    for (let g = 0; g < 360; g += 10) {
+      if (!enSector(g, cfg.sectorDesde, cfg.sectorHasta)) continue;
+      const z = ctx.cota(...ctx.aGeo([r * Math.sin(g * Math.PI / 180), r * Math.cos(g * Math.PI / 180)]));
+      const minimo = cfg.regulador ? Hreg + margenReg : em.preg * BAR;
+      hNecesaria = Math.max(hNecesaria, minimo + hfEn(r) + (z - z0));
+    }
+  }
+  const velTubo = Q / 3600 / (Math.PI * (cfg.tubo.di / 1000) ** 2 / 4);
+  const IpicoExt = (4 / Math.PI) * (2 * L * Q / (R * R)) / (2 * em.radio) * 1000;
+  const fraccionEsc = sumaAgua ? sumaEsc / sumaAgua : 0, escExterior = aguaExt ? escExt / aguaExt : 0;
+  let zExtremo = -Infinity;                                       // punto más alto que recorre el extremo del brazo
+  for (let g = 0; g < 360; g += 5) if (enSector(g, cfg.sectorDesde, cfg.sectorHasta)) zExtremo = Math.max(zExtremo, ctx.cota(...ctx.aGeo([L * Math.sin(g * Math.PI / 180), L * Math.cos(g * Math.PI / 180)])));
+  const hEnd = Hp - hfEn(L) - (zExtremo - z0);
+  const avisos = [];
+  if (velTubo > 3) avisos.push(`El agua va a ${velTubo.toLocaleString("es-ES", { maximumFractionDigits: 1 })} m/s por la tubería del brazo (≈ 2,5–3 m/s como mucho): con este caudal hace falta más diámetro.`);
+  if (hfEn(L) > 0.3 * Hp) avisos.push(`Se pierden ${fmtB(hfEn(L) / BAR)} bar a lo largo del brazo, demasiado para ${fmtB(cfg.presion)} bar en el punto pivot: sube el diámetro o la presión.`);
+  if (cfg.presion * BAR < hNecesaria - 0.5) avisos.push(`Para que todo el círculo riegue bien harían falta ≈ ${fmtB(hNecesaria / BAR)} bar en el punto pivot.`);
+  if (aRecinto && aSin / aRecinto > 0.25) avisos.push(`Queda sin regar el ${Math.round(aSin / aRecinto * 100)} % del recinto (esquinas). Un sector, un cañón final o completar con cobertura lo reducen.`);
+  if (aFuera > 0.02 * areaRegada) avisos.push(`El pivot riega ${fmtHa(aFuera)} fuera del recinto: acorta el brazo, muévelo o usa un sector.`);
+  if (escExterior > 0.1) avisos.push(`Riesgo de escorrentía en el tercio exterior (≈ ${Math.round(escExterior * 100)} % del agua): pluviometría pico de ${Math.round(IpicoExt)} mm/h frente a ≈ ${cfg.suelo.infil} mm/h de infiltración. Usa emisores de más alcance, sube la velocidad o reduce la dosis por vuelta.`);
+  if (pendMaxRodada > 15) avisos.push(`Pendiente de hasta ${Math.round(pendMaxRodada)} % bajo las torres: por encima de ≈ 15 % hay riesgo de patinaje y roderas profundas.`);
+  if (cfg.regulador && Hmin < Hreg - 0.1) avisos.push(`En parte del círculo la presión no llega a la de los reguladores (${fmtB(em.preg)} bar + ${fmtB(margenReg / BAR)} de margen): sube la presión en el punto pivot.`);
+  if (!cfg.regulador && Hmax > 0 && (Hmax - Hmin) / Hmax > 0.2) avisos.push(`Sin reguladores, la presión de los emisores varía un ${Math.round((Hmax - Hmin) / Hmax * 100)} % por la cota: con este relieve conviene ponerlos.`);
+  if (cfg.canon && hEnd < 2 * BAR) avisos.push("El cañón final necesita ≈ 2–3 bar en el extremo: con esta presión haría falta una bomba de refuerzo.");
+  if (dosisVuelta > 25) avisos.push(`Dosis por vuelta alta (${Math.round(dosisVuelta)} mm): en pivot se suelen dar dosis pequeñas y frecuentes para no encharcar.`);
+  if (L > 800) avisos.push("Más de 800 m de brazo es poco habitual.");
+  if (cu < 85) avisos.push(`Uniformidad estimada ${Math.round(cu)} %: en pivot se busca ≥ 85 %.`);
+  const vueltasPara = cfg.dosis / Math.max(0.01, dosisVuelta * (1 - perdida));
+  return {
+    tipo: "pivot", ctx, R, L, torres: radiosTorre, malla: { x0, y1, celda, nx, ny, lamina, dentro: clase, escorre },
+    avisos,
+    metricas: {
+      areaRegada: areaRegada / 10000, dentro: aDentro / 10000, fuera: aFuera / 10000, sinRegar: aSin / 10000, recinto: aRecinto / 10000,
+      caudal: Q, caudalEsp: cfg.caudalEsp, tiempoVuelta: T, dosisVuelta, dosisNeta: dosisVuelta * (1 - perdida), pea: perdida * 100,
+      pluvPico: IpicoExt, escorrentia: fraccionEsc, escorrentiaExterior: escExterior, cu, cuPresion,
+      presionMin: Number.isFinite(Hmin) ? Hmin / BAR : NaN, presionMax: Number.isFinite(Hmax) ? Hmax / BAR : NaN, torres,
+      pendMaxRodada, vueltasPara, temporizadorPara: cfg.temporizador * Math.min(1, dosisVuelta * (1 - perdida) / cfg.dosis),
+      velocidadExtremo: vel / 60, presionNecesaria: hNecesaria / BAR, velTubo, perdidaBrazo: hfEn(L) / BAR,
+    },
+  };
+}
+const fmtHa = m2 => `${(m2 / 10000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} ha`;
+const fmtB = b => b.toLocaleString("es-ES", { maximumFractionDigits: 2 });
 
 /* ───────── Para la vista 3D: agua por celda del MDT ───────── */
 
@@ -395,15 +606,16 @@ export function aRejilla(res, rejilla, infil, mascara = null) {
     const i = Math.floor((lon - w) / (e - w) * rejilla.cols), j = Math.floor((nn - lat) / (nn - s) * rejilla.rows);
     return i >= 0 && j >= 0 && i < rejilla.cols && j < rejilla.rows ? j * rejilla.cols + i : -1;
   };
-  if (res.tipo === "aspersion") {
-    const m = res.malla;
+  if (res.tipo === "aspersion" || res.tipo === "pivot") {
+    const m = res.malla, escSuma = res.tipo === "pivot" ? new Float32Array(n) : null;
     for (let j = 0; j < m.ny; j++) for (let i = 0; i < m.nx; i++) {
       const k = j * m.nx + i;
       if (!m.dentro[k]) continue;
       const [lon, lat] = res.ctx.aGeo([m.x0 + (i + 0.5) * m.celda, m.y1 - (j + 0.5) * m.celda]);
       const c = celdaDe(lon, lat);
-      if (c >= 0) { suma[c] += m.lamina[k]; cuenta[c]++; }
+      if (c >= 0) { suma[c] += m.lamina[k]; cuenta[c]++; if (escSuma) escSuma[c] += m.escorre[k]; }
     }
+    if (escSuma) res._escCelda = escSuma;
   } else {
     for (const t of res.tramos) t.emisores.forEach((e, i) => { const c = celdaDe(e.lon, e.lat); if (c >= 0) { suma[c] += t.res[i]; cuenta[c]++; } });
   }
@@ -422,6 +634,9 @@ export function aRejilla(res, rejilla, infil, mascara = null) {
       }
     }
   }
-  for (let k = 0; k < n; k++) escorre[k] = res.tipo === "aspersion" && peso[k] > infil ? (peso[k] - infil) / peso[k] : 0;
+  for (let k = 0; k < n; k++) {
+    if (res.tipo === "pivot") escorre[k] = cuenta[k] ? res._escCelda[k] / cuenta[k] : 0;
+    else escorre[k] = res.tipo === "aspersion" && peso[k] > infil ? (peso[k] - infil) / peso[k] : 0;
+  }
   return { peso, escorre };
 }
