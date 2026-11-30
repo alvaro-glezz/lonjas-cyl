@@ -21,11 +21,14 @@ export function saxtonRawls(arena, arcilla, mo, densidad = 1) {
   const ts33t = 0.278 * S + 0.034 * C + 0.022 * OM - 0.018 * S * OM - 0.027 * C * OM - 0.584 * S * C + 0.078;
   const ts33 = ts33t + (0.636 * ts33t - 0.107);
   let ts = t33 + ts33 - 0.097 * S + 0.043;
-  let cc = t33, pm = t1500;
+  // fuera del rango de ajuste (arenas casi puras con poca materia orgánica) las ecuaciones dan θ1500 ≤ 0:
+  // se acota a valores físicos (marchitez ≥ 0,01, capacidad de campo ≥ marchitez + 0,01, saturación ≥ CC + 0,05)
+  let pm = Math.max(0.01, t1500), cc = Math.max(pm + 0.01, t33);
+  ts = Math.max(ts, cc + 0.05);
   if (densidad !== 1) {
     // ajuste por compactación (ec. 6–10): densidad = factor sobre la densidad normal (0,9–1,3)
     const rhoN = (1 - ts) * 2.65, rhoDF = rhoN * densidad, tsDF = 1 - rhoDF / 2.65;
-    cc = t33 - 0.2 * (ts - tsDF); ts = tsDF;
+    cc = Math.max(pm + 0.01, cc - 0.2 * (ts - tsDF)); ts = Math.max(tsDF, cc + 0.02);
   }
   const B = (Math.log(1500) - Math.log(33)) / (Math.log(cc) - Math.log(pm)), lambda = 1 / B;
   const ks = 1930 * Math.max(0, ts - cc) ** (3 - lambda);

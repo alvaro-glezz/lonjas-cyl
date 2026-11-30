@@ -64,4 +64,7 @@ cerca(C.kWhPorM3(0, 50, 0.6), 50 * 9.81 / 3600 / 0.6, 1e-12, "kWh/m³");
   assert.strictEqual(C.precioDeLonjas(datos, "girasol"), null); assert.strictEqual(C.precioDeLonjas(null, "maiz"), null);
 }
 
+/* Regresión: sin riego neto, el €/m³ no existe (antes salía infinito) */
+for (const x of C.comparar({ ha: 10, netaMm: 0, interes: 0.04 })) assert.strictEqual(x.porM3, null);
+
 console.log("economía: OK");

@@ -95,3 +95,12 @@ const franco = simular.call(null, 20);
 assert.ok(Number.isFinite(franco.metricas.ea) && franco.metricas.ea > 0);
 
 console.log("suelo: todo bien");
+
+// regresión: arena casi pura con poca materia orgánica (fuera del ajuste de Saxton-Rawls) daba marchitez negativa y NaN
+{
+  const sr = S.saxtonRawls(0.97, 0.001, 0.1);
+  assert.ok(sr.pm > 0 && sr.cc > sr.pm && sr.sat > sr.cc && Number.isFinite(sr.ks) && sr.ks > 0, JSON.stringify(sr));
+  const p = S.perfil([{ desde: 0, hasta: 30, arena: 97, arcilla: 0.1, mo: 0.1 }, { desde: 30, hasta: 100, arena: 3, arcilla: 21, mo: 5, grava: 35 }], { profundidad: 1 });
+  assert.ok(Number.isFinite(p.infil) && Number.isFinite(p.ga.ks) && p.cc > p.pm, "perfil sin NaN");
+  console.log("suelo, regresión arenas: OK");
+}

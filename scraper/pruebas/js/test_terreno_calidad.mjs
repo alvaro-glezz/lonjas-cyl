@@ -83,4 +83,11 @@ assert.strictEqual(C.acidoPara(0.3).meqL, 0);
 }
 { const u = C.ufPorCosecha("maiz", 10); assert.deepStrictEqual([u.n, u.p, u.k], [250, 75, 55]); assert.strictEqual(C.ufPorCosecha("alfalfa").n, 0); }
 
+/* El goteo de alta frecuencia necesita menos lavado que el riego por superficie o aspersión (FAO-29, ec. 7) */
+for (const cul of ["maiz", "vina", "cebolla"]) {
+  const g = C.salinidad(1.2, cul, { riego: "goteo" }), a = C.salinidad(1.2, cul, { riego: "aspersion" });
+  assert.ok(g.fl < a.fl, `${cul}: goteo ${g.fl} < aspersión ${a.fl}`);
+  cerca(g.fl, C.lavadoGoteo(1.2, C.TOLERANCIA[cul]), 1e-12, "ecuación 7");
+}
+
 console.log("calidad del agua y fertirrigación: OK");

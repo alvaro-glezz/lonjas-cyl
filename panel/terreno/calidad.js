@@ -114,7 +114,8 @@ export function salinidad(cea, cultivo, o = {}) {
   const flNat = o.flNatural ?? 0.1;                                               // lo que ya percola con la eficiencia del riego
   const ceeNat = ceeMedia(cea, flNat);
   const flSuelo = fraccionLavado(cea, objetivo);
-  const fl = !Number.isFinite(flSuelo) ? Infinity : o.riego === "goteo" ? Math.max(lavadoGoteo(cea, t), flSuelo) : flSuelo;
+  // goteo de alta frecuencia: el suelo se mantiene cerca del agua de riego y basta la ecuación 7 de FAO-29 (menos lavado)
+  const fl = !Number.isFinite(flSuelo) ? Infinity : o.riego === "goteo" ? lavadoGoteo(cea, t) : flSuelo;
   return { tolerancia: t, objetivo, ceeNatural: ceeNat, rendimientoNatural: rendimientoSalino(t, ceeNat), fl,
     factorBruto: Number.isFinite(fl) && fl < 1 ? 1 / (1 - fl) : Infinity, ceeConLavado: Number.isFinite(fl) ? ceeMedia(cea, fl) : null };
 }

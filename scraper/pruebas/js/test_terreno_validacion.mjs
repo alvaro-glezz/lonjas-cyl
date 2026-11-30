@@ -91,6 +91,20 @@ for (const estrategia of ["rellenar", "fija", "deficitario", "secano"]) for (con
   cerca(IN.percentil([1, 2, 3, 4, 5], 0.5), 3, 1e-12, "mediana");
 }
 
+/* 9. Regresiones encontradas con fuzzing (30 nov) */
+{
+  // Kc dual con el Kc corregido por debajo de 1: la cobertura elevaba un número negativo a una potencia (NaN)
+  const clima = BL.climaTipico("2024-01-01", "2025-12-31");
+  for (const cul of Object.keys(BL.CULTIVOS)) {
+    const c = BL.CULTIVOS[cul];
+    const r = BL.simularBalance({ cultivo: c, suelo: BL.SUELOS_AGUA.franco, siembra: `2024-${c.siembra || "04-20"}`, clima, metodo: "dual", factorKc: 0.6, localizado: true, fw: 0.3,
+      riego: { estrategia: "fija", ea: 0.9, dosisNeta: 20, capacidadDia: 8 } });
+    assert.ok(r.dias.every(d => Number.isFinite(d.kc) && Number.isFinite(d.dr)), `dual ×0,6 sin NaN (${cul})`);
+  }
+  assert.strictEqual(BL.coberturaDe(0.1, 1), 0);
+}
+console.log("regresiones: OK");
+
 /* 8. Los supuestos cubren todos los pasos y citan cómo se han comprobado */
 for (const s of IN.SUPUESTOS) assert.ok(s.paso && s.supuestos.length > 40 && s.comprobado.length > 10, s.paso);
 

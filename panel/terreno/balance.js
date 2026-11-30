@@ -61,7 +61,7 @@ export function faseDia(c, d) {
 export function kcbDia(c, d) { return kcDia({ ...c, kc: c.kcb }, d); }
 
 /** Fracción del suelo cubierta por el cultivo (FAO-56 ec. 76), con Kc mín. 0,15 y máx. 1,2. */
-export const coberturaDe = (kcb, altura) => Math.min(0.99, Math.max(0, ((kcb - 0.15) / (1.2 - 0.15)) ** (1 + 0.5 * altura)));
+export const coberturaDe = (kcb, altura) => Math.min(0.99, (Math.max(0, kcb - 0.15) / (1.2 - 0.15)) ** (1 + 0.5 * altura));   // base ≥ 0: con Kcb < 0,15 (Kc corregido) la potencia daba NaN
 
 /** Rendimiento relativo con el Ky de cada fase (producto de Rao et al.). eta/etc: totales por fase. */
 export function rendimientoFases(kyFases, eta, etc) {

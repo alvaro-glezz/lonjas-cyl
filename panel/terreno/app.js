@@ -174,6 +174,7 @@ function ponerZona(anillo, recinto) {
   const limpio = recinto ? G.paraEditar(anillo) : anillo;
   E.anillo = limpio.map(p => [...p]);
   E.sigpac = recinto;
+  E.factorKc = 1; E.cultivoKc = null; E.calibracion = null;                                          // la calibración con sondas es de la parcela anterior
   if (recinto) $("nombre").value = recinto.simulado ? "Recinto de prueba" : `Recinto ${refTexto(recinto.ref)}`;
   pintarPoligono();
   mapa.invalidateSize();
@@ -767,10 +768,20 @@ function fwRiego() {
   return E.riego.cfg.gotero.micro ? Math.min(0.9, Math.max(0.2, P)) : Math.min(0.4, Math.max(0.1, P * 0.6));
 }
 
+/** Corrección del Kc de las sondas: solo para el cultivo con el que se calibró. */
+function kcCorregido() { return E.factorKc && (!E.cultivoKc || E.cultivoKc === $("bl-cultivo").value) ? E.factorKc : 1; }
+
 /** Cultivo con el que se calculó el balance (si lo hay) o el elegido en el selector. */
 function claveCultivoActual() {
   if (E.balance) { const k = Object.keys(BL.CULTIVOS).find(x => BL.CULTIVOS[x] === E.balance.cultivo); if (k) return k; }
   return $("bl-cultivo").value;
+}
+
+/** Hectáreas que se riegan a la vez: un sector (aspersión y goteo) o el círculo dentro del recinto (pivot). */
+function supTurno() {
+  const r = E.riego, m = r && r.metricas;
+  if (r && r.tipo === "pivot") return m.dentro;
+  return G.area(E.anillo) / 1e4 / (m && m.turnos > 1 ? m.turnos : 1);
 }
 
 /* ───────── Proyecto y entregables (bloque 11) ───────── */
@@ -820,7 +831,7 @@ function guardarCuaderno(v) { try { localStorage.setItem(claveCuaderno(), JSON.s
 function pintarCuaderno() {
   if (!E.anillo) return;
   const v = leerCuaderno(), td = x => `<td>${x}</td>`;
-  if (!$("cu-ha").value) { const m = E.riego && E.riego.metricas; $("cu-ha").value = (G.area(E.anillo) / 1e4 / (m && m.turnos > 1 ? m.turnos : 1)).toFixed(2); }
+  if (!$("cu-ha").value) $("cu-ha").value = supTurno().toFixed(2);
   if (!$("cu-fecha").value) $("cu-fecha").value = BL.aFecha(Date.now());
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   $("cu-tabla").innerHTML = v.length ? `<table class="t-compacta t-cuaderno"><thead><tr><th>Fecha</th><th>Sector</th><th>ha</th><th>h</th><th>m³</th><th>mm</th><th></th></tr></thead><tbody>` +
@@ -853,7 +864,7 @@ function ponerCampos(c, eventos = false) {
 }
 function proyectoActual() {
   return { version: EN.VERSION_PROYECTO, guardado: new Date().toISOString(), nombre: $("nombre").value || "Proyecto", anillo: E.anillo, toma: E.toma,
-    sigpac: E.sigpac && !E.sigpac.simulado ? { ref: E.sigpac.ref } : null, campos: leerCampos(), factorKc: E.factorKc || 1,
+    sigpac: E.sigpac && !E.sigpac.simulado ? { ref: E.sigpac.ref } : null, campos: leerCampos(), factorKc: E.factorKc || 1, cultivoKc: E.cultivoKc || null,
     calculado: { suelo: !!E.suelo, riego: !!E.riego } };
 }
 function leerProyectos() { try { return JSON.parse(localStorage.getItem(CLAVE_PROYECTOS) || "[]"); } catch { return []; } }
@@ -873,7 +884,7 @@ async function cargarProyecto(p) {
   EN.proyectoValido(p);
   error("");
   ponerCampos(p.campos || {}, true); ponerCampos(p.campos || {});
-  E.factorKc = p.factorKc > 0 ? p.factorKc : 1;
+  E.factorKc = p.factorKc > 0 ? p.factorKc : 1; E.cultivoKc = p.cultivoKc || null;
   E.anillo = p.anillo.map(q => [...q]); E.sigpac = p.sigpac || null; E.toma = p.toma;
   $("nombre").value = p.nombre || "Proyecto";
   pintarPoligono(); mapa.invalidateSize();
@@ -990,11 +1001,12 @@ async function calcularEconomia() {
     if (r) {
       const tipoInv = r.tipo, goteo = r.tipo === "goteo";
       const bm = E.bombeo, kW = bm ? bm.an.motor : 0;
-      inv = EC.inversion({ tipo: tipoInv, ha, red: m.red && m.red.costeTuberias != null ? m.red.costeTuberias : null, aspersores: m.n || 0,
-        metrosLateral: goteo ? m.goteros * r.cfg.sepGoteros : 0, nEmisores: goteo ? m.goteros : 0, gotero: goteo ? r.cfg.gotero : null,
+      inv = EC.inversion({ tipo: tipoInv, ha, red: m.red && m.red.principal ? m.red.costeTuberias : null, aspersores: m.n || 0,
+        metrosLateral: goteo ? (m.longitud || m.goteros * r.cfg.sepGoteros) : 0, nEmisores: goteo ? m.goteros : 0, gotero: goteo ? r.cfg.gotero : null,
         Lpivot: r.tipo === "pivot" ? r.L : 0, Q: m.caudalTurno || m.caudal || m.caudalTotal, sectores: m.turnos || 1, kW, variador: bm ? bm.variador : false, kWp: bm ? bm.kWp : 0 });
       const volumen = bal ? bal.volumen : 0;
-      const energia = bm ? bm.coste.total * (bm.fv ? 1 - bm.fv.fraccion : 1) : volumen * EC.kWhPorM3(r.cfg.presion || 3, 15) * precioKWh;
+      // la fotovoltaica ahorra energía, no el término de potencia contratada
+      const energia = bm ? bm.coste.total - (bm.fv ? bm.coste.energia.reduce((a, x) => a + x, 0) * bm.fv.fraccion : 0) : volumen * EC.kWhPorM3(r.cfg.presion || 3, 15) * precioKWh;
       const sist = r.tipo === "goteo" ? (r.cfg.gotero.cinta ? "cinta" : "goteo") : r.tipo;
       coste = EC.costeAnual({ partidas: inv.partidas, interes, energia, volumen, precioAgua, cuotaHa, ha, horasHa: EC.SISTEMAS[sist].horas, precioHora });
       filas.push(tile("Inversión", eur(inv.total), `${eur(inv.porHa)}/ha`), tile("Coste anual del riego", `${eur(coste.porHa)}/ha`, `${eur(coste.total)} en total`),
@@ -1015,12 +1027,12 @@ async function calcularEconomia() {
     }
     // comparador
     if (netaMm != null) {
-      const cmp = EC.comparar({ ha, netaMm, hAsp: E.bombeo ? E.bombeo.hAsp : 15, precioKWh, interes, precioAgua, cuotaHa, precioHora, simulado: r ? { tipo: r.tipo } : null });
+      const cmp = EC.comparar({ ha, netaMm, hAsp: E.bombeo ? E.bombeo.hAsp : 15, precioKWh, interes, precioAgua, cuotaHa, precioHora, simulado: r ? { tipo: r.tipo === "goteo" ? (r.cfg.gotero.cinta ? "cinta" : "goteo") : r.tipo } : null });
       if (coste) { const s = cmp.find(x => x.simulado); if (s) { s.total = coste.total; s.porHa = coste.porHa; s.porM3 = coste.porM3; s.inversion = inv.total; s.nombre += " (simulado)"; } }
       const mejor = Math.min(...cmp.map(x => x.porHa)), td = x => `<td>${x}</td>`;
       $("ec-comparar").innerHTML = `<p class="nota">Misma necesidad neta (${fmt(netaMm, 0)} mm) con la eficiencia, presión, inversión y horas de trabajo típicas de cada sistema.</p>` +
         `<table><thead><tr><th>Sistema</th><th>Ea</th><th>Riego bruto (mm)</th><th>Inversión (€/ha)</th><th>Coste (€/ha·año)</th><th>€/m³</th></tr></thead><tbody>` +
-        cmp.map(x => `<tr>${td(x.porHa === mejor ? `<b>${x.nombre}</b>` : x.nombre)}${td(`${fmt(x.ea * 100, 0)} %`)}${td(fmt(x.bruto, 0))}${td(fmt(x.inversion / ha, 0))}${td(fmt(x.porHa, 0))}${td(fmt(x.porM3, 3))}</tr>`).join("") + `</tbody></table>`;
+        cmp.map(x => `<tr>${td(x.porHa === mejor ? `<b>${x.nombre}</b>` : x.nombre)}${td(`${fmt(x.ea * 100, 0)} %`)}${td(fmt(x.bruto, 0))}${td(fmt(x.inversion / ha, 0))}${td(fmt(x.porHa, 0))}${td(x.porM3 != null ? fmt(x.porM3, 3) : "—")}</tr>`).join("") + `</tbody></table>`;
     } else $("ec-comparar").innerHTML = `<p class="nota">Calcula el balance de la campaña (paso 3) para comparar sistemas con la misma necesidad de agua.</p>`;
     // concesión
     const volHa = leerOpcional("ec-vol", 0, 20000, "Volumen concedido"), qLs = leerOpcional("ec-caudal", 0, 5000, "Caudal concedido");
@@ -1072,7 +1084,7 @@ function calcularEvaluacion() {
       nota = "Método de Merriam y Keller: 4 laterales de la subunidad (el primero, a 1/3, a 2/3 y el último) y en cada uno 4 goteros (al principio, a 1/3, a 2/3 y al final), recogiendo el agua el mismo tiempo.";
     } else if (tipo === "caudal") {
       const qd = m ? (m.caudalTurno || m.caudalTotal || m.caudal) : null;
-      const sup = E.anillo ? G.area(E.anillo) / 1e4 / (m && m.turnos > 1 ? m.turnos : 1) : null;
+      const sup = supTurno();
       const e = EV.caudalimetro({ inicial: leerNumero("ev-c-ini", 0, 1e9, "Contador al empezar"), final: leerNumero("ev-c-fin", 0, 1e9, "Contador al acabar"), horas: leerNumero("ev-c-horas", 0.1, 500, "Horas"), superficie: sup, qDiseño: qd });
       filas = [tile("Caudal real", `${fmt(e.Q, 1)} m³/h`, qd ? `simulado ${fmt(qd, 1)} m³/h` : "sin riego simulado"), tile("Volumen", `${fmt(e.volumen, 1)} m³`),
         tile("Pluviometría real", e.pluviometria != null ? `${fmt(e.pluviometria, 2)} mm/h` : "—", sup ? `en ${fmt(sup, 2)} ha por turno` : ""), tile("Diferencia", e.diferencia != null ? `${e.diferencia > 0 ? "+" : ""}${fmt(e.diferencia * 100, 0)} %` : "—")];
@@ -1145,8 +1157,9 @@ function calcularCalidad() {
       filas.push(tile("Fracción de lavado necesaria", Number.isFinite(sal.fl) ? `${fmt(sal.fl * 100, 0)} %` : "imposible", `umbral del cultivo ${fmt(sal.tolerancia.a, 1)} dS/m${sal.tolerancia.aproximado ? " (aprox.)" : ""}`));
       if (!Number.isFinite(sal.fl)) avisos.push("Con esta agua ni lavando se mantiene el cultivo sin pérdidas: busca otra agua, mézclala o cambia a un cultivo más tolerante.");
       else if (sal.fl > flNatural + 0.02) {
-        const extra = t ? (t.riegoBruto * (sal.factorBruto - 1)) : null;
-        avisos.push(`Hace falta lavar más de lo que ya percola: riego bruto ×${fmt(sal.factorBruto, 2)}${extra != null ? ` (≈ +${fmt(extra, 0)} mm en la campaña)` : ""}, mejor en riegos de lavado fuera de la punta o con la lluvia de invierno.`);
+        // agua que hay que infiltrar = ETa/(1 − FL): el extra es la diferencia entre la FL necesaria y la que ya hay
+        const extra = t ? t.eta * (1 / (1 - sal.fl) - 1 / (1 - flNatural)) : null;
+        avisos.push(`Hace falta lavar más de lo que ya percola (${fmt(flNatural * 100, 0)} % → ${fmt(sal.fl * 100, 0)} %)${extra != null ? `: ≈ +${fmt(extra, 0)} mm de agua en la campaña` : ""}, mejor en riegos de lavado fuera de la punta o con la lluvia de invierno.`);
       }
     }
     filas.push(tile("Filtrado", fil.equipos.map(e => e.tipo).join(" + "), fil.equipos.map(e => e.detalle).join(" · ")));
@@ -1363,7 +1376,7 @@ async function semanaRiego() {
     const falta = BL.climaTipico(cc.siembra, fin);                 // días sin dato de ninguna fuente → típicos
     clima = BL.rellenarClima(BL.unirClima(falta, clima, "9999-12-31"));
     const inst = instalacionParaBalance(), fw = fwRiego();
-    const res = BL.simularBalance({ cultivo: cc.c, suelo: sueloAgua(), siembra: cc.siembra, clima, hasta: fin, factorKc: E.factorKc || 1, metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
+    const res = BL.simularBalance({ cultivo: cc.c, suelo: sueloAgua(), siembra: cc.siembra, clima, hasta: fin, factorKc: kcCorregido(), metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       riego: { estrategia: $("bl-estrategia").value === "secano" ? "rellenar" : $("bl-estrategia").value, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
     const rec = BL.recomendacionSemana(res, cc.hoy), mm = v => `${fmt(v, 0)} mm`;
     const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -1401,7 +1414,7 @@ async function añosAnteriores() {
     }
     clima = BL.rellenarClima(clima);
     const inst = instalacionParaBalance(), fw = fwRiego();
-    const v = BL.variosAños(clima, { cultivo: c, suelo: sueloAgua(), metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo", inicial: Number($("bl-inicial").value),
+    const v = BL.variosAños(clima, { cultivo: c, suelo: sueloAgua(), metodo: $("bl-metodo").value, fw, factorKc: kcCorregido(), localizado: E.riego.tipo === "goteo", inicial: Number($("bl-inicial").value),
       superficie: inst.superficie, riego: { estrategia: $("bl-estrategia").value, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } }, mmdd);
     if (!v.n) throw new Error("ninguna campaña completa con esos datos");
     const mm = x => `${fmt(x, 0)} mm`, tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -1693,7 +1706,7 @@ async function calcularBalance() {
     const estrategia = $("bl-estrategia").value;
     // en superficie el goteo moja bastante menos que el bulbo en profundidad (FAO-56 tabla 20: 0,3–0,4)
     const fw = fwRiego();
-    const cfg = { cultivo: c, suelo: sueloAgua(), siembra, clima, inicial: Number($("bl-inicial").value), factorKc: E.factorKc || 1,
+    const cfg = { cultivo: c, suelo: sueloAgua(), siembra, clima, inicial: Number($("bl-inicial").value), factorKc: kcCorregido(),
       metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } };
     if (estrategia === "cuaderno") {
@@ -1750,7 +1763,7 @@ function pintarBalance() {
   const mm = v => `${fmt(v, 0)} mm`, sup = inst.superficie;
   $("bl-fuente").textContent = `${cultivo.nombre}, ${fechaCorta(res.desde)} → ${fechaCorta(res.hasta)}. Tiempo: ${clima.fuente}` +
     (clima.rellenos ? ` (${clima.rellenos} datos que faltaban, completados con valores típicos)` : "") +
-    (E.factorKc && E.factorKc !== 1 ? `. Kc corregido ×${fmt(E.factorKc, 2)} con las sondas` : "") + ".";
+    (kcCorregido() !== 1 ? `. Kc corregido ×${fmt(kcCorregido(), 2)} con las sondas` : "") + ".";
   const filas = [
     tile("Riego neto", mm(t.riegoNeto), estrategia === "secano" ? "secano" : `${fmt(t.riegos, 0)} riego${t.riegos === 1 ? "" : "s"} · ${fmt(t.diasRiego, 0)} días regando`),
     tile("Riego bruto", mm(t.riegoBruto), `${fmt(t.volumen / Math.max(sup, 1e-9), 0)} m³/ha · Ea ${fmt(inst.ea * 100, 0)} %`),
@@ -1974,7 +1987,7 @@ function conectar() {
   });
   $("ev-aplicar").addEventListener("click", () => {
     if (!E.calibracion) return;
-    E.factorKc = E.calibracion.factor; $("ev-aplicar").hidden = true;
+    E.factorKc = E.calibracion.factor; E.cultivoKc = claveCultivoActual(); $("ev-aplicar").hidden = true;
     if (E.balance) calcularBalance();
   });
   $("ot-sistema").addEventListener("change", () => {

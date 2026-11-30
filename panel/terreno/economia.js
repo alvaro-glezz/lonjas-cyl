@@ -101,7 +101,7 @@ export function comparar(o) {
     const amort = inv * frc(o.interes, vida), mant = inv * 0.02, rep = (s.reposicionHa || 0) * o.ha;
     const agua = volumen * (o.precioAgua || 0) + (o.cuotaHa || 0) * o.ha, mo = s.horas * o.ha * (o.precioHora || 0);
     const total = amort + mant + rep + energia + agua + mo;
-    return { clave, nombre: s.nombre, ea: s.ea, bruto, volumen, inversion: inv, energia, total, porHa: total / o.ha, porM3: total / volumen,
+    return { clave, nombre: s.nombre, ea: s.ea, bruto, volumen, inversion: inv, energia, total, porHa: total / o.ha, porM3: volumen > 0 ? total / volumen : null,
       simulado: o.simulado && o.simulado.tipo === clave };
   });
 }

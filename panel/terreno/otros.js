@@ -42,14 +42,17 @@ export function canon(o) {
     laminas.push(z);
   }
   const media = laminas.reduce((a, x) => a + x, 0) / N;
-  const cu = 100 * (1 - laminas.reduce((a, x) => a + Math.abs(x - media), 0) / (N * media));
+  // Christiansen puede salir negativo si quedan franjas secas: se acota a 0
+  const cu = Math.max(0, 100 * (1 - laminas.reduce((a, x) => a + Math.abs(x - media), 0) / (N * media)));
   const ordenadas = [...laminas].sort((a, b) => a - b), du = 100 * ordenadas.slice(0, N / 4).reduce((a, x) => a + x, 0) / (N / 4) / media;
   const dosis = o.Q / (o.vel * S) * 1000;                                         // mm
   const sector = (o.sector || 270) / 360;
   const pluvMedia = o.Q / (Math.PI * o.radio * o.radio * sector) * 1000;          // mm/h en el área mojada
   const recomendada = separacionRecomendada(o.viento || 0) * 2 * o.radio;
   const avisos = [];
-  if (S > recomendada * 1.02) avisos.push(`Pasillos a ${S} m: con ese viento lo recomendado es ≤ ${Math.round(recomendada)} m (${Math.round(separacionRecomendada(o.viento || 0) * 100)} % del diámetro).`);
+  const secas = laminas.filter(x => x <= 1e-9).length / N;
+  if (secas > 0) avisos.push(`Pasillos a ${Math.round(S)} m con ${Math.round(R)} m de alcance${o.viento ? " con ese viento" : ""}: queda sin regar el ${Math.round(secas * 100)} % del terreno entre pasillos; lo recomendado es ≤ ${Math.round(recomendada)} m.`);
+  else if (S > recomendada * 1.02) avisos.push(`Pasillos a ${Math.round(S)} m: con ese viento lo recomendado es ≤ ${Math.round(recomendada)} m (${Math.round(separacionRecomendada(o.viento || 0) * 100)} % del diámetro).`);
   if (o.infil && pluvMedia > o.infil) avisos.push(`El cañón echa ${pluvMedia.toFixed(0)} mm/h de media en su círculo, más que la infiltración del suelo (${o.infil} mm/h): escorrentía y costra.`);
   return { cu, du, dosis, pluvMedia, recomendada, horasPorHa: 1e4 / (o.vel * S), avisos };
 }
@@ -136,33 +139,40 @@ export function surcos(o) {
   const sy = 0.77;
   // dos puntos: tiempos para llegar a L/2 y a L con el balance de volumen; r se itera
   let r = 0.6, tL = 0, tM = 0;
+  // g(t) = volumen que entra − superficie − infiltrado: empieza negativa, baja y luego sube si el caudal supera la infiltración
+  // básica; la raíz se busca con horquilla y bisección (Newton se escapaba a tiempos negativos con poco caudal)
   const tiempo = x => {
     const sz = (K.a + r * (1 - K.a) + 1) / ((1 + K.a) * (1 + r));
-    let t = x * A0 / Q * 2;
-    for (let i = 0; i < 100; i++) {
-      const g = Q * t - sy * A0 * x - sz * K.k * Math.pow(t, K.a) * x - K.f0 * t * x / (1 + r);
-      const d = Q - sz * K.k * K.a * Math.pow(t, K.a - 1) * x - K.f0 * x / (1 + r);
-      const nuevo = Math.max(1e-3, t - g / d);
-      if (!Number.isFinite(nuevo)) return Infinity;
-      if (Math.abs(nuevo - t) < 1e-6) return nuevo;
-      t = nuevo;
-    }
-    return t;
+    const g = t => Q * t - sy * A0 * x - sz * K.k * Math.pow(t, K.a) * x - K.f0 * t * x / (1 + r);
+    let lo = 1e-6, hi = Math.max(1e-3, x * A0 / Q);
+    while (g(hi) <= 0) { lo = hi; hi *= 2; if (hi > 1e6) return Infinity; }
+    for (let i = 0; i < 100 && hi - lo > 1e-7 * hi; i++) { const m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; }
+    return hi;
   };
-  for (let i = 0; i < 30; i++) { tM = tiempo(o.L / 2); tL = tiempo(o.L); const rn = Math.log(2) / Math.log(tL / tM); if (!Number.isFinite(rn)) break; if (Math.abs(rn - r) < 1e-6) break; r = rn; }
-  const llega = Number.isFinite(tL) && tL < 1e5 && Q * tL > K.f0 * tL * o.L;
+  for (let i = 0; i < 30; i++) { tM = tiempo(o.L / 2); tL = tiempo(o.L); const rn = Math.log(2) / Math.log(tL / tM); if (!Number.isFinite(rn) || rn <= 0) break; if (Math.abs(rn - r) < 1e-6) break; r = rn; }
+  const llega = Number.isFinite(tL) && tL < 1e5;
+  if (!llega) return { llega: false, tL: Infinity, r };
   const p = o.L / Math.pow(tL, r);
   const tAv = x => Math.pow(x / p, 1 / r);
   const Zx = tau => (tau > 0 ? K.k * Math.pow(tau, K.a) + K.f0 * tau : 0);
   // tiempo de oportunidad: corte (recesión vertical) − avance; con el surco cerrado, el agua que queda se reparte
   const N = 100, Z = [];
   for (let i = 0; i < N; i++) { const x = (i + 0.5) / N * o.L; Z.push(Zx(o.tco - tAv(x))); }
-  const vol = Q * o.tco, infiltrado = Z.reduce((s, z) => s + z, 0) * o.L / N;
-  let escorrentia = Math.max(0, vol - infiltrado);
+  const vol = Q * o.tco;
+  let infiltrado = Z.reduce((s, z) => s + z, 0) * o.L / N;
+  // el ajuste potencial del avance es aproximado: no se puede infiltrar más agua de la que entra
+  if (infiltrado > vol) { const f = vol / infiltrado; for (let i = 0; i < N; i++) Z[i] *= f; infiltrado = vol; }
+  const alcanzado = o.tco >= tL;
+  let escorrentia = alcanzado ? Math.max(0, vol - infiltrado) : 0;
+  // cortado antes de llegar al final: el agua que quedaba en superficie se infiltra en el tramo mojado
+  if (!alcanzado && vol > infiltrado) {
+    const mojados = Z.map((z, i) => (z > 0 ? i : -1)).filter(i => i >= 0);
+    if (mojados.length) { const extra = (vol - infiltrado) / (mojados.length * o.L / N); for (const i of mojados) Z[i] += extra; }
+  }
   if (o.cerrado) { const extra = escorrentia / o.L; for (let i = 0; i < N; i++) Z[i] += extra; escorrentia = 0; }
   const prof = Z.map(z => z / o.sep * 1000);                                      // mm
   const req = o.zReq || 0, media = prof.reduce((s, z) => s + z, 0) / N;
-  const cuarto = [...prof].sort((a, b) => a - b).slice(0, N / 4), du = 100 * cuarto.reduce((s, z) => s + z, 0) / (N / 4) / media;
+  const cuarto = [...prof].sort((a, b) => a - b).slice(0, N / 4), du = media > 0 ? 100 * cuarto.reduce((s, z) => s + z, 0) / (N / 4) / media : 0;
   const almacenado = prof.reduce((s, z) => s + Math.min(z, req), 0) / N;          // mm útiles
   const aplicado = vol / (o.sep * o.L) * 1000;
   const percolacion = prof.reduce((s, z) => s + Math.max(0, z - req), 0) / N;

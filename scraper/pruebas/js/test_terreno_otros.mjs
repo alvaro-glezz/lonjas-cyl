@@ -106,4 +106,24 @@ const cerca = (a, b, tol, txt) => assert.ok(Math.abs(a - b) <= tol, `${txt}: ${a
   assert.ok(m.goteo.emisoresPlanta < g.goteo.emisoresPlanta && m.P > g.P, "el microaspersor necesita menos emisores por árbol");
 }
 
+/* Regresiones (fuzzing del 30 nov) */
+{
+  // el avance «en 0 minutos»: Newton se escapaba y el surco infiltraba más agua de la aplicada
+  for (const ks of [2, 10, 40]) {
+    const kost = O.kostiakovDeGreenAmpt(ks, 60);
+    for (const [L, S, Q0, tco] of [[416, 0.0286, 0.388, 683], [398, 0.0287, 0.12, 298], [100, 0.001, 2, 60]]) {
+      const r = O.surcos({ L, S, Q0, sep: 0.72, n: 0.04, kost, tco, zReq: 60 });
+      if (!r.llega) { assert.strictEqual(r.tL, Infinity); continue; }
+      assert.ok(r.tL > 1, `avance ${r.tL}`);
+      assert.ok(r.media <= r.aplicado * 1.001 + 1e-9 && r.ea <= 100.001 && r.du >= 0 && r.du <= 100.001, JSON.stringify({ L, S, Q0, tco, m: r.media, a: r.aplicado, ea: r.ea }));
+      cerca(r.media + r.escorrentia, r.aplicado, r.aplicado * 0.01 + 1e-9, "balance");
+    }
+  }
+  const no = O.surcos({ L: 800, S: 0.001, Q0: 0.05, sep: 0.75, n: 0.04, kost: O.kostiakovDeGreenAmpt(40, 60), tco: 240, zReq: 60 });
+  assert.ok(!no.llega && !Object.values(no).some(v => Number.isNaN(v)), "no llega, sin NaN");
+  // cañón con pasillos mucho más anchos que su alcance: CU acotado a 0 y aviso de franjas secas
+  const c = O.canon({ Q: 80, radio: 16, sep: 90, vel: 48, viento: 4.5 });
+  assert.strictEqual(c.cu, 0); assert.ok(c.avisos.some(x => x.includes("sin regar")));
+}
+
 console.log("otros sistemas: OK");
