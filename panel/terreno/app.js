@@ -7,6 +7,7 @@ import { crearVisor, webglDisponible } from "./visor3d.js";
 import * as RG from "./riego.js";
 import * as BL from "./balance.js";
 import * as DZ from "./diseno.js";
+import * as SU from "./suelo.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -259,6 +260,7 @@ async function analizar(forzarSimulado = false) {
     nivel.min = stats.min.toFixed(1); nivel.max = stats.max.toFixed(1); nivel.value = (stats.min + stats.desnivel * 0.15).toFixed(1);
     quitarRiego();
     E.diseno = null; $("dz-res").hidden = true;                       // otra zona: el diseño anterior ya no vale
+    quitarSueloParcela();
     if ($("rg-tipo").value === "pivot") ajustarPivot();
     else if (!E.toma || !G.dentro(E.toma, E.anillo)) ponerToma(tomaPorDefecto()); else ponerToma(E.toma);
     pintarCapas(); pintarPanel();
@@ -322,7 +324,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis;
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -524,7 +526,7 @@ function leerConfigRiego() {
   const comun = {
     angulo: Number($("rg-ang").value), lMax: leerNumero("rg-lmax", 10, 400, "Lateral máximo"), alimentacion: $("rg-entrada").value,
     presion: leerNumero("rg-presion", 0.3, 8, "Presión"), regulador: $("rg-regulador").checked, dosis: leerNumero("rg-dosis", 1, 100, "Dosis"),
-    toma: E.toma, suelo: RG.SUELOS[$("rg-suelo").value],
+    toma: E.toma, suelo: sueloRiego(),
   };
   if (tipo !== "pivot") {
     if (comun.regulador) comun.presionRegulada = leerNumero("rg-regulada", 0.3, 6, "Presión regulada");
@@ -609,7 +611,7 @@ function pintarRiego() {
         .bindTooltip(`${bar(s.H / RG.BAR)} bar · ${fmt(s.q, 0)} l/h · alcance ${fmt(s.R)} m`).addTo(capaRiego);
     }
     filas = [tile("Aspersores", fmt(m.n, 0), `${m.tramos} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, turnosTxt(m)),
-      tile("Pluviometría", `${fmt(m.pluvBruta, 1)} mm/h`, `llegan ${fmt(m.pluviometria, 1)} · suelo ≈ ${m.infil}`), tile("Uniformidad CU", pct(m.cu), `DU ${fmt(m.du, 0)} %${m.interior ? " · interior" : ""}`),
+      tile("Pluviometría", `${fmt(m.pluvBruta, 1)} mm/h`, `llegan ${fmt(m.pluviometria, 1)} · suelo ≈ ${fmt(m.infil, 1)}`), tile("Uniformidad CU", pct(m.cu), `DU ${fmt(m.du, 0)} %${m.interior ? " · interior" : ""}`),
       tile("Presión", `${bar(m.presionMin)}–${bar(m.presionMax)} bar`, `red: −${bar(m.perdidaRed)} bar`), tile("Eficiencia de aplicación", pct(m.ea * 100), `evap. ${fmt(m.pea, 0)} % · escorr. ${fmt(m.escorrentia * 100, 0)} %`),
       tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, fmtH(m.tiempo), `${fmt(m.dosisBruta, 1)} mm brutos${m.turnos > 1 ? " · por turno" : ""}`), tile("Tiempo total", fmtH(m.tiempoTotal), `${fmt(m.turnos, 0)} turno${m.turnos > 1 ? "s" : ""}`)];
     nota = `Puntos: aspersores (verde ±10 % de ${fmt(asp.pn, 1)} bar, naranja más desviados, rojo fuera de ${fmt(asp.pmin, 1)}–${fmt(asp.pmax, 1)} bar). El color de fondo es el agua que llega a cada punto. Dosis neta = lo que debe quedar en las raíces del cuarto más seco; bruta = neta ÷ eficiencia. Los bordes llevarían aspersores sectoriales, que no se simulan.`;
@@ -684,6 +686,98 @@ function pintarRiego() {
   if (marcadorToma) marcadorToma.setZIndexOffset(1000);
 }
 
+/* ───────── Suelo de la parcela (paso 0) ───────── */
+
+const usaParcela = () => $("rg-suelo").value === "parcela" && !!E.suelo;
+/** Suelo para el simulador (nombre, infiltración y, con el de la parcela, Green-Ampt). */
+function sueloRiego() { return usaParcela() ? { nombre: E.suelo.nombre, infil: E.suelo.infil, ga: E.suelo.ga } : RG.SUELOS[$("rg-suelo").value]; }
+/** Suelo para el balance (agua por capas con el de la parcela). */
+function sueloAgua() { return usaParcela() ? E.suelo : BL.SUELOS_AGUA[$("rg-suelo").value]; }
+/** Suelo para el diseño: perfil o clave del catálogo. */
+function sueloDiseno() { return usaParcela() ? E.suelo : $("rg-suelo").value; }
+
+function quitarSueloParcela() {
+  E.suelo = null; $("su-res").hidden = true;
+  const op = $("rg-suelo").querySelector('option[value="parcela"]');
+  if (op) { op.remove(); $("rg-suelo").value = "franco"; }
+}
+
+const CAMPOS_SUELO = ["arena1", "arcilla1", "mo1", "grava1", "arena2", "arcilla2", "mo2", "grava2"];
+
+async function buscarSuelo() {
+  if (!E.anillo) return;
+  error(""); cargando("Buscando el suelo en SoilGrids…");
+  try {
+    const [lon, lat] = centroAnillo(E.anillo);
+    const r = await E.proveedor.suelo(lon, lat);
+    if (!r.disponible) { error(`${r.motivo || "SoilGrids no tiene datos"}: escribe tu análisis o elige una textura en el simulador.`); return; }
+    // dos capas del formulario: media ponderada por espesor de las capas de SoilGrids
+    const media = (desde, hasta, k) => {
+      const cs = r.capas.filter(c => c.desde < hasta && c.hasta > desde);
+      const peso = c => Math.min(c.hasta, hasta) - Math.max(c.desde, desde);
+      return cs.reduce((a, c) => a + c[k] * peso(c), 0) / cs.reduce((a, c) => a + peso(c), 0);
+    };
+    for (const [n, d, h] of [[1, 0, 30], [2, 30, 100]]) {
+      $(`su-arena${n}`).value = Math.round(media(d, h, "arena")); $(`su-arcilla${n}`).value = Math.round(media(d, h, "arcilla"));
+      $(`su-mo${n}`).value = media(d, h, "mo").toFixed(1); $(`su-grava${n}`).value = Math.round(media(d, h, "grava"));
+    }
+    E.sueloFuente = r.fuente + (r.simulado ? "" : ". Revísalo con un análisis: a 250 m el mapa no ve diferencias dentro de la finca.");
+    calcularSuelo();
+  } catch (e) {
+    if (e instanceof ErrorClave) { volverAlAcceso(); return; }
+    error(`No se pudo consultar SoilGrids (${e.message}): escribe tu análisis.`);
+  } finally { cargando(""); }
+}
+
+function calcularSuelo() {
+  const v = {};
+  for (const k of CAMPOS_SUELO) {
+    const max = k.startsWith("mo") ? 8 : k.startsWith("grava") ? 80 : 100;
+    const x = leerNumeroSeguro(`su-${k}`, 0, max, k.startsWith("mo") ? "Materia orgánica" : k.startsWith("grava") ? "Piedras" : k.startsWith("arena") ? "Arena" : "Arcilla");
+    if (x === null) return;
+    v[k] = x;
+  }
+  for (const n of [1, 2]) if (v[`arena${n}`] + v[`arcilla${n}`] > 100) { error(`Capa ${n === 1 ? "0–30" : "30–100"} cm: arena y arcilla suman más del 100 %.`); return; }
+  const prof = leerNumeroSeguro("su-prof", 0.1, 2, "Profundidad útil");
+  if (prof === null) return;
+  error("");
+  const capas = SU.PROFUNDIDADES.map(([desde, hasta]) => {
+    const n = desde < 30 ? 1 : 2;
+    return { desde, hasta, arena: v[`arena${n}`], arcilla: v[`arcilla${n}`], mo: v[`mo${n}`], grava: v[`grava${n}`] };
+  });
+  E.suelo = SU.perfil(capas, { profundidad: prof, costra: $("su-costra").checked });
+  let op = $("rg-suelo").querySelector('option[value="parcela"]');
+  if (!op) { op = new Option("", "parcela"); $("rg-suelo").prepend(op); }
+  op.textContent = `De la parcela: ${E.suelo.clase} (≈ ${fmt(E.suelo.infil, 1)} mm/h)`;
+  $("rg-suelo").value = "parcela";
+  pintarSuelo();
+}
+
+function pintarSuelo() {
+  const s = E.suelo, tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+  const au1 = SU.aguaUtilHasta(s, 1), sup = s.capas[0];
+  $("su-fuente").textContent = (E.sueloFuente || "Con tu análisis de suelo.") + " Agua del suelo por Saxton y Rawls (2006).";
+  E.sueloFuente = "";
+  $("su-metricas").innerHTML = [
+    tile("Textura en superficie", s.clase, `arena ${fmt(sup.arena, 0)} % · limo ${fmt(sup.limo, 0)} % · arcilla ${fmt(sup.arcilla, 0)} %`),
+    tile("Agua útil", `${fmt(au1, 0)} mm`, `en el primer metro${s.profundidad < 1 ? ` (solo ${fmt(s.profundidad, 2)} m útiles)` : ""}`),
+    tile("Capacidad de campo", `${fmt(sup.cc * 100, 0)} %`, `marchitez ${fmt(sup.pm * 100, 0)} % · saturación ${fmt(sup.sat * 100, 0)} %`),
+    tile("Infiltración básica", `${fmt(s.infil, 1)} mm/h`, s.costra ? "con costra (la mitad)" : `Ks de la superficie`),
+    tile("Grupo hidrológico", s.grupo, `número de curva ${s.cn} (cultivo en hileras)`),
+    tile("Agua fácil de evaporar", `${fmt(s.rew, 0)} mm`, "capa de 10 cm (FAO-56)"),
+  ].join("");
+  const avisos = [];
+  if (s.profundidad < 0.6) avisos.push(`Solo ${fmt(s.profundidad, 2)} m de suelo útil: riegos cortos y frecuentes; la reserva no da para muchos días.`);
+  if (s.infil < 5) avisos.push(`Infiltra muy poco (${fmt(s.infil, 1)} mm/h): en aspersión hará falta poca pluviometría o habrá escorrentía; el goteo encaja mejor.`);
+  if (s.capas.some(c => c.grava > 30)) avisos.push("Más del 30 % de piedras: el agua útil baja en la misma proporción.");
+  if (s.capas.some(c => c.desde >= 30 && c.ks < sup.ks / 5)) avisos.push("La capa profunda es mucho menos permeable que la superficie: riesgo de encharcamiento con riegos largos.");
+  $("su-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+  const td = x => `<td>${x}</td>`;
+  $("su-tabla").innerHTML = `<table><thead><tr><th>Capa (cm)</th><th>Textura</th><th>CC %</th><th>PM %</th><th>Agua útil mm/m</th><th>Ks mm/h</th></tr></thead><tbody>` +
+    s.capas.map(c => `<tr>${td(`${c.desde}–${c.hasta}`)}${td(c.clase)}${td(fmt(c.cc * 100, 0))}${td(fmt(c.pm * 100, 0))}${td(fmt(c.au, 0))}${td(fmt(c.ks, 1))}</tr>`).join("") + `</tbody></table>`;
+  $("su-res").hidden = false;
+}
+
 /* ───────── Diseño agronómico (paso 1) ───────── */
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -706,7 +800,7 @@ async function calcularDiseno() {
   const anos = leerNumeroSeguro("dz-anos", 5, 30, "Años de clima"), horas = leerNumeroSeguro("dz-horas", 4, 24, "Horas de riego al día");
   const rl = leerNumeroSeguro("dz-rl", 0, 50, "Fracción de lavado");
   if (anos === null || horas === null || rl === null) return;
-  const tipo = $("rg-tipo").value, cultivo = BL.CULTIVOS[$("dz-cultivo").value], suelo = $("rg-suelo").value;
+  const tipo = $("rg-tipo").value, cultivo = BL.CULTIVOS[$("dz-cultivo").value], suelo = sueloDiseno();
   let goteo;
   if (tipo === "goteo") {
     const sombra = leerNumeroSeguro("dz-sombra", 5, 100, "Suelo sombreado");
@@ -739,7 +833,7 @@ function pintarDiseno() {
   const { res: r, clima, cultivo, tipo, aviso, eaDeSimulacion, sup } = E.diseno;
   const tile = (n, v, nota = "") => `<div class="tile"><span>${n}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
   const prob = Number($("dz-prob").value), anios = r.puntas.map(x => x.año);
-  $("dz-fuente").textContent = `${cultivo.nombre} con ${tipo === "goteo" ? "goteo" : tipo === "pivot" ? "pivot" : "aspersión"} en suelo ${RG.SUELOS[$("rg-suelo").value].nombre.toLowerCase()}. ` +
+  $("dz-fuente").textContent = `${cultivo.nombre} con ${tipo === "goteo" ? "goteo" : tipo === "pivot" ? "pivot" : "aspersión"} en suelo ${sueloRiego().nombre.toLowerCase()}. ` +
     `Clima ${Math.min(...anios)}–${Math.max(...anios)}: ${clima.fuente}. Eficiencia ${fmt(r.ea * 100, 0)} % ${eaDeSimulacion ? "(de tu simulación)" : "(típica del sistema; simula el riego para usar la tuya)"}.`;
   const m3h = r.caudalNecesario * 3.6 * sup;
   const filas = [
@@ -866,7 +960,7 @@ async function calcularBalance() {
     const estrategia = $("bl-estrategia").value;
     // en superficie el goteo moja bastante menos que el bulbo en profundidad (FAO-56 tabla 20: 0,3–0,4)
     const fw = E.riego.tipo === "goteo" ? Math.min(0.4, Math.max(0.1, (E.diseno && E.diseno.res.P ? E.diseno.res.P / 100 : 0.5) * 0.6)) : 1;
-    const res = BL.simularBalance({ cultivo: c, suelo: BL.SUELOS_AGUA[$("rg-suelo").value], siembra, clima, inicial: Number($("bl-inicial").value),
+    const res = BL.simularBalance({ cultivo: c, suelo: sueloAgua(), siembra, clima, inicial: Number($("bl-inicial").value),
       metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
     E.balance = { res, clima, inst, cultivo: c, horas, avisoClima, estrategia };
@@ -1069,6 +1163,8 @@ function conectar() {
   $("rg-regulador").addEventListener("change", mostrarRegulada);
   poblarBalance();
   poblarDiseno();
+  $("su-buscar").addEventListener("click", buscarSuelo);
+  $("f-suelo").addEventListener("submit", ev => { ev.preventDefault(); calcularSuelo(); });
   $("dz-cultivo").addEventListener("change", camposDiseno);
   $("rg-tipo").addEventListener("change", camposDiseno);
   $("f-diseno").addEventListener("submit", ev => { ev.preventDefault(); calcularDiseno(); });

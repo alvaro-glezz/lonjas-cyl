@@ -14,6 +14,8 @@
    El riego que entra en el balance es la dosis NETA (la que llega al cuarto más seco); la bruta es neta ÷ Ea
    con la eficiencia que da el simulador, y la diferencia son las pérdidas de aplicación. */
 
+import { aguaUtilHasta } from "./suelo.js";
+
 /** Cultivos (FAO-56 tablas 11, 12 y 22; ciclos para riego en la meseta norte). dias = [inicial, desarrollo, media, final]. */
 export const CULTIVOS = {
   maiz: { nombre: "Maíz grano", kc: [0.3, 1.2, 0.35], dias: [30, 40, 50, 30], zr: [0.2, 1.0], p: 0.55, ky: 1.25, siembra: "04-25", cortaRiego: 15, kcb: [0.15, 1.15, 0.3], kyFases: [0.4, 0.4, 1.3, 0.2], altura: 2.0, rdc: [1, 0.8, 1, 0.5] },
@@ -144,7 +146,7 @@ export function rellenarClima(clima) {
  * Balance diario de una campaña.
  * @param {object} cfg
  * @param {object} cfg.cultivo   Entrada de CULTIVOS
- * @param {object} cfg.suelo     Entrada de SUELOS_AGUA
+ * @param {object} cfg.suelo     Entrada de SUELOS_AGUA o perfil de suelo.js (capas y profundidad útil)
  * @param {string} cfg.siembra   AAAA-MM-DD
  * @param {{fechas:string[], et0:number[], lluvia:number[]}} cfg.clima  Debe cubrir la campaña
  * @param {object} cfg.riego     { estrategia: "secano"|"rellenar"|"fija", dosisNeta (mm), ea (0–1), capacidadDia (mm netos/día),
@@ -167,11 +169,11 @@ export function simularBalance(cfg) {
   const tew = 1000 * (s.cc - 0.5 * s.pm) * 0.1, rew = Math.min(s.rew ?? 9, tew * 0.9);   // capa evaporable de 10 cm
   let de = 0;                                                                            // agotamiento de la capa evaporable
   const dias = [];
-  let adt = 1000 * (s.cc - s.pm) * zrDia(c, 0), dr = Math.min(1, Math.max(0, cfg.inicial || 0)) * adt, pendiente = 0;
+  let adt = aguaUtilHasta(s, zrDia(c, 0)), dr = Math.min(1, Math.max(0, cfg.inicial || 0)) * adt, pendiente = 0;
   const drInicial = dr;
   for (let d = 0; d < n; d++) {
     const fecha = sumarDias(desde, d), k = idx.get(fecha), et0 = Math.max(0, cfg.clima.et0[k] || 0), P = Math.max(0, cfg.clima.lluvia[k] || 0);
-    const zr = zrDia(c, d), adtNuevo = 1000 * (s.cc - s.pm) * zr;
+    const zr = zrDia(c, d), adtNuevo = aguaUtilHasta(s, zr);
     const aguaRaiz = adtNuevo - adt;                      // las raíces nuevas encuentran el suelo a capacidad de campo
     adt = adtNuevo;
     const fase = faseDia(c, d);

@@ -17,6 +17,8 @@ const fmtB = b => b.toLocaleString("es-ES", { maximumFractionDigits: 2 });
 
 /* ───────── Catálogos orientativos (valores típicos de catálogo; el usuario puede usar «personalizado») ───────── */
 
+import { escorrentiaGreenAmpt } from "./suelo.js";
+
 export const SUELOS = {
   arenoso: { nombre: "Arenoso", infil: 35 },
   franco_arenoso: { nombre: "Franco arenoso", infil: 25 },
@@ -391,7 +393,23 @@ export function simularAspersion(anillo, rejilla, h, cfg) {
   const sobra = todos.filter(x => x > infil).length / todos.length;
   // escorrentía en régimen permanente: lo que excede la infiltración básica en cada punto
   const sumaTodos = todos.reduce((s2, x) => s2 + x, 0);
-  const escorrentia = sumaTodos > 0 ? todos.reduce((s2, x) => s2 + Math.max(0, x - infil), 0) / sumaTodos : 0;
+  let escorrentia = sumaTodos > 0 ? todos.reduce((s2, x) => s2 + Math.max(0, x - infil), 0) / sumaTodos : 0;
+  if (cfg.suelo.ga && sumaTodos > 0) {
+    // con el suelo de la parcela: Green-Ampt durante el tiempo real de riego (el suelo empieza absorbiendo más y
+    // encharca después). El tiempo depende de la eficiencia, que depende de la escorrentía: dos pasadas bastan.
+    const perdidaAire = perdida, duRef = duCuarto(ref) / 100, pluvB = media / (1 - perdidaAire), cache = new Map();
+    for (let it = 0; it < 3; it++) {
+      const eaIt = Math.max(0.05, (1 - perdidaAire) * (1 - escorrentia) * duRef);
+      const T = cfg.dosis / eaIt / Math.max(0.01, pluvB);
+      let esc = 0;
+      for (const x of todos) {
+        const clave = Math.round(x * 4) / 4;
+        if (!cache.has(clave)) cache.set(clave, x > 0 ? escorrentiaGreenAmpt(clave, T, cfg.suelo.ga.ks, cfg.suelo.ga.psiDt) / (clave * T) : 0);
+        esc += x * cache.get(clave);
+      }
+      escorrentia = esc / sumaTodos; cache.clear();
+    }
+  }
   const H = aspersores.map(s => s.H), Q = aspersores.reduce((s, a) => s + a.q, 0);
   const fuera = aspersores.filter(s => s.H < asp.pmin * BAR || s.H > asp.pmax * BAR).length / aspersores.length;
   const diam = 2 * aspersorA(asp, asp.pn * BAR).r, maxPct = marcoMaximo(V, cfg.tresbolillo);
@@ -405,7 +423,7 @@ export function simularAspersion(anillo, rejilla, h, cfg) {
   if (pctMarco > maxPct) avisos.push(`Marco amplio para ese viento: el lado mayor es el ${Math.round(pctMarco)} % del diámetro mojado (máximo recomendado ${maxPct} %).`);
   if (fuera > 0.02) avisos.push(`${Math.round(fuera * 100)} % de los aspersores trabaja fuera de su rango de presión (${asp.pmin}–${asp.pmax} bar).`);
   if (peorVariacion > 0.2) avisos.push(`En algún lateral la presión varía un ${Math.round(peorVariacion * 100)} % (criterio de diseño: ≤ 20 %). Acorta los laterales, sube el diámetro o cambia por dónde entra el agua.`);
-  if (sobra > 0.05) avisos.push(`La pluviometría supera la infiltración del suelo (${infil} mm/h) en el ${Math.round(sobra * 100)} % de la parcela: habrá encharcamientos y escorrentía.`);
+  if (sobra > 0.05) avisos.push(`La pluviometría supera la infiltración del suelo (${String(infil).replace(".", ",")} mm/h) en el ${Math.round(sobra * 100)} % de la parcela: habrá encharcamientos y escorrentía.`);
   if (cu < 75) avisos.push(`Uniformidad baja (CU ${Math.round(cu)} %). Mínimos de referencia: 75 % en cultivos extensivos, 85 % en hortícolas o de alto valor.`);
   if (V > 4) avisos.push("Con más de 4 m/s de viento la uniformidad cae mucho: mejor regar de noche o con menos viento.");
   if (aspersores.some(a => a.H <= 0)) avisos.push("En algunos aspersores no llega presión (están demasiado altos respecto a la toma): sube la presión o pon la toma más arriba.");
@@ -697,7 +715,7 @@ export function simularPivot(anillo, rejilla, h, pend, cfg) {
   if (cfg.presion * BAR < hNecesaria - 0.5) avisos.push(`Para que todo el círculo riegue bien harían falta ≈ ${fmtB(hNecesaria / BAR)} bar en el punto pivot.`);
   if (aRecinto && aSin / aRecinto > 0.25) avisos.push(`Queda sin regar el ${Math.round(aSin / aRecinto * 100)} % del recinto (esquinas). Un sector, un cañón final o completar con cobertura lo reducen.`);
   if (aFuera > 0.02 * areaRegada) avisos.push(`El pivot riega ${fmtHa(aFuera)} fuera del recinto: acorta el brazo, muévelo o usa un sector.`);
-  if (escExterior > 0.1) avisos.push(`Riesgo de escorrentía en el tercio exterior (≈ ${Math.round(escExterior * 100)} % del agua): pluviometría pico de ${Math.round(IpicoExt)} mm/h frente a ≈ ${cfg.suelo.infil} mm/h de infiltración. Usa emisores de más alcance, sube la velocidad o reduce la dosis por vuelta.`);
+  if (escExterior > 0.1) avisos.push(`Riesgo de escorrentía en el tercio exterior (≈ ${Math.round(escExterior * 100)} % del agua): pluviometría pico de ${Math.round(IpicoExt)} mm/h frente a ≈ ${String(cfg.suelo.infil).replace(".", ",")} mm/h de infiltración. Usa emisores de más alcance, sube la velocidad o reduce la dosis por vuelta.`);
   if (pendMaxRodada > 15) avisos.push(`Pendiente de hasta ${Math.round(pendMaxRodada)} % bajo las torres: por encima de ≈ 15 % hay riesgo de patinaje y roderas profundas.`);
   if (cfg.regulador && Hmin < Hreg - 0.1) avisos.push(`En parte del círculo la presión no llega a la de los reguladores (${fmtB(em.preg)} bar + ${fmtB(margenReg / BAR)} de margen): sube la presión en el punto pivot.`);
   if (!cfg.regulador && Hmax > 0 && (Hmax - Hmin) / Hmax > 0.2) avisos.push(`Sin reguladores, la presión de los emisores varía un ${Math.round((Hmax - Hmin) / Hmax * 100)} % por la cota: con este relieve conviene ponerlos.`);

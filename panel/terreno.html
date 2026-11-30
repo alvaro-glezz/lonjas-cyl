@@ -113,6 +113,32 @@
     </section>
 
 
+    <section class="caja" id="suelo" hidden>
+      <div class="caja-cab"><h2>Suelo de la parcela</h2><span class="t-chip">Paso 0</span></div>
+      <p class="nota">Cuánta agua guarda el suelo y cuánto infiltra salen de su textura. Búscala en el mapa mundial de suelos (SoilGrids, celdas de 250 m) o, mejor, escribe tu análisis de laboratorio.</p>
+      <form id="f-suelo" class="t-form" novalidate>
+        <p class="t-ancho nota"><b>Capa de 0 a 30 cm</b></p>
+        <label class="t-campo">Arena (%) <input id="su-arena1" type="number" min="0" max="100" step="1" value="40"></label>
+        <label class="t-campo">Arcilla (%) <input id="su-arcilla1" type="number" min="0" max="100" step="1" value="20"></label>
+        <label class="t-campo">Materia orgánica (%) <input id="su-mo1" type="number" min="0" max="8" step="0.1" value="1.8"></label>
+        <label class="t-campo">Piedras (% del volumen) <input id="su-grava1" type="number" min="0" max="80" step="1" value="0"></label>
+        <p class="t-ancho nota"><b>Capa de 30 a 100 cm</b></p>
+        <label class="t-campo">Arena (%) <input id="su-arena2" type="number" min="0" max="100" step="1" value="40"></label>
+        <label class="t-campo">Arcilla (%) <input id="su-arcilla2" type="number" min="0" max="100" step="1" value="22"></label>
+        <label class="t-campo">Materia orgánica (%) <input id="su-mo2" type="number" min="0" max="8" step="0.1" value="0.8"></label>
+        <label class="t-campo">Piedras (% del volumen) <input id="su-grava2" type="number" min="0" max="80" step="1" value="0"></label>
+        <label class="t-campo">Profundidad útil (m) <input id="su-prof" type="number" min="0.1" max="2" step="0.05" value="1.2"></label>
+        <label class="t-check t-campo"><input type="checkbox" id="su-costra"> Forma costra en superficie</label>
+        <div class="t-fila t-ancho"><button type="button" id="su-buscar">Buscar en SoilGrids</button><button type="submit" id="su-calcular">Calcular y usar este suelo</button></div>
+      </form>
+      <div id="su-res" hidden>
+        <p class="nota" id="su-fuente"></p>
+        <div class="tiles t-tiles" id="su-metricas"></div>
+        <ul class="t-avisos" id="su-avisos"></ul>
+        <details class="t-tabla"><summary>Propiedades por capa</summary><div id="su-tabla"></div></details>
+      </div>
+    </section>
+
     <section class="caja" id="diseno" hidden>
       <div class="caja-cab"><h2>Diseño agronómico</h2><span class="t-chip">Paso 1</span></div>
       <p class="nota">Antes de elegir aspersores o goteros: cuánta agua pide el cultivo en el peor momento de un año seco, con qué dosis y cada cuántos días, y qué caudal hace falta. Usa el sistema y el suelo del simulador de abajo.</p>

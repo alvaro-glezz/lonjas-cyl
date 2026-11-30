@@ -5,6 +5,7 @@
      ortofoto(caja, ancho, alto)         → Promise<Blob|null>
      clima(lon, lat, desde, hasta)       → Promise<{ fechas, et0, lluvia, fuente, simulado }>   ET0 FAO-56 y lluvia diarias
      historico(lon, lat, años)           → lo mismo para los últimos años completos
+     suelo(lon, lat)                     → Promise<{ disponible, capas:[{desde,hasta,arena,arcilla,mo,grava}], fuente }>
    - ProveedorReal: SIGPAC (FEGA) y MDT/PNOA (IGN) a través de /api/terreno, con la contraseña del panel.
    - ProveedorSimulado: relieve determinista inventado para probar sin red. Todo lo que devuelve lleva simulado: true. */
 
@@ -32,6 +33,7 @@ export class ProveedorReal {
 
   async recintoEnPunto(lon, lat) { return (await this.pedir({ accion: "recinto", lon: lon.toFixed(7), lat: lat.toFixed(7) })).recintos || []; }
   async recintoPorReferencia(ref) { return (await this.pedir({ accion: "referencia", ref })).recintos || []; }
+  async suelo(lon, lat) { return this.pedir({ accion: "suelo", lon: lon.toFixed(5), lat: lat.toFixed(5) }); }
   async historico(lon, lat, anos) { return { ...(await this.pedir({ accion: "historico", lon: lon.toFixed(3), lat: lat.toFixed(3), anos })), simulado: false }; }
   async clima(lon, lat, desde, hasta) { return { ...(await this.pedir({ accion: "clima", lon: lon.toFixed(4), lat: lat.toFixed(4), desde, hasta })), simulado: false }; }
 
@@ -97,4 +99,9 @@ export class ProveedorSimulado {
   async ortofoto() { return null; }
   async clima(lon, lat, desde, hasta) { return { ...climaTipico(desde, hasta), simulado: true }; }
   async historico(lon, lat, anos) { return climaVariable(anos); }
+  async suelo() {
+    const capa = (desde, hasta, arena, arcilla, mo, grava) => ({ desde, hasta, arena, arcilla, mo, grava });
+    return { disponible: true, simulado: true, fuente: "Suelo inventado (modo simulado)",
+      capas: [capa(0, 5, 42, 19, 2.1, 6), capa(5, 15, 42, 20, 1.8, 6), capa(15, 30, 40, 22, 1.4, 8), capa(30, 60, 38, 26, 0.9, 10), capa(60, 100, 36, 28, 0.6, 12)] };
+  }
 }

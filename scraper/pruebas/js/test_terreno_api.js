@@ -70,6 +70,11 @@ function tiff(cols, rows, vals, deflate = false) {
       return resp(200, "image/tiff", tiff(2, 2, [700, 701, 702, 703]));
     }
     if (u.hostname === "www.ign.es") return resp(200, "image/jpeg", "\xff\xd8jpeg");
+    if (u.hostname === "maps.isric.org") {
+      if (globalThis.SG_VACIO) return resp(200, "image/tiff", tiff(3, 3, new Array(9).fill(0)));
+      const prop = /map\/(\w+)\.map/.exec(u.search)[1], v = { clay: 250, sand: 400, soc: 120, cfvo: 80 }[prop];
+      return resp(200, "image/tiff", tiff(3, 3, [v, v, v, v, v, v, v, v, 0]));
+    }
     if (u.hostname === "archive-api.open-meteo.com") return resp(200, "application/json", JSON.stringify({ latitude: 41.65, longitude: -4.72,
       daily: { time: ["2025-06-01", "2025-06-02", "2025-06-03"], et0_fao_evapotranspiration: [5.12, null, 6.3], precipitation_sum: [0, 12.4, -3] } }));
     throw new Error("host inesperado " + u.hostname);
@@ -113,6 +118,22 @@ function tiff(cols, rows, vals, deflate = false) {
   assert.deepStrictEqual(T.rangoAños(20, new Date(Date.UTC(2026, 10, 30))), ["2006-01-01", "2025-12-31"]);
   assert.deepStrictEqual(T.rangoAños(3, new Date(Date.UTC(2026, 0, 3))), ["2022-01-01", "2024-12-31"], "a primeros de enero el año pasado aún no está completo");
   assert.strictEqual(T.rangoAños("2.5"), null);
+  /* Suelo: SoilGrids en su proyección nativa; celdas a 0 = sin dato */
+  x = await llamar({ accion: "suelo", lon: "-4.72", lat: "41.65" });
+  assert.strictEqual(x.s, 200); assert.strictEqual(x.j.disponible, true); assert.strictEqual(x.j.capas.length, 5);
+  assert.deepStrictEqual(x.j.capas[0], { desde: 0, hasta: 5, arena: 40, arcilla: 25, mo: 2.07, grava: 8 });
+  assert.deepStrictEqual(x.j.capas.at(-1).hasta, 100);
+  const pedidaSG = pedidas.filter(p => p.hostname === "maps.isric.org").at(-1);
+  assert.match(pedidaSG.search, /SUBSET=X\(436101\.4,436851\.4\)/, "coordenadas Goode homolosinas del punto");
+  globalThis.SG_VACIO = true;
+  x = await llamar({ accion: "suelo", lon: "-4.72", lat: "41.65" });
+  assert.strictEqual(x.s, 200); assert.strictEqual(x.j.disponible, false);
+  globalThis.SG_VACIO = false;
+  // proyección contra PROJ (+proj=igh), al centímetro
+  for (const [lon, lat, X, Y] of [[-4.72, 41.65, 436476.43, 4636193.52], [-9.2, 36, -190742.18, 4007501.67], [3.2, 43.7, 1144585.40, 4861836.22], [10, 60, 2042456.86, 6539970.86]]) {
+    const [a, b] = T.igh(lon, lat); assert.ok(Math.abs(a - X) < 0.01 && Math.abs(b - Y) < 0.01, `igh ${lon},${lat}`);
+  }
+  assert.strictEqual(T.valorVentana({ valores: [0, -32768, 300, 100], nodata: -32768 }), 200);
   assert.ok(T.leerFechas("2025-06-03", "2025-06-01") === null && T.leerFechas("2025-6-1", "2025-06-03") === null);
   /* Clave de invitado (huella de prueba, no la real) */
   const crypto = require("crypto");
@@ -135,7 +156,7 @@ function tiff(cols, rows, vals, deflate = false) {
     });
     assert.strictEqual(r2, 401, otra);
   }
-  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com"].includes(u.hostname)));
+  assert.ok(pedidas.every(u => ["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org"].includes(u.hostname)));
   assert.ok(pedidas.every(u => !String(u).includes("c".repeat(16))));    // la contraseña nunca sale hacia fuera
   console.log("terreno: todo bien");
 })().catch(e => { console.error(e); process.exit(1); });

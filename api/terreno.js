@@ -8,6 +8,7 @@
      GET ?accion=clima&lon=-4.72&lat=41.65&desde=2025-04-01&hasta=2025-10-31
                                                          ET0 FAO-56 y lluvia diarias (Open-Meteo, reanálisis ERA5)
      GET ?accion=historico&lon=-4.72&lat=41.65&anos=20    Lo mismo para los últimos años completos (diseño con año seco)
+     GET ?accion=suelo&lon=-4.72&lat=41.65                 Textura, materia orgánica y piedras por capas (SoilGrids)
    Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
 const crypto = require("crypto");
 const T = require("./_terreno");
@@ -15,7 +16,7 @@ const T = require("./_terreno");
 const SIGPAC = "https://sigpac-hubcloud.es/servicioconsultassigpac/query";
 const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
 const WMS_PNOA = "https://www.ign.es/wms-inspire/pnoa-ma";
-const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com"]);
+const ORIGENES = new Set(["sigpac-hubcloud.es", "servicios.idee.es", "www.ign.es", "archive-api.open-meteo.com", "maps.isric.org"]);
 const CLIMA = "https://archive-api.open-meteo.com/v1/archive";
 const COBERTURAS = [["Elevacion4258_5", "MDT05 (IGN, 5 m, LiDAR PNOA)"], ["Elevacion4258_25", "MDT25 (IGN, 25 m)"]];
 const FORMATOS = ["application/asc", "ArcGrid", "GEOTIFFINT16"];   // comprobado 29-11-2026: asc da decímetros; INT16 solo metros enteros
@@ -144,6 +145,27 @@ async function manejador(req, res) {
       res.setHeader("Content-Type", r.tipo.split(";")[0]);
       res.setHeader("Cache-Control", "private, max-age=3600");
       return res.status(200).send(r.buf);
+    }
+    if (q.accion === "suelo") {
+      const lon = Number(q.lon), lat = Number(q.lat);
+      if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });
+      const pares = [];
+      for (const p of T.SG_PROPIEDADES) for (const d of T.SG_PROFUNDIDADES) pares.push([p, d]);
+      const valores = {};
+      let fallos = 0;
+      for (let i = 0; i < pares.length; i += 5) {               // de 5 en 5 para no saturar el servicio
+        await Promise.all(pares.slice(i, i + 5).map(async ([p, d]) => {
+          try {
+            const r = await traer(T.urlSoilGrids(p, d, lon, lat), 8000);
+            if (!r.ok || !/tiff/.test(r.tipo)) { fallos++; return; }
+            valores[`${p}_${d}`] = T.valorVentana(T.leerTiff(r.buf));
+          } catch { fallos++; }
+        }));
+      }
+      const capas = T.capasSoilGrids(valores);
+      res.setHeader("Cache-Control", "private, max-age=86400");
+      if (!capas) return res.status(200).json({ disponible: false, motivo: fallos ? "SoilGrids no responde" : "SoilGrids no devuelve datos aquí ahora mismo (su servicio falla a ratos)" });
+      return res.status(200).json({ disponible: true, capas, fuente: "SoilGrids 2.0 (ISRIC), celdas de 250 m" });
     }
     if (q.accion === "historico") {
       const lon = Number(q.lon), lat = Number(q.lat), rango = T.rangoAños(q.anos);

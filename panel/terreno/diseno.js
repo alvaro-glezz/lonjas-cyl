@@ -10,6 +10,7 @@
    4. Dosis neta máxima = AFA (× P en goteo); intervalo máximo = dosis máx. / necesidad punta.
    5. Dosis bruta = neta / (Ea · (1 − RL)); caudal continuo ficticio y caudal necesario con las horas de riego. */
 
+import { aguaUtilHasta } from "./suelo.js";
 import { CULTIVOS, SUELOS_AGUA, kcDia, lluviaEfectiva, duracion, sumarDias, deFecha, pAjustado } from "./balance.js";
 
 /** Diámetro mojado (m) por un gotero de 4 l/h en suelo homogéneo de unos 0,8 m (orden de magnitud de las tablas de
@@ -69,7 +70,7 @@ export function puntasPorAño(clima, c, suelo, ventana = 7) {
  * Diseño agronómico completo.
  * @param {object} o
  * @param {object} o.cultivo     CULTIVOS
- * @param {string} o.suelo       clave de SUELOS_AGUA
+ * @param {string|object} o.suelo  clave de SUELOS_AGUA o perfil de suelo.js
  * @param {"aspersion"|"pivot"|"goteo"} o.tipo
  * @param {{fechas,et0,lluvia}} o.clima  Varios años
  * @param {number} o.ea          Eficiencia de aplicación (0–1)
@@ -79,9 +80,11 @@ export function puntasPorAño(clima, c, suelo, ventana = 7) {
  * @param {object} [o.goteo]     { q (l/h), sepLineas (m), sepGoteros (m), marco: { filas, plantas } (m, leñosos), sombra (0–1) }
  */
 export function disenar(o) {
-  const c = o.cultivo, s = SUELOS_AGUA[o.suelo], horas = o.horas ?? 20, rl = Math.min(0.5, Math.max(0, o.rl ?? 0));
+  // suelo: clave del catálogo simple o perfil de la parcela (suelo.js), que trae su clave equivalente para el bulbo
+  const s = typeof o.suelo === "string" ? SUELOS_AGUA[o.suelo] : o.suelo, claveSuelo = typeof o.suelo === "string" ? o.suelo : o.suelo.clave;
+  const c = o.cultivo, horas = o.horas ?? 20, rl = Math.min(0.5, Math.max(0, o.rl ?? 0));
   const prob = o.probabilidad ?? 0.8, ea = Math.min(1, Math.max(0.3, o.ea));
-  const adt = 1000 * (s.cc - s.pm) * c.zr[1];
+  const adt = aguaUtilHasta(s, c.zr[1]);
   const avisos = [];
   // 1. punta: primero con 7 días; el intervalo resultante fija la ventana definitiva (más reserva → punta más suave)
   let ventana = 7, puntas = puntasPorAño(o.clima, c, s, ventana);
@@ -91,7 +94,7 @@ export function disenar(o) {
   let kr = 1, P = 100, bulbo = null, emisoresPlanta = null, A = null;
   if (o.tipo === "goteo") {
     const g = o.goteo || {};
-    const dw = diametroBulbo(o.suelo, g.q || 2.2);
+    const dw = diametroBulbo(claveSuelo, g.q || 2.2);
     bulbo = { diametro: dw, area: Math.PI * dw * dw / 4 };
     if (c.lenoso && g.marco) {
       const sup = g.marco.filas * g.marco.plantas;

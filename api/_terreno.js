@@ -258,6 +258,55 @@ function leerReferencia(t) {
   return v;
 }
 
+/* ───────── Suelo (SoilGrids 2.0, ISRIC) ───────── */
+/* SoilGrids solo sirve bien en su proyección nativa: Goode homolosina interrumpida sobre la esfera de 6378137 m
+   (comprobado contra PROJ +proj=igh al centímetro). Valores enteros: arcilla/arena en g/kg, carbono orgánico en dg/kg,
+   gruesos en cm³/dm³. */
+const R_IGH = 6378137, LIM_IGH = (40 + 44 / 60 + 11.8 / 3600) * Math.PI / 180, DY_IGH = 0.0528035274542;
+function igh(lon, lat) {
+  const l = lon * Math.PI / 180, f = lat * Math.PI / 180;
+  const l0 = (lat >= 0 ? (lon < -40 ? -100 : 30) : (lon < -100 ? -160 : lon < -20 ? -60 : lon < 80 ? 20 : 140)) * Math.PI / 180;
+  if (Math.abs(f) <= LIM_IGH) return [R_IGH * (l - l0) * Math.cos(f) + R_IGH * l0, R_IGH * f];
+  let t = f; const k = Math.PI * Math.sin(f);
+  for (let i = 0; i < 50; i++) { const d = -(2 * t + Math.sin(2 * t) - k) / (2 + 2 * Math.cos(2 * t)); t += d; if (Math.abs(d) < 1e-12) break; }
+  return [R_IGH * 2 * Math.SQRT2 / Math.PI * (l - l0) * Math.cos(t) + R_IGH * l0, R_IGH * (Math.SQRT2 * Math.sin(t) - Math.sign(f) * DY_IGH)];
+}
+const SG_PROPIEDADES = ["clay", "sand", "soc", "cfvo"], SG_PROFUNDIDADES = ["0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm"];
+/** URL WCS de una propiedad y profundidad: ventana de 3 × 3 celdas de 250 m centrada en el punto. */
+function urlSoilGrids(prop, prof, lon, lat) {
+  const [x, y] = igh(lon, lat), h = 375;
+  return `https://maps.isric.org/mapserv?map=/map/${prop}.map&SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage` +
+    `&COVERAGEID=${prop}_${prof}_mean&FORMAT=image/tiff&SUBSET=X(${(x - h).toFixed(1)},${(x + h).toFixed(1)})&SUBSET=Y(${(y - h).toFixed(1)},${(y + h).toFixed(1)})`;
+}
+/** Valor representativo de una ventana: media de las celdas válidas (ni sin dato ni 0, que es lo que da cuando no hay datos). */
+function valorVentana(m) {
+  const v = Array.from(m.valores).filter(x => Number.isFinite(x) && x > 0 && x !== m.nodata && x < 32000);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+/** Junta las ventanas leídas en capas en unidades de uso (%, % de materia orgánica). Null si no hay textura en ninguna capa. */
+function capasSoilGrids(valores) {
+  const capas = SG_PROFUNDIDADES.map((p, i) => {
+    const [desde, hasta] = p.replace("cm", "").split("-").map(Number);
+    const v = k => valores[`${k}_${p}`];
+    if (v("clay") == null || v("sand") == null) return null;
+    const arcilla = v("clay") / 10, arena = v("sand") / 10;
+    if (arcilla + arena > 100 || arcilla < 0.5) return null;
+    return { desde, hasta, arena: +arena.toFixed(1), arcilla: +arcilla.toFixed(1),
+      mo: v("soc") == null ? 1.5 : +(v("soc") / 10 * 1.724 / 10).toFixed(2),    // dg/kg → g/kg → % MO (factor de van Bemmelen)
+      grava: v("cfvo") == null ? 0 : +(v("cfvo") / 10).toFixed(1), indice: i };
+  });
+  const buenas = capas.filter(Boolean);
+  if (!buenas.length) return null;
+  // capa sin dato: se copia la más cercana por encima (o, si no hay, por debajo)
+  return capas.map((c, i) => {
+    if (c) { const { indice, ...resto } = c; return resto; }
+    const cerca = [...buenas].reverse().find(x => x.indice < i) || buenas.find(x => x.indice > i);
+    const [desde, hasta] = SG_PROFUNDIDADES[i].replace("cm", "").split("-").map(Number);
+    const { indice, ...resto } = cerca;
+    return { ...resto, desde, hasta, copiada: true };
+  });
+}
+
 /* ───────── Clima diario (Open-Meteo archive) ───────── */
 const FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 function fechaUTC(txt) {
@@ -293,4 +342,4 @@ function normalizarClima(datos) {
 }
 
 module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia,
-  leerFechas, normalizarClima, rangoAños };
+  leerFechas, normalizarClima, rangoAños, igh, urlSoilGrids, valorVentana, capasSoilGrids, SG_PROPIEDADES, SG_PROFUNDIDADES };
