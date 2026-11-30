@@ -1,17 +1,17 @@
 {
- "fecha": "2026-11-30T18:41",
+ "fecha": "2026-11-30T22:35",
  "fuente": "Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de gasolineras)",
  "fuente_url": "https://geoportalgasolineras.es/geoportal-instalaciones/Inicio",
  "unidad": "€/l",
  "espana": {
-  "media": 1.587,
+  "media": 1.586,
   "min": 1.26,
-  "n": 2257
+  "n": 2258
  },
  "cyl": {
-  "media": 1.547,
+  "media": 1.545,
   "min": 1.289,
-  "n": 166
+  "n": 165
  },
  "provincias": [
   {
@@ -166,8 +166,8 @@
    "nombre": "Alicante",
    "cyl": false,
    "n": 52,
-   "media": 1.663,
-   "mediana": 1.664,
+   "media": 1.662,
+   "mediana": 1.656,
    "min": 1.509,
    "max": 1.779,
    "descartados": 0,
@@ -214,8 +214,8 @@
    "id": "04",
    "nombre": "Almería",
    "cyl": false,
-   "n": 65,
-   "media": 1.607,
+   "n": 66,
+   "media": 1.606,
    "mediana": 1.589,
    "min": 1.299,
    "max": 1.799,
@@ -264,7 +264,7 @@
    "nombre": "Asturias",
    "cyl": false,
    "n": 60,
-   "media": 1.601,
+   "media": 1.6,
    "mediana": 1.625,
    "min": 1.39,
    "max": 1.709,
@@ -1151,7 +1151,7 @@
    "nombre": "Cádiz",
    "cyl": false,
    "n": 32,
-   "media": 1.615,
+   "media": 1.614,
    "mediana": 1.649,
    "min": 1.35,
    "max": 1.762,
@@ -1200,7 +1200,7 @@
    "nombre": "Cantabria",
    "cyl": false,
    "n": 30,
-   "media": 1.637,
+   "media": 1.635,
    "mediana": 1.652,
    "min": 1.48,
    "max": 1.799,
@@ -1249,7 +1249,7 @@
    "nombre": "Castellón",
    "cyl": false,
    "n": 53,
-   "media": 1.586,
+   "media": 1.585,
    "mediana": 1.569,
    "min": 1.299,
    "max": 1.795,
@@ -1298,7 +1298,7 @@
    "nombre": "Ciudad Real",
    "cyl": false,
    "n": 77,
-   "media": 1.532,
+   "media": 1.531,
    "mediana": 1.499,
    "min": 1.335,
    "max": 1.759,
@@ -1347,8 +1347,8 @@
    "nombre": "Córdoba",
    "cyl": false,
    "n": 69,
-   "media": 1.606,
-   "mediana": 1.645,
+   "media": 1.603,
+   "mediana": 1.639,
    "min": 1.329,
    "max": 1.797,
    "descartados": 0,
@@ -1690,8 +1690,8 @@
    "nombre": "Huesca",
    "cyl": false,
    "n": 57,
-   "media": 1.544,
-   "mediana": 1.526,
+   "media": 1.541,
+   "mediana": 1.52,
    "min": 1.328,
    "max": 1.719,
    "descartados": 0,
@@ -1739,7 +1739,7 @@
    "nombre": "Illes Balears",
    "cyl": false,
    "n": 33,
-   "media": 1.689,
+   "media": 1.692,
    "mediana": 1.689,
    "min": 1.509,
    "max": 1.799,
@@ -1772,7 +1772,7 @@
     {
      "id": "2602",
      "nombre": "Shell",
-     "precio": 1.599,
+     "precio": 1.589,
      "municipio": "Santa Eugènia",
      "direccion": "Carretera Vella de Sineu Pmv3011 Km. 15,5",
      "localidad": "Santa Eugenia",
@@ -1788,7 +1788,7 @@
    "nombre": "Jaén",
    "cyl": false,
    "n": 121,
-   "media": 1.624,
+   "media": 1.623,
    "mediana": 1.639,
    "min": 1.349,
    "max": 1.849,
@@ -1886,10 +1886,10 @@
    "nombre": "León",
    "cyl": true,
    "n": 21,
-   "media": 1.529,
+   "media": 1.525,
    "mediana": 1.559,
    "min": 1.369,
-   "max": 1.739,
+   "max": 1.699,
    "descartados": 0,
    "baratas": [
     {
@@ -2147,6 +2147,18 @@
      "lon": -5.890694
     },
     {
+     "id": "5067",
+     "nombre": "Petronor",
+     "precio": 1.639,
+     "municipio": "Valdepolo",
+     "direccion": "CARRETERA NACIONAL 625 KM 31.4 (N-625 km 31,4)",
+     "localidad": "La Aldea del Puente",
+     "cp": "24920",
+     "horario": "L-S: 08:00-15:00",
+     "lat": 42.560028,
+     "lon": -5.282639
+    },
+    {
      "id": "5021",
      "nombre": "Moeve",
      "precio": 1.679,
@@ -2169,18 +2181,6 @@
      "horario": "L-D: 07:00-22:00",
      "lat": 42.076444,
      "lon": -5.444278
-    },
-    {
-     "id": "5067",
-     "nombre": "Petronor",
-     "precio": 1.739,
-     "municipio": "Valdepolo",
-     "direccion": "CARRETERA NACIONAL 625 KM 31.4 (N-625 km 31,4)",
-     "localidad": "La Aldea del Puente",
-     "cp": "24920",
-     "horario": "L-S: 08:00-15:00",
-     "lat": 42.560028,
-     "lon": -5.282639
     }
    ]
   },
@@ -2294,18 +2294,6 @@
    "descartados": 0,
    "baratas": [
     {
-     "id": "12190",
-     "nombre": "Repsol",
-     "precio": 1.469,
-     "municipio": "Alcorcón",
-     "direccion": "Calle Laguna, 36",
-     "localidad": "Alcorcon",
-     "cp": "28095",
-     "horario": "L-D: 24H",
-     "lat": 40.335528,
-     "lon": -3.811139
-    },
-    {
      "id": "8328",
      "nombre": "Repsol",
      "precio": 1.469,
@@ -2328,6 +2316,18 @@
      "horario": "L-D: 24H",
      "lat": 40.311361,
      "lon": -3.776056
+    },
+    {
+     "id": "12190",
+     "nombre": "Repsol",
+     "precio": 1.479,
+     "municipio": "Alcorcón",
+     "direccion": "Calle Laguna, 36",
+     "localidad": "Alcorcon",
+     "cp": "28095",
+     "horario": "L-D: 24H",
+     "lat": 40.335528,
+     "lon": -3.811139
     }
    ]
   },
@@ -2385,7 +2385,7 @@
    "nombre": "Murcia",
    "cyl": false,
    "n": 107,
-   "media": 1.565,
+   "media": 1.564,
    "mediana": 1.579,
    "min": 1.299,
    "max": 1.869,
@@ -2434,7 +2434,7 @@
    "nombre": "Navarra",
    "cyl": false,
    "n": 104,
-   "media": 1.526,
+   "media": 1.524,
    "mediana": 1.5,
    "min": 1.299,
    "max": 1.759,
@@ -2453,6 +2453,18 @@
      "lon": -1.700306
     },
     {
+     "id": "9353",
+     "nombre": "S.coop. San Esteban",
+     "precio": 1.35,
+     "municipio": "Arguedas",
+     "direccion": "Camino Bardenas Reales, S/n",
+     "localidad": "Arguedas",
+     "cp": "31513",
+     "horario": "L-D: 24H",
+     "lat": 42.171361,
+     "lon": -1.588306
+    },
+    {
      "id": "9557",
      "nombre": "An Energeticos - Peralta",
      "precio": 1.355,
@@ -2463,18 +2475,6 @@
      "horario": "L-D: 24H",
      "lat": 42.337694,
      "lon": -1.809778
-    },
-    {
-     "id": "12279",
-     "nombre": "An Energeticos - Artajona",
-     "precio": 1.365,
-     "municipio": "Artajona",
-     "direccion": "Travesía San Isidro Labrador, S/n",
-     "localidad": "Artajona",
-     "cp": "31140",
-     "horario": "L-D: 24H",
-     "lat": 42.586972,
-     "lon": -1.766083
     }
    ]
   },
@@ -2482,8 +2482,8 @@
    "id": "32",
    "nombre": "Ourense",
    "cyl": false,
-   "n": 24,
-   "media": 1.669,
+   "n": 25,
+   "media": 1.671,
    "mediana": 1.699,
    "min": 1.422,
    "max": 1.769,
@@ -2531,12 +2531,12 @@
    "id": "34",
    "nombre": "Palencia",
    "cyl": true,
-   "n": 13,
-   "media": 1.472,
-   "mediana": 1.419,
+   "n": 12,
+   "media": 1.451,
+   "mediana": 1.389,
    "min": 1.38,
-   "max": 1.699,
-   "descartados": 0,
+   "max": 1.645,
+   "descartados": 1,
    "baratas": [
     {
      "id": "9787",
@@ -2651,7 +2651,7 @@
     {
      "id": "13410",
      "nombre": "An Energeticos - Car Carrion",
-     "precio": 1.419,
+     "precio": 1.399,
      "municipio": "Carrión de los Condes",
      "direccion": "Avenida Manuela Rizo, S/n",
      "localidad": "Carrion de los Condes",
@@ -2730,7 +2730,8 @@
      "cp": "34120",
      "horario": "L-D: 08:00-22:00",
      "lat": 42.341167,
-     "lon": -4.616639
+     "lon": -4.616639,
+     "dudoso": true
     }
    ]
   },
@@ -2739,8 +2740,8 @@
    "nombre": "Pontevedra",
    "cyl": false,
    "n": 33,
-   "media": 1.577,
-   "mediana": 1.559,
+   "media": 1.573,
+   "mediana": 1.555,
    "min": 1.459,
    "max": 1.729,
    "descartados": 0,
@@ -2758,6 +2759,18 @@
      "lon": -8.355833
     },
     {
+     "id": "14311",
+     "nombre": "O Rodo",
+     "precio": 1.459,
+     "municipio": "Rodeiro",
+     "direccion": "Carretera Po-533 Km. 16",
+     "localidad": "Rodeiro",
+     "cp": "36530",
+     "horario": "L: 08:00-00:00",
+     "lat": 42.64675,
+     "lon": -7.941611
+    },
+    {
      "id": "736",
      "nombre": "Repsol",
      "precio": 1.459,
@@ -2768,18 +2781,6 @@
      "horario": "L-D: 07:00-00:00",
      "lat": 42.477722,
      "lon": -8.802444
-    },
-    {
-     "id": "713",
-     "nombre": "Repsol",
-     "precio": 1.519,
-     "municipio": "A Estrada",
-     "direccion": "Cl San Pelay0, 73",
-     "localidad": "A Estrada",
-     "cp": "36680",
-     "horario": "L-D: 07:00-23:00",
-     "lat": 42.695278,
-     "lon": -8.490111
     }
    ]
   },
@@ -3370,8 +3371,8 @@
    "nombre": "Sevilla",
    "cyl": false,
    "n": 74,
-   "media": 1.617,
-   "mediana": 1.639,
+   "media": 1.616,
+   "mediana": 1.634,
    "min": 1.399,
    "max": 1.829,
    "descartados": 0,
