@@ -192,9 +192,10 @@
         <fieldset id="rg-got" class="t-grupo-campos" hidden>
           <label class="t-campo t-ancho2">Gotero <select id="rg-gotero"></select></label>
           <label class="t-campo">Entre líneas (m) <input id="rg-sll" type="number" min="0.2" max="10" step="0.1" value="1.5"></label>
-          <label class="t-campo">Entre goteros (m) <input id="rg-sg" type="number" min="0.1" max="5" step="0.05" value="0.5"></label>
+          <label class="t-campo"><span id="rg-sg-txt">Entre goteros (m)</span> <input id="rg-sg" type="number" min="0.1" max="10" step="0.05" value="0.5"></label>
           <label class="t-campo">Tubo <select id="rg-tubo-got"></select></label>
-          <label class="t-campo">Goteros por planta <input id="rg-porplanta" type="number" min="1" max="12" step="1" value="1"></label>
+          <label class="t-check t-campo" title="Goteo subterráneo: el riego no moja la superficie"><input type="checkbox" id="rg-enterrado"> Goteo enterrado</label>
+          <label class="t-campo"><span id="rg-porplanta-txt">Goteros por planta</span> <input id="rg-porplanta" type="number" min="1" max="12" step="1" value="1"></label>
         </fieldset>
 
         <fieldset id="rg-piv" class="t-grupo-campos" hidden>
@@ -241,6 +242,7 @@
         <div class="t-leyenda" id="rg-leyenda"><i id="rg-leyenda-barra"></i><span id="rg-leyenda-min"></span><span id="rg-leyenda-max"></span></div>
         <ul class="t-avisos" id="rg-avisos"></ul>
         <details class="t-tabla" id="rg-red-det" hidden><summary>Sectores y red de tuberías</summary><div id="rg-red-tabla"></div></details>
+        <details class="t-tabla" id="rg-vri-det" hidden><summary>Dosis variable (VRI) por sectores</summary><div id="rg-vri"></div></details>
         <details class="t-tabla" id="rg-carta-det" hidden><summary>Carta de boquillas del pivot</summary><div id="rg-carta"></div></details>
         <p class="nota" id="rg-nota"></p>
         <div class="t-fila"><button type="button" id="rg-3d">Ver el riego en 3D</button><button type="button" class="sec" id="rg-quitar">Quitar</button></div>
@@ -310,6 +312,49 @@
         <div class="tiles t-tiles" id="bm-metricas"></div>
         <ul class="t-avisos" id="bm-avisos"></ul>
         <details class="t-tabla"><summary>Sectores, periodos y potencias</summary><div id="bm-tabla"></div></details>
+      </div>
+    </section>
+
+    <section class="caja" id="otros" hidden>
+      <div class="caja-cab"><h2>Otros sistemas</h2><span class="t-chip">Comparar</span></div>
+      <p class="nota">Cálculos rápidos para sistemas que no se dibujan en el mapa: cañón enrollador, lateral de avance, pivot con brazo de esquina y surcos o tablares. Usan el suelo elegido en el riego y la superficie de la parcela.</p>
+      <form id="f-otros" class="t-form" novalidate>
+        <label class="t-campo t-ancho">Sistema <select id="ot-sistema">
+          <option value="canon">Cañón enrollador</option><option value="avance">Lateral de avance frontal</option>
+          <option value="esquina">Pivot con brazo de esquina</option><option value="surcos">Surcos</option><option value="tablar">Tablares (inundación)</option></select></label>
+        <fieldset class="t-grupo-campos t-ancho" data-ot="canon">
+          <label class="t-campo">Caudal (m³/h) <input id="ot-c-q" type="number" min="5" max="300" step="1" value="60"></label>
+          <label class="t-campo">Alcance del cañón (m) <input id="ot-c-radio" type="number" min="10" max="80" step="1" value="40"></label>
+          <label class="t-campo">Separación de pasillos (m) <input id="ot-c-sep" type="number" min="10" max="150" step="1" value="60"></label>
+          <label class="t-campo">Avance del carro (m/h) <input id="ot-c-vel" type="number" min="5" max="200" step="1" value="30"></label>
+          <label class="t-campo">Viento (m/s) <input id="ot-c-viento" type="number" min="0" max="12" step="0.5" value="2"></label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ot="avance" hidden>
+          <label class="t-campo">Largo del lateral (m) <input id="ot-a-lat" type="number" min="50" max="1000" step="10" value="400"></label>
+          <label class="t-campo">Largo del campo (m) <input id="ot-a-campo" type="number" min="50" max="3000" step="10" value="800"></label>
+          <label class="t-campo">Caudal (m³/h) <input id="ot-a-q" type="number" min="10" max="800" step="5" value="150"></label>
+          <label class="t-campo">Velocidad (m/min) <input id="ot-a-vel" type="number" min="0.1" max="5" step="0.1" value="1"></label>
+          <label class="t-campo">Radio del emisor (m) <input id="ot-a-radio" type="number" min="1" max="20" step="0.5" value="6"></label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ot="esquina" hidden>
+          <label class="t-campo">Largo del pivot (m) <input id="ot-e-l" type="number" min="50" max="800" step="5" value="300"></label>
+          <label class="t-campo" title="Fracción de las esquinas que alcanza el brazo">Esquinas cubiertas (%) <input id="ot-e-f" type="number" min="50" max="100" step="1" value="85"></label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ot="surcos" hidden>
+          <label class="t-campo">Longitud (m) <input id="ot-s-l" type="number" min="20" max="800" step="5" value="200"></label>
+          <label class="t-campo">Pendiente (%) <input id="ot-s-pend" type="number" min="0" max="3" step="0.05" value="0.3"></label>
+          <label class="t-campo">Caudal por surco o tablar (l/s) <input id="ot-s-q" type="number" min="0.1" max="200" step="0.1" value="1.2"></label>
+          <label class="t-campo">Separación o anchura (m) <input id="ot-s-sep" type="number" min="0.3" max="50" step="0.05" value="0.75"></label>
+          <label class="t-campo">Corte del agua (min) <input id="ot-s-tco" type="number" min="5" max="2000" step="5" value="240"></label>
+          <label class="t-campo">Dosis neta pedida (mm) <input id="ot-s-req" type="number" min="5" max="200" step="1" value="60"></label>
+          <label class="t-check t-campo"><input type="checkbox" id="ot-s-cerrado"> Final cerrado (sin desagüe)</label>
+        </fieldset>
+        <button type="submit" class="t-ancho">Calcular</button>
+      </form>
+      <div id="ot-res" hidden>
+        <div class="tiles t-tiles" id="ot-metricas"></div>
+        <ul class="t-avisos" id="ot-avisos"></ul>
+        <p class="nota" id="ot-nota"></p>
       </div>
     </section>
 

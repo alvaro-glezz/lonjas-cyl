@@ -76,12 +76,17 @@ for (const q of [1.0, 1.6, 2.3, 3.5]) {
 }
 GOTEROS.slx22 = { nombre: "Netafim Streamline X 2,2 l/h (no compensante)", qn: kx(0.780, 0.45), x: 0.45, hn: BAR, hmin: 0.3 * BAR, hmax: 1.0 * BAR, cv: 0.04, pc: false, fuente: "Netafim, ficha Streamline X (K 0,780, x 0,45; CV supuesto 4 %)" };
 GOTEROS.slx28 = { nombre: "Netafim Streamline X 2,8 l/h (no compensante)", qn: kx(0.993, 0.45), x: 0.45, hn: BAR, hmin: 0.3 * BAR, hmax: 1.0 * BAR, cv: 0.04, pc: false, fuente: "Netafim, ficha Streamline X (K 0,993, x 0,45; CV supuesto 4 %)" };
+/* Microaspersión (frutales): emisores genéricos de catálogo; radio mojado para el diseño (suelo mojado y pluviometría). */
+GOTEROS.micro40pc = { nombre: "Microaspersor 40 l/h autocompensante (radio 3 m)", qn: 40, x: 0, hn: 2 * BAR, hmin: 1.5 * BAR, hmax: 3.5 * BAR, cv: 0.05, pc: true, micro: true, radio: 3, fuente: "Microaspersor genérico (valores típicos de catálogo)" };
+GOTEROS.micro70 = { nombre: "Microaspersor 70 l/h (radio 3,5 m)", qn: 70, x: 0.5, hn: 2 * BAR, hmin: 1.5 * BAR, hmax: 3 * BAR, cv: 0.05, pc: false, micro: true, radio: 3.5, fuente: "Microaspersor genérico (valores típicos de catálogo)" };
+GOTEROS.microdif30 = { nombre: "Microdifusor 30 l/h (radio 1,5 m)", qn: 30, x: 0.5, hn: 1.5 * BAR, hmin: 1 * BAR, hmax: 2.5 * BAR, cv: 0.05, pc: false, micro: true, radio: 1.5, fuente: "Microdifusor genérico (valores típicos de catálogo)" };
 GOTEROS.ttape10 = { nombre: "Cinta Rivulis T-Tape 1,0 l/h a 1 bar", qn: 1.0, x: 0.5, hn: BAR, hmin: 0.3 * BAR, hmax: 0.7 * BAR, cv: 0.04, pc: false, cinta: true, fuente: "Rivulis T-Tape (x 0,50; CV supuesto 4 %)" };
 
 /** Diámetro interior (mm) de las tuberías de los laterales. */
 export const TUBOS = {
   aspersion: { pe32: { nombre: "PE 32 mm", di: 28.0 }, pe40: { nombre: "PE 40 mm", di: 35.2 }, pe50: { nombre: "PE 50 mm", di: 44.0 }, pe63: { nombre: "PE 63 mm", di: 55.4 } },
   goteo: { g16: { nombre: "16 mm", di: 13.8 }, g20: { nombre: "20 mm", di: 17.4 },
+    pe25: { nombre: "PE 25 mm PN6 (Ø int. 21 mm, microaspersión)", di: 21, pn: 6 }, pe32: { nombre: "PE 32 mm PN6 (Ø int. 28 mm, microaspersión)", di: 28, pn: 6 },
     // tuberías de goteo integrado con el diámetro interior y el KD (pérdida local por gotero, h = KD·v²/2g) de la ficha
     n16009: { nombre: "Netafim 16009 (Ø int. 14,2 mm, KD 1,3, máx. 3 bar)", di: 14.2, kd: 1.3, pn: 3.0 },
     n17012: { nombre: "Netafim 17012 (Ø int. 14,6 mm, KD 1,1, máx. 4 bar)", di: 14.6, kd: 1.1, pn: 4.0 },
@@ -719,9 +724,11 @@ export function simularGoteo(anillo, rejilla, h, cfg) {
   const dosisBruta = ea > 0 ? cfg.dosis / ea : Infinity, tiempoTurno = pluv > 0 ? dosisBruta / pluv : Infinity;
   if (peorVarQ > 0.1) avisos.push(`El caudal varía hasta un ${Math.round(peorVarQ * 100)} % dentro de un lateral (criterio de diseño: ≤ 10 %).`);
   if (!g.pc && peorVarP > 0.2) avisos.push(`La presión varía hasta un ${Math.round(peorVarP * 100)} % en un lateral (≤ 20 % con goteros no compensantes).`);
-  if (fuera / total > 0.02) avisos.push(`${Math.round(fuera / total * 100)} % de los goteros está fuera de su rango de presión (${coma((g.hmin / BAR).toFixed(1))}–${coma((g.hmax / BAR).toFixed(1))} bar).`);
+  if (fuera / total > 0.02) avisos.push(`${Math.round(fuera / total * 100)} % de los emisores está fuera de su rango de presión (${coma((g.hmin / BAR).toFixed(1))}–${coma((g.hmax / BAR).toFixed(1))} bar).`);
   if (velMax > 1.5) avisos.push(`Velocidad de ${velMax.toFixed(1)} m/s a la entrada de algún lateral (máximo recomendado 1,5 m/s): acorta laterales o usa tubo de 20 mm.`);
   if (ue < 90) avisos.push(`Uniformidad de emisión ${Math.round(ue)} %: en goteo se busca ≥ 90 %.`);
+  if (g.micro && cfg.sepGoteros < g.radio) avisos.push(`Microaspersores a ${coma(cfg.sepGoteros)} m con ${coma(g.radio)} m de radio: se solapan de más; lo normal es uno o dos por árbol, a la distancia del marco.`);
+  if (g.micro && cfg.sepLineas > 2 * g.radio * 1.3) avisos.push(`Entre líneas ${coma(cfg.sepLineas)} m y el microaspersor moja ${coma(2 * g.radio)} m: queda una calle seca (normal en frutales, no en cultivos de cobertura total).`);
   avisosRed(avisos, red, cfg);
   if (cfg.tubo.pn && red.resultados.some(x => x.H0 > cfg.tubo.pn * BAR + 0.01)) avisos.push(`La presión a la entrada de algún lateral pasa de ${coma(cfg.tubo.pn)} bar, el máximo de esa tubería: pon reguladores o una de pared más gruesa.`);
   if (g.cinta && red.resultados.some(x => x.H0 > g.hmax + 0.01)) avisos.push("La cinta trabaja por encima de su presión recomendada: riesgo de reventones.");

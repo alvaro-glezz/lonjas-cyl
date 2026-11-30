@@ -94,15 +94,16 @@ export function disenar(o) {
   let kr = 1, P = 100, bulbo = null, emisoresPlanta = null, A = null;
   if (o.tipo === "goteo") {
     const g = o.goteo || {};
-    const dw = diametroBulbo(claveSuelo, g.q || 2.2);
-    bulbo = { diametro: dw, area: Math.PI * dw * dw / 4 };
+    // microaspersión: moja un círculo del radio del emisor; goteo: el bulbo según suelo y caudal
+    const dw = g.radio ? 2 * g.radio : diametroBulbo(claveSuelo, g.q || 2.2);
+    bulbo = { diametro: dw, area: Math.PI * dw * dw / 4, micro: !!g.radio };
     if (c.lenoso && g.marco) {
       const sup = g.marco.filas * g.marco.plantas;
       A = Math.min(1, Math.max(0.05, g.sombra ?? 0.5));
       const necesarios = P_MINIMO.lenoso / 100 * sup;
       // goteros por planta con solape del 20 % entre bulbos vecinos en la línea
-      emisoresPlanta = Math.max(1, Math.ceil(necesarios / (bulbo.area * 0.8)));
-      P = Math.min(100, 100 * emisoresPlanta * bulbo.area * 0.8 / sup);
+      emisoresPlanta = Math.max(1, Math.ceil(necesarios / (bulbo.area * (g.radio ? 1 : 0.8))));
+      P = Math.min(100, 100 * emisoresPlanta * bulbo.area * (g.radio ? 1 : 0.8) / sup);
     } else {
       // herbáceo en líneas: franja mojada continua si los goteros solapan
       const sg = g.sepGoteros || 0.5, sl = g.sepLineas || 1;

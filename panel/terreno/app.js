@@ -10,6 +10,7 @@ import * as DZ from "./diseno.js";
 import * as SU from "./suelo.js";
 import * as RED from "./red.js";
 import * as BM from "./bombeo.js";
+import * as OT from "./otros.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -326,7 +327,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis;
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -458,6 +459,19 @@ function poblarRiego() {
   cambiarTipoRiego();
 }
 
+/** Al pasar a microaspersión (o volver al gotero) cambian las separaciones y el tubo lógicos. */
+function cambiarGotero() {
+  const g = RG.GOTEROS[$("rg-gotero").value], eraMicro = $("rg-gotero").dataset.micro === "1";
+  $("rg-sg-txt").textContent = g.micro ? "Entre microaspersores (m)" : "Entre goteros (m)";
+  $("rg-porplanta-txt").textContent = g.micro ? "Emisores por planta" : "Goteros por planta";
+  if (!!g.micro !== eraMicro) {
+    if (g.micro) { $("rg-sll").value = "6"; $("rg-sg").value = "5"; $("rg-tubo-got").value = "pe25"; $("rg-enterrado").checked = false; }
+    else { $("rg-sll").value = "1.5"; $("rg-sg").value = "0.5"; $("rg-tubo-got").value = "g16"; }
+  }
+  $("rg-enterrado").disabled = !!g.micro;
+  $("rg-gotero").dataset.micro = g.micro ? "1" : "0";
+}
+
 function cambiarTipoRiego() {
   const tipo = $("rg-tipo").value, d = DEFECTOS[tipo];
   $("rg-asp").hidden = tipo !== "aspersion"; $("rg-got").hidden = tipo !== "goteo"; $("rg-piv").hidden = tipo !== "pivot";
@@ -550,7 +564,7 @@ function leerConfigRiego() {
       tubo: RG.TUBOS_PIVOT[$("rg-tubo-piv").value], viento: leerNumero("rg-pviento", 0, 12, "Viento"), nocturno: $("rg-phorario").value === "noche" };
   }
   return { tipo, ...comun, gotero: RG.GOTEROS[$("rg-gotero").value], sepLineas: leerNumero("rg-sll", 0.2, 10, "Separación entre líneas"),
-    sepGoteros: leerNumero("rg-sg", 0.1, 5, "Separación entre goteros"), tubo: RG.TUBOS.goteo[$("rg-tubo-got").value], porPlanta: leerNumero("rg-porplanta", 1, 12, "Goteros por planta") };
+    sepGoteros: leerNumero("rg-sg", 0.1, 10, "Separación entre emisores"), tubo: RG.TUBOS.goteo[$("rg-tubo-got").value], porPlanta: leerNumero("rg-porplanta", 1, 12, "Goteros por planta"), enterrado: $("rg-enterrado").checked };
 }
 
 function simularRiego() {
@@ -674,7 +688,7 @@ function pintarRiego() {
       }
       L.circleMarker([t.entrada.lat, t.entrada.lon], { radius: 2.5, color: "#1f6fb5", weight: 1, fillOpacity: 1, interactive: false }).addTo(capaRiego);
     });
-    filas = [tile("Goteros", fmt(m.goteros, 0), `${fmt(m.tramos, 0)} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, turnosTxt(m)),
+    filas = [tile(cfg.gotero.micro ? "Microaspersores" : "Goteros", fmt(m.goteros, 0), `${fmt(m.tramos, 0)} laterales`), tile("Caudal total", `${fmt(m.caudalTotal, 0)} m³/h`, turnosTxt(m)),
       tile("Pluviometría", `${fmt(m.pluviometria, 2)} mm/h`, "equivalente"), tile("Uniformidad UE", pct(m.ue), `= eficiencia · CV ${fmt(m.cv, 1)} %`),
       tile("Variación de caudal", pct(m.variacionQ * 100), "máx. en un lateral"), tile("Presión", `${bar(m.presionMin)}–${bar(m.presionMax)} bar`, `red: −${bar(m.perdidaRed)} bar`),
       tile(`Para ${fmt(cfg.dosis, 0)} mm netos`, fmtH(m.tiempo), `${fmt(m.dosisBruta, 1)} mm brutos${m.turnos > 1 ? " · por turno" : ""}`), tile("Tiempo total", fmtH(m.tiempoTotal), `${fmt(m.turnos, 0)} turno${m.turnos > 1 ? "s" : ""} · entrada ${fmt(m.velMax, 2)} m/s`), ...tileRed(m, tile)];
@@ -694,6 +708,14 @@ function pintarRiego() {
   pintarRed(r, cfg);
   const fuente = r.tipo === "aspersion" ? cfg.aspersor.fuente : r.tipo === "goteo" ? cfg.gotero.fuente : null;
   $("rg-nota").textContent = nota + (fuente ? ` Datos del emisor: ${fuente}.` : "");
+  // dosis variable (VRI): sectores de 10° del pivot donde escurre, con la velocidad propuesta
+  $("rg-vri-det").hidden = r.tipo !== "pivot";
+  if (r.tipo === "pivot") {
+    const v = OT.vriPivot(r.malla, 10), td = x => `<td>${x}</td>`, con = v.filter(x => x.velocidad > 1);
+    $("rg-vri").innerHTML = `<p class="nota">${con.length ? `En ${con.length} de ${v.length} sectores escurre agua: con control por sectores (VRI de velocidad) el pivot iría más deprisa allí, echando menos por pasada.` : "No hace falta: en ningún sector se estima escorrentía apreciable."} Velocidad relativa a la de la vuelta normal (máximo ×2).</p>` +
+      `<table><thead><tr><th>Sector (°)</th><th>Dosis bruta (mm)</th><th>Escorrentía</th><th>Velocidad</th></tr></thead><tbody>` +
+      v.map(x => `<tr>${td(`${x.desde}–${x.hasta}`)}${td(fmt(x.dosis, 1))}${td(`${fmt(x.escorrentia * 100, 0)} %`)}${td(`×${fmt(x.velocidad, 2)}`)}</tr>`).join("") + `</tbody></table>`;
+  }
   // carta de boquillas del pivot: tabla de salidas
   const det = $("rg-carta-det");
   det.hidden = r.tipo !== "pivot";
@@ -730,6 +752,71 @@ function pintarRed(r, cfg) {
     `<tr><th>Tuberías (orientativo)</th>${td(`${fmt(red.costeTuberias, 0)} € (principal ${fmt(p.coste, 0)} €, terciarias ${fmt(red.costeTerciarias, 0)} €; solo tubo, sin zanja ni montaje)`)}</tr>` +
     `<tr><th>Golpe de ariete</th>${td(`onda a ${fmt(g.a, 0)} m/s; cerrando en ${fmt(g.cierre, 1)} s: +${fmt(g.sobrepresion / RG.BAR, 2)} bar (cierre brusco +${fmt(g.brusco / RG.BAR, 2)}); máx. ${fmt((g.hEstMax + g.sobrepresion) / RG.BAR, 1)} de PN ${fmt(g.pn / RG.BAR, 0)} bar ${g.cumple ? "✓" : "✗"}`)}</tr>` +
     `<tr><th>Ventosas</th>${td(red.ventosas.length ? red.ventosas.map(v => `a ${fmt(v.d, 0)} m (${v.motivo})`).join(", ") : "ninguna necesaria en el perfil")}</tr></tbody></table>`;
+}
+
+/** Fracción de la superficie que moja el riego (FAO-56 tabla 20): goteo 0,1–0,4; enterrado casi nada; microaspersión su círculo. */
+function fwRiego() {
+  if (!E.riego || E.riego.tipo !== "goteo") return 1;
+  if (E.riego.cfg.enterrado) return 0.05;
+  const P = E.diseno && E.diseno.res.P ? E.diseno.res.P / 100 : 0.5;
+  return E.riego.cfg.gotero.micro ? Math.min(0.9, Math.max(0.2, P)) : Math.min(0.4, Math.max(0.1, P * 0.6));
+}
+
+/* ───────── Otros sistemas (bloque 7) ───────── */
+
+function calcularOtros() {
+  error("");
+  try {
+    const sis = $("ot-sistema").value, suelo = sueloRiego(), tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+    let filas = [], avisos = [], nota = "";
+    const ha = E.anillo ? G.area(E.anillo) / 1e4 : null;
+    if (sis === "canon") {
+      const o = { Q: leerNumero("ot-c-q", 5, 300, "Caudal"), radio: leerNumero("ot-c-radio", 10, 80, "Alcance"), sep: leerNumero("ot-c-sep", 10, 150, "Separación"),
+        vel: leerNumero("ot-c-vel", 5, 200, "Avance"), viento: leerNumero("ot-c-viento", 0, 12, "Viento"), infil: suelo.infil };
+      const r = OT.canon(o);
+      filas = [tile("Uniformidad CU", `${fmt(r.cu, 0)} %`, `DU ${fmt(r.du, 0)} %`), tile("Dosis por pasada", `${fmt(r.dosis, 1)} mm`, "bruta"),
+        tile("Pluviometría media", `${fmt(r.pluvMedia, 0)} mm/h`, `suelo ≈ ${fmt(suelo.infil, 0)} mm/h`), tile("Separación recomendada", `≤ ${fmt(r.recomendada, 0)} m`, `con ${fmt(o.viento, 1)} m/s`),
+        tile("Tiempo por hectárea", fmtH(r.horasPorHa), ha ? `parcela: ${fmtH(r.horasPorHa * ha)}` : "")];
+      avisos = r.avisos;
+      nota = "Patrón elíptico de cañón de gran caudal, superpuesto con los pasillos vecinos; el viento acorta el alcance de forma orientativa (NRCS NEH 623 cap. 11). Los cañones gastan mucha presión (5–7 bar en el cañón) y energía.";
+    } else if (sis === "avance") {
+      const o = { largoLateral: leerNumero("ot-a-lat", 50, 1000, "Largo del lateral"), largoCampo: leerNumero("ot-a-campo", 50, 3000, "Largo del campo"),
+        Q: leerNumero("ot-a-q", 10, 800, "Caudal"), vel: leerNumero("ot-a-vel", 0.1, 5, "Velocidad"), radio: leerNumero("ot-a-radio", 1, 20, "Radio del emisor") };
+      const r = OT.lateralAvance(o);
+      filas = [tile("Dosis por pasada", `${fmt(r.dosis, 1)} mm`), tile("Pluviometría pico", `${fmt(r.pluvPico, 0)} mm/h`, `suelo ≈ ${fmt(suelo.infil, 0)} mm/h`),
+        tile("Pasada", fmtH(r.horasPasada), `${fmt(r.ha, 1)} ha`), tile("Caudal específico", `${fmt(r.caudalEsp, 2)} l/s·ha`)];
+      if (r.pluvPico > suelo.infil * 3) avisos.push(`La pluviometría pico (${fmt(r.pluvPico, 0)} mm/h) triplica la infiltración: con dosis grandes por pasada escurrirá; sube la velocidad o usa emisores de más alcance.`);
+      nota = "En el lateral de avance todos los emisores son iguales (no crece hacia el extremo como en el pivot): la pluviometría es la misma en todo el ancho.";
+    } else if (sis === "esquina") {
+      const L = leerNumero("ot-e-l", 50, 800, "Largo del pivot"), f = leerNumero("ot-e-f", 50, 100, "Esquinas cubiertas") / 100;
+      const r = OT.pivotEsquina(L, f);
+      filas = [tile("Cuadrado de lado 2L", `${fmt(r.cuadrado, 1)} ha`), tile("Sin brazo de esquina", `${fmt(r.circulo, 1)} ha`, `${fmt(r.pctSin, 1)} %`),
+        tile("Con brazo de esquina", `${fmt(r.conEsquina, 1)} ha`, `${fmt(r.pctCon, 1)} % · +${fmt(r.ganancia, 1)} ha`), tile("Caudal con el brazo extendido", `×${fmt(r.factorCaudalMax, 2)}`, "frente al pivot solo")];
+      nota = "El brazo de esquina se abre en las esquinas y el caudal sube con el cuadrado del radio regado: la bomba y la tubería deben poder darlo, o se riega con menos dosis allí.";
+    } else {
+      const tablar = sis === "tablar";
+      // Green-Ampt: la del suelo de la parcela o, con un suelo tipo, la de su textura típica (Saxton-Rawls)
+      const ga = suelo.ga || SU.perfil([{ desde: 0, hasta: 100, ...SU.TEXTURAS_TIPO[$("rg-suelo").value] }], { profundidad: 1 }).ga;
+      const k = OT.kostiakovDeGreenAmpt(ga.ks, ga.psiDt);
+      const o = { L: leerNumero("ot-s-l", 20, 800, "Longitud"), S: leerNumero("ot-s-pend", 0, 3, "Pendiente") / 100, Q0: leerNumero("ot-s-q", 0.1, 200, "Caudal"),
+        sep: leerNumero("ot-s-sep", 0.3, 50, "Separación"), tco: leerNumero("ot-s-tco", 5, 2000, "Corte"), zReq: leerNumero("ot-s-req", 5, 200, "Dosis"),
+        cerrado: $("ot-s-cerrado").checked, n: tablar ? 0.15 : 0.04, kost: k, b: tablar ? leerNumero("ot-s-sep", 0.3, 50, "Anchura") : 0.1, talud: tablar ? 0 : 1 };
+      const r = OT.surcos(o);
+      if (!r.llega) throw new Error("El agua no llega al final: aumenta el caudal o acorta la longitud.");
+      filas = [tile("Llega al final", fmtH(r.tL / 60), `${fmt(r.tL, 0)} min`), tile("Uniformidad DU", `${fmt(r.du, 0)} %`, `mínimo ${fmt(r.minimo, 0)} mm`),
+        tile("Eficiencia de aplicación", `${fmt(r.ea, 0)} %`, `aplicado ${fmt(r.aplicado, 0)} mm`), tile("Percolación profunda", `${fmt(r.percolacion, 0)} mm`),
+        tile("Escorrentía al final", `${fmt(r.escorrentia, 0)} mm`, o.cerrado ? "cerrado" : "desagüe"), tile("Corte recomendado", `${fmt(r.tcoRecomendado, 0)} min`, "para que el final reciba la dosis")];
+      if (!r.adecuado) avisos.push(`El final del ${tablar ? "tablar" : "surco"} recibe ${fmt(r.minimo, 0)} mm, menos de los ${fmt(o.zReq, 0)} pedidos: alarga el corte (≈ ${fmt(r.tcoRecomendado, 0)} min) o sube el caudal.`);
+      if (r.tL > o.tco) avisos.push("Se corta el agua antes de que llegue al final.");
+      if (r.tL > o.tco / 4 && r.adecuado) avisos.push("El avance tarda más de ¼ del riego (regla de Criddle): poca uniformidad; sube el caudal si el surco no erosiona.");
+      if (!tablar && o.S > 0.005 && o.Q0 > 0.63 / (o.S * 100)) avisos.push(`Caudal por encima del máximo no erosivo (≈ ${fmt(0.63 / (o.S * 100), 2)} l/s con ${fmt(o.S * 100, 2)} % de pendiente).`);
+      nota = `Balance de volumen (Walker y Skogerboe, FAO 45) con infiltración Kostiakov-Lewis ajustada al suelo (k ${fmt(k.k * 1000, 1)} mm/min^a, a ${fmt(k.a, 2)}, f0 ${fmt(k.f0 * 60000, 1)} mm/h). Recesión vertical: orientativo, contrasta con un ensayo de avance en campo.`;
+    }
+    $("ot-metricas").innerHTML = filas.join("");
+    $("ot-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+    $("ot-nota").textContent = nota;
+    $("ot-res").hidden = false;
+  } catch (e) { $("ot-res").hidden = true; error(e.message); }
 }
 
 /* ───────── Bombeo y energía (bloque 6) ───────── */
@@ -852,7 +939,7 @@ async function semanaRiego() {
     let clima = BL.unirClima(archivo, prev, corte);
     const falta = BL.climaTipico(cc.siembra, fin);                 // días sin dato de ninguna fuente → típicos
     clima = BL.rellenarClima(BL.unirClima(falta, clima, "9999-12-31"));
-    const inst = instalacionParaBalance(), fw = E.riego.tipo === "goteo" ? 0.3 : 1;
+    const inst = instalacionParaBalance(), fw = fwRiego();
     const res = BL.simularBalance({ cultivo: cc.c, suelo: sueloAgua(), siembra: cc.siembra, clima, hasta: fin, metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       riego: { estrategia: $("bl-estrategia").value === "secano" ? "rellenar" : $("bl-estrategia").value, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
     const rec = BL.recomendacionSemana(res, cc.hoy), mm = v => `${fmt(v, 0)} mm`;
@@ -890,7 +977,7 @@ async function añosAnteriores() {
       clima = BL.climaVariable(anos);
     }
     clima = BL.rellenarClima(clima);
-    const inst = instalacionParaBalance(), fw = E.riego.tipo === "goteo" ? 0.3 : 1;
+    const inst = instalacionParaBalance(), fw = fwRiego();
     const v = BL.variosAños(clima, { cultivo: c, suelo: sueloAgua(), metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo", inicial: Number($("bl-inicial").value),
       superficie: inst.superficie, riego: { estrategia: $("bl-estrategia").value, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } }, mmdd);
     if (!v.n) throw new Error("ninguna campaña completa con esos datos");
@@ -1028,7 +1115,7 @@ async function calcularDiseno() {
   if (tipo === "goteo") {
     const sombra = leerNumeroSeguro("dz-sombra", 5, 100, "Suelo sombreado");
     if (sombra === null) return;
-    goteo = { q: RG.GOTEROS[$("rg-gotero").value].qn, sepLineas: Number($("rg-sll").value), sepGoteros: Number($("rg-sg").value), sombra: sombra / 100 };
+    goteo = { q: RG.GOTEROS[$("rg-gotero").value].qn, radio: RG.GOTEROS[$("rg-gotero").value].radio, sepLineas: Number($("rg-sll").value), sepGoteros: Number($("rg-sg").value), sombra: sombra / 100 };
     if (cultivo.lenoso) {
       const filas = leerNumeroSeguro("dz-filas", 0.5, 12, "Separación entre filas"), plantas = leerNumeroSeguro("dz-plantas", 0.3, 12, "Separación entre plantas");
       if (filas === null || plantas === null) return;
@@ -1182,7 +1269,7 @@ async function calcularBalance() {
     const inst = instalacionParaBalance();
     const estrategia = $("bl-estrategia").value;
     // en superficie el goteo moja bastante menos que el bulbo en profundidad (FAO-56 tabla 20: 0,3–0,4)
-    const fw = E.riego.tipo === "goteo" ? Math.min(0.4, Math.max(0.1, (E.diseno && E.diseno.res.P ? E.diseno.res.P / 100 : 0.5) * 0.6)) : 1;
+    const fw = fwRiego();
     const res = BL.simularBalance({ cultivo: c, suelo: sueloAgua(), siembra, clima, inicial: Number($("bl-inicial").value),
       metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
@@ -1378,6 +1465,7 @@ function conectar() {
   window.addEventListener("pagehide", cerrarVisor);
   poblarRiego();
   $("rg-tipo").addEventListener("change", cambiarTipoRiego);
+  $("rg-gotero").addEventListener("change", cambiarGotero);
   $("f-riego").addEventListener("submit", ev => { ev.preventDefault(); simularRiego(); });
   $("rg-toma").addEventListener("click", () => ponerModo(E.modo === "toma" ? "nada" : "toma"));
   $("rg-ang").addEventListener("input", () => { $("rg-ang-o").textContent = `${$("rg-ang").value}°`; });
@@ -1388,6 +1476,12 @@ function conectar() {
   poblarDiseno();
   $("su-buscar").addEventListener("click", buscarSuelo);
   $("f-bombeo").addEventListener("submit", ev => { ev.preventDefault(); calcularBombeo(); });
+  $("f-otros").addEventListener("submit", ev => { ev.preventDefault(); calcularOtros(); });
+  $("ot-sistema").addEventListener("change", () => {
+    const v = $("ot-sistema").value === "tablar" ? "surcos" : $("ot-sistema").value;
+    document.querySelectorAll("[data-ot]").forEach(g => { g.hidden = g.dataset.ot !== v; });
+    $("ot-res").hidden = true;
+  });
   $("rg-viento-zona").addEventListener("click", vientoZona);
   $("rg-pviento-zona").addEventListener("click", vientoZona);
   $("bl-semana").addEventListener("click", semanaRiego);
