@@ -12,6 +12,7 @@ import * as RED from "./red.js";
 import * as BM from "./bombeo.js";
 import * as OT from "./otros.js";
 import * as CA from "./calidad.js";
+import * as EV from "./evaluacion.js";
 
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -328,7 +329,7 @@ const celdaM2 = () => { const { dx, dy } = A.celdaM(E.analisis.rejilla); return 
 function percentil(v, masc, p) { const l = []; for (let k = 0; k < v.length; k++) if (masc[k]) l.push(v[k]); l.sort((a, b) => a - b); return l[Math.floor((l.length - 1) * p)] || 0; }
 
 function pintarPanel() {
-  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis;
+  $("zona").hidden = !E.anillo; $("capas").hidden = !E.analisis; $("riego").hidden = !E.analisis; $("diseno").hidden = !E.analisis; $("suelo").hidden = !E.analisis; $("otros").hidden = !E.analisis; $("calidad").hidden = !E.analisis; $("evaluacion").hidden = !E.analisis;
   if (!E.anillo) return;
   const a = E.analisis, sup = G.area(E.anillo);
   const tile = (t, v, nota = "") => `<div class="tile"><span>${t}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -763,6 +764,81 @@ function fwRiego() {
   return E.riego.cfg.gotero.micro ? Math.min(0.9, Math.max(0.2, P)) : Math.min(0.4, Math.max(0.1, P * 0.6));
 }
 
+/* ───────── Evaluación en campo y calibración (bloque 9) ───────── */
+
+function calcularEvaluacion() {
+  error("");
+  $("ev-aplicar").hidden = true;
+  try {
+    const tipo = $("ev-tipo").value, r = E.riego, m = r && r.metricas;
+    const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+    const sim = (t, v, f) => (r && r.tipo === t && Number.isFinite(v) ? f(v) : "sin simular este sistema");
+    let filas = [], avisos = [], tabla = "", nota = "";
+    if (tipo === "aspersion") {
+      const e = EV.pluviometrosAspersion({ lecturas: EV.leerNumeros($("ev-a-lect").value), diametro: leerNumero("ev-a-diam", 50, 300, "Boca"), horas: leerNumero("ev-a-horas", 0.25, 24, "Duración"), enMm: $("ev-a-mm").checked });
+      filas = [tile("CU medido", `${fmt(e.cu, 0)} %`, sim("aspersion", m && m.cu, v => `simulado ${fmt(v, 0)} %`)), tile("DU medido", `${fmt(e.du, 0)} %`, sim("aspersion", m && m.du, v => `simulado ${fmt(v, 0)} %`)),
+        tile("Lámina media", `${fmt(e.media, 1)} mm`, `${e.mm.length} pluviómetros`), tile("Pluviometría", `${fmt(e.pluviometria, 1)} mm/h`, sim("aspersion", m && m.pluviometria, v => `simulada ${fmt(v, 1)} mm/h`))];
+      avisos = e.avisos;
+      nota = "CU de Christiansen y DU del cuarto más bajo (UNE-EN ISO 15886-3). Haz el ensayo entre 4 aspersores interiores, con poco viento, y anota la presión de esos aspersores.";
+    } else if (tipo === "pivot") {
+      const e = EV.pluviometrosPivot({ puntos: EV.leerPuntos($("ev-p-puntos").value), diametro: leerNumero("ev-p-diam", 50, 300, "Boca"), enMm: $("ev-p-mm").checked });
+      filas = [tile("CU Heermann-Hein", `${fmt(e.cuHH, 0)} %`, sim("pivot", m && m.cu, v => `simulado ${fmt(v, 0)} %`)), tile("Lámina media ponderada", `${fmt(e.mediaPonderada, 1)} mm`, sim("pivot", m && m.dosisVuelta, v => `por vuelta simulada ${fmt(v, 1)} mm`)),
+        tile("Tercio exterior", e.exterior != null ? `${fmt(e.exterior, 1)} mm` : "—"), tile("CU sin ponderar", `${fmt(e.cuSimple, 0)} %`)];
+      avisos = e.avisos;
+      nota = "ISO 11545: cada pluviómetro pesa según su distancia al centro, porque representa un anillo de superficie proporcional a ella. Compara la lámina con la del temporizador al que iba el pivot.";
+    } else if (tipo === "goteo") {
+      const g = r && r.tipo === "goteo" ? r.cfg.gotero : null;
+      const pres = EV.leerNumeros($("ev-g-pres").value);
+      const e = EV.ensayoGoteo({ volumenes: EV.leerNumeros($("ev-g-vol").value), minutos: leerNumero("ev-g-min", 0.5, 60, "Tiempo"), presiones: pres.length ? pres : null,
+        qn: g ? g.qn : null, hmin: g ? g.hmin / RG.BAR : null, pc: g ? g.pc : false });
+      filas = [tile("UE de campo", `${fmt(e.ue, 0)} %`, `${e.clasificacion}${r && r.tipo === "goteo" ? ` · simulada ${fmt(m.ue, 0)} %` : ""}`), tile("Caudal medio", `${fmt(e.qmedio, 2)} l/h`, g ? `nominal ${fmt(g.qn, 2)} l/h` : "sin gotero simulado"),
+        tile("Cuarto más bajo", `${fmt(e.q25, 2)} l/h`), tile("Diagnóstico", { bien: "Correcto", presion: "Falta presión", obturacion: "Obturación" }[e.diagnostico])];
+      avisos = e.avisos;
+      nota = "Método de Merriam y Keller: 4 laterales de la subunidad (el primero, a 1/3, a 2/3 y el último) y en cada uno 4 goteros (al principio, a 1/3, a 2/3 y al final), recogiendo el agua el mismo tiempo.";
+    } else if (tipo === "caudal") {
+      const qd = m ? (m.caudalTurno || m.caudalTotal || m.caudal) : null;
+      const sup = E.anillo ? G.area(E.anillo) / 1e4 / (m && m.turnos > 1 ? m.turnos : 1) : null;
+      const e = EV.caudalimetro({ inicial: leerNumero("ev-c-ini", 0, 1e9, "Contador al empezar"), final: leerNumero("ev-c-fin", 0, 1e9, "Contador al acabar"), horas: leerNumero("ev-c-horas", 0.1, 500, "Horas"), superficie: sup, qDiseño: qd });
+      filas = [tile("Caudal real", `${fmt(e.Q, 1)} m³/h`, qd ? `simulado ${fmt(qd, 1)} m³/h` : "sin riego simulado"), tile("Volumen", `${fmt(e.volumen, 1)} m³`),
+        tile("Pluviometría real", e.pluviometria != null ? `${fmt(e.pluviometria, 2)} mm/h` : "—", sup ? `en ${fmt(sup, 2)} ha por turno` : ""), tile("Diferencia", e.diferencia != null ? `${e.diferencia > 0 ? "+" : ""}${fmt(e.diferencia * 100, 0)} %` : "—")];
+      avisos = e.avisos;
+      nota = "Lee el contador con la instalación estable (al menos 15 minutos después de arrancar) y regando un solo sector.";
+    } else if (tipo === "presion") {
+      if (!r) throw new Error("Simula antes el riego (paso 2) para comparar las presiones.");
+      const pts = [];
+      const opc = (id, nombre, simulado) => { const v = $(id).value.trim(); if (v !== "" && Number.isFinite(simulado)) pts.push({ nombre, medido: leerNumero(id, 0, 20, nombre), simulado }); };
+      opc("ev-m-toma", "Toma", r.cfg.presion);
+      opc("ev-m-lejos", "Emisor más alejado", m.presionMin); opc("ev-m-cerca", "Emisor más cercano", m.presionMax);
+      if (!pts.length) throw new Error("Escribe al menos una presión medida.");
+      const e = EV.manometros(pts), td = x => `<td>${x}</td>`;
+      filas = [tile("Desfase medio", `${e.desfase > 0 ? "+" : ""}${fmt(e.desfase, 2)} bar`), tile("Dispersión", `${fmt(e.dispersion, 2)} bar`)];
+      tabla = `<table><thead><tr><th>Punto</th><th>Medido</th><th>Simulado</th><th>Diferencia</th></tr></thead><tbody>` +
+        e.puntos.map(p => `<tr>${td(p.nombre)}${td(fmt(p.medido, 2))}${td(fmt(p.simulado, 2))}${td(`${p.dif > 0 ? "+" : ""}${fmt(p.dif, 2)}`)}</tr>`).join("") + `</tbody></table>`;
+      avisos = e.avisos;
+      nota = "Usa un manómetro de glicerina con toma de aguja (para emisores) y mide con el sector estable.";
+    } else {
+      if (!E.balance) throw new Error("Calcula antes el balance de la campaña (paso 3) con el año en que tomaste las lecturas.");
+      const lect = EV.leerLecturas($("ev-s-lect").value), base = E.balance.cfg;
+      const cal = EV.calibrarConSondas(f => BL.simularBalance({ ...base, factorKc: f }), lect, base.suelo.cc);
+      const td = x => `<td>${x}</td>`;
+      filas = [tile("Factor de Kc", `×${fmt(cal.factor, 2)}`, cal.factor === 1 ? "el balance ya cuadra" : cal.factor > 1 ? "el cultivo gasta más de lo previsto" : "el cultivo gasta menos de lo previsto"),
+        tile("Error antes", `${fmt(cal.antes.rmse, 0)} mm`, `sesgo ${fmt(cal.antes.sesgo, 0)} mm`), tile("Error después", `${fmt(cal.despues.rmse, 0)} mm`), tile("Lecturas usadas", fmt(cal.antes.pares.length, 0), `de ${lect.length}`)];
+      tabla = `<table><thead><tr><th>Fecha</th><th>Agotamiento medido (mm)</th><th>Simulado (mm)</th><th>Ajustado (mm)</th></tr></thead><tbody>` +
+        cal.antes.pares.map((p, i) => `<tr>${td(fechaCorta(p.fecha))}${td(fmt(p.medido, 0))}${td(fmt(p.simulado, 0))}${td(fmt(cal.despues.pares[i].simulado, 0))}</tr>`).join("") + `</tbody></table>`;
+      if (cal.factor <= 0.6 || cal.factor >= 1.4) avisos.push("El factor ha llegado al límite: más que el Kc, revisa la profundidad de la sonda, la capacidad de campo del suelo o si el riego real coincide con el simulado.");
+      if (cal.antes.pares.length < 3) avisos.push("Con menos de 3 lecturas el ajuste es poco fiable.");
+      $("ev-aplicar").hidden = cal.factor === (E.factorKc || 1);
+      E.calibracion = cal;
+      nota = `Agotamiento = (capacidad de campo ${fmt(base.suelo.cc * 100, 0)} % − humedad medida) × profundidad de raíces ese día. La sonda debe estar en la zona de raíces y bien instalada; el balance supone el riego de la estrategia elegida.`;
+    }
+    $("ev-metricas").innerHTML = filas.join("");
+    $("ev-avisos").replaceChildren(...avisos.map(x => { const li = document.createElement("li"); li.textContent = x; return li; }));
+    $("ev-tabla").innerHTML = tabla;
+    $("ev-nota").textContent = nota;
+    $("ev-res").hidden = false;
+  } catch (e) { $("ev-res").hidden = true; error(e.message); }
+}
+
 /* ───────── Calidad del agua, filtrado y fertirrigación (bloque 8) ───────── */
 
 /** Número opcional de un campo: null si está vacío. */
@@ -1012,7 +1088,7 @@ async function semanaRiego() {
     const falta = BL.climaTipico(cc.siembra, fin);                 // días sin dato de ninguna fuente → típicos
     clima = BL.rellenarClima(BL.unirClima(falta, clima, "9999-12-31"));
     const inst = instalacionParaBalance(), fw = fwRiego();
-    const res = BL.simularBalance({ cultivo: cc.c, suelo: sueloAgua(), siembra: cc.siembra, clima, hasta: fin, metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
+    const res = BL.simularBalance({ cultivo: cc.c, suelo: sueloAgua(), siembra: cc.siembra, clima, hasta: fin, factorKc: E.factorKc || 1, metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
       riego: { estrategia: $("bl-estrategia").value === "secano" ? "rellenar" : $("bl-estrategia").value, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
     const rec = BL.recomendacionSemana(res, cc.hoy), mm = v => `${fmt(v, 0)} mm`;
     const tile = (n, x, nota = "") => `<div class="tile"><span>${n}</span><b>${x}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
@@ -1342,10 +1418,11 @@ async function calcularBalance() {
     const estrategia = $("bl-estrategia").value;
     // en superficie el goteo moja bastante menos que el bulbo en profundidad (FAO-56 tabla 20: 0,3–0,4)
     const fw = fwRiego();
-    const res = BL.simularBalance({ cultivo: c, suelo: sueloAgua(), siembra, clima, inicial: Number($("bl-inicial").value),
+    const cfg = { cultivo: c, suelo: sueloAgua(), siembra, clima, inicial: Number($("bl-inicial").value), factorKc: E.factorKc || 1,
       metodo: $("bl-metodo").value, fw, localizado: E.riego.tipo === "goteo",
-      superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } });
-    E.balance = { res, clima, inst, cultivo: c, horas, avisoClima, estrategia };
+      superficie: inst.superficie, riego: { estrategia, ea: inst.ea, dosisNeta: inst.dosisNeta, tasaNeta: inst.tasaNeta, capacidadDia: inst.tasaNeta * horas } };
+    const res = BL.simularBalance(cfg);
+    E.balance = { res, clima, inst, cultivo: c, horas, avisoClima, estrategia, cfg };
     pintarBalance();
   } catch (e) { error("No se pudo calcular el balance: " + e.message); } finally { cargando(""); }
 }
@@ -1365,7 +1442,8 @@ function pintarBalance() {
   const tile = (n, v, nota = "") => `<div class="tile"><span>${n}</span><b>${v}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
   const mm = v => `${fmt(v, 0)} mm`, sup = inst.superficie;
   $("bl-fuente").textContent = `${cultivo.nombre}, ${fechaCorta(res.desde)} → ${fechaCorta(res.hasta)}. Tiempo: ${clima.fuente}` +
-    (clima.rellenos ? ` (${clima.rellenos} datos que faltaban, completados con valores típicos)` : "") + ".";
+    (clima.rellenos ? ` (${clima.rellenos} datos que faltaban, completados con valores típicos)` : "") +
+    (E.factorKc && E.factorKc !== 1 ? `. Kc corregido ×${fmt(E.factorKc, 2)} con las sondas` : "") + ".";
   const filas = [
     tile("Riego neto", mm(t.riegoNeto), estrategia === "secano" ? "secano" : `${fmt(t.riegos, 0)} riego${t.riegos === 1 ? "" : "s"} · ${fmt(t.diasRiego, 0)} días regando`),
     tile("Riego bruto", mm(t.riegoBruto), `${fmt(t.volumen / Math.max(sup, 1e-9), 0)} m³/ha · Ea ${fmt(inst.ea * 100, 0)} %`),
@@ -1550,6 +1628,16 @@ function conectar() {
   $("f-bombeo").addEventListener("submit", ev => { ev.preventDefault(); calcularBombeo(); });
   $("f-otros").addEventListener("submit", ev => { ev.preventDefault(); calcularOtros(); });
   $("f-calidad").addEventListener("submit", ev => { ev.preventDefault(); calcularCalidad(); });
+  $("f-eval").addEventListener("submit", ev => { ev.preventDefault(); calcularEvaluacion(); });
+  $("ev-tipo").addEventListener("change", () => {
+    document.querySelectorAll("[data-ev]").forEach(g => { g.hidden = g.dataset.ev !== $("ev-tipo").value; });
+    $("ev-res").hidden = true;
+  });
+  $("ev-aplicar").addEventListener("click", () => {
+    if (!E.calibracion) return;
+    E.factorKc = E.calibracion.factor; $("ev-aplicar").hidden = true;
+    if (E.balance) calcularBalance();
+  });
   $("ot-sistema").addEventListener("change", () => {
     const v = $("ot-sistema").value === "tablar" ? "surcos" : $("ot-sistema").value;
     document.querySelectorAll("[data-ot]").forEach(g => { g.hidden = g.dataset.ot !== v; });

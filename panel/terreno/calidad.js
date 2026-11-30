@@ -14,6 +14,9 @@
    - Fertirrigación: unidades fertilizantes (UF) → kilos de abono por hectárea, reparto por fases según la ETc y concentración
      en el agua; la CE que añade el abono ≈ 1 dS/m por g/l (orientativo; varía con el abono). */
 
+/** Número con coma decimal para los textos. */
+const dec = (x, n) => x.toFixed(n).replace(".", ",");
+
 /** Tolerancia a la salinidad (Maas y Hoffman; FAO-29 tabla 4 y FAO-56 tabla 23): a = umbral de CEe (dS/m), b = % por dS/m. */
 export const TOLERANCIA = {
   maiz: { a: 1.7, b: 12 }, remolacha: { a: 7.0, b: 5.9 }, patata: { a: 1.7, b: 12 }, alfalfa: { a: 2.0, b: 7.3 },
@@ -67,10 +70,10 @@ export function analizarAgua(a, o = {}) {
   const sdt = 640 * a.cea;                                                         // mg/l de sales disueltas (aprox.)
   const add = (tema, nivel, txt) => riesgos.push({ tema, nivel, grado: GRADOS[nivel], txt });
   // salinidad (tabla 1): < 0,7 ninguno, 0,7–3 ligero a moderado, > 3 severo
-  add("Salinidad", grado(a.cea, 0.7, 3), `CEa ${a.cea.toFixed(2)} dS/m (≈ ${Math.round(sdt)} mg/l de sales)`);
-  if (ras != null) add("Infiltración (sodio)", riesgoInfiltracion(ras, a.cea), `RAS ${ras.toFixed(1)} con CEa ${a.cea.toFixed(2)} dS/m`);
+  add("Salinidad", grado(a.cea, 0.7, 3), `CEa ${dec(a.cea, 2)} dS/m (≈ ${Math.round(sdt)} mg/l de sales)`);
+  if (ras != null) add("Infiltración (sodio)", riesgoInfiltracion(ras, a.cea), `RAS ${dec(ras, 1)} con CEa ${dec(a.cea, 2)} dS/m`);
   // toxicidad
-  if (ras != null) add("Sodio en el suelo", grado(ras, 3, 9), `RAS ${ras.toFixed(1)} (cultivos sensibles: frutales, viña)`);
+  if (ras != null) add("Sodio en el suelo", grado(ras, 3, 9), `RAS ${dec(ras, 1)} (cultivos sensibles: frutales, viña)`);
   if (a.cl != null) add("Cloruro en el suelo", grado(a.cl, 4, 10), `${a.cl} meq/l`);
   if (a.b != null) add("Boro", grado(a.b, 0.7, 3), `${a.b} mg/l`);
   if (aspersion && a.na != null) add("Sodio en la hoja (aspersión)", a.na > 3 ? 1 : 0, `${a.na} meq/l (> 3 quema hojas mojadas; riega de noche)`);
@@ -90,7 +93,7 @@ export function analizarAgua(a, o = {}) {
     if (a.bacterias != null) add("Obturación biológica", grado(a.bacterias, 1e4, 5e4), `${a.bacterias} bacterias/ml`);
     if (a.ph != null && a.ca != null && a.hco3 != null) {
       langelier = indiceLangelier(a.ph, a.ca, a.hco3, sdt, a.temp ?? 20);
-      add("Carbonato cálcico (Langelier)", langelier > 0.5 ? 2 : langelier > 0 ? 1 : 0, `IL ${langelier.toFixed(2)}: ${langelier > 0 ? "tiende a precipitar en los goteros" : "no precipita"}`);
+      add("Carbonato cálcico (Langelier)", langelier > 0.5 ? 2 : langelier > 0 ? 1 : 0, `IL ${dec(langelier, 2)}: ${langelier > 0 ? "tiende a precipitar en los goteros" : "no precipita"}`);
     }
   }
   return { ras, sdt, langelier, riesgos, peor: Math.max(0, ...riesgos.map(r => r.nivel)) };
@@ -153,7 +156,7 @@ export function filtrado(o) {
       if (n <= 4) { mejor = { d, n, a1 }; break; }
     }
     arena = { velocidad: v, area, deposito: mejor.d, n: mejor.n, velocidadReal: o.Q / (mejor.n * mejor.a1) };
-    equipos.push({ tipo: "Filtros de arena", detalle: `${mejor.n} × ${mejor.d} mm (${(arena.velocidadReal).toFixed(0)} m³/h·m²)` });
+    equipos.push({ tipo: "Filtros de arena", detalle: `${mejor.n} × ${mejor.d} mm (${dec((arena.velocidadReal), 0)} m³/h·m²)` });
   }
   if (o.goteo || o.origen === "superficie") equipos.push({ tipo: o.algas || o.origen === "superficie" ? "Filtro de anillas" : "Filtro de malla o anillas", detalle: `${malla.mesh} mesh (${malla.micras} µm)` });
   else equipos.push({ tipo: "Filtro de malla", detalle: `${malla.mesh} mesh de seguridad` });
@@ -226,7 +229,7 @@ export function planFertirriego(o) {
   });
   const avisos = [];
   const peor = Math.max(...fases.map(f => (Number.isFinite(f.gL) ? f.gL : 0)));
-  if (peor > 1) avisos.push(`En alguna fase el agua llevaría ${peor.toFixed(1)} g/l de abono (≈ +${peor.toFixed(1)} dS/m): reparte en más riegos o súbelo a ≤ 1 g/l.`);
+  if (peor > 1) avisos.push(`En alguna fase el agua llevaría ${dec(peor, 1)} g/l de abono (≈ +${dec(peor, 1)} dS/m): reparte en más riegos o súbelo a ≤ 1 g/l.`);
   if (fases.some(f => f.total > 0 && f.agua === 0)) avisos.push("Hay fases con abono previsto y sin riego: ese abono habría que echarlo en fondo o en otra fase.");
   if (map * 0.12 + nk * 0.13 > nec.n * 1.02 && nec.n >= 0) avisos.push("El fósforo y el potasio ya traen más nitrógeno del pedido.");
   return { necesidades: nec, kilos, fases, nitro, avisos };

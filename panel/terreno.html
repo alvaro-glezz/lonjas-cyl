@@ -352,6 +352,54 @@
       </div>
     </section>
 
+    <section class="caja" id="evaluacion" hidden>
+      <div class="caja-cab"><h2>Evaluación en campo</h2><span class="t-chip">Paso 6</span></div>
+      <p class="nota">Mete lo que midas en la parcela y se compara con lo simulado: pluviómetros, ensayo de goteros, contador, manómetros y sondas de humedad (estas ajustan el balance).</p>
+      <form id="f-eval" class="t-form" novalidate>
+        <label class="t-campo t-ancho">Ensayo <select id="ev-tipo">
+          <option value="aspersion">Pluviómetros en aspersión</option><option value="pivot">Pluviómetros en el pivot (ISO 11545)</option>
+          <option value="goteo">Ensayo de goteros (16 emisores)</option><option value="caudal">Contador (caudalímetro)</option>
+          <option value="presion">Manómetros</option><option value="sondas">Sondas de humedad</option></select></label>
+        <fieldset class="t-grupo-campos t-ancho" data-ev="aspersion">
+          <label class="t-campo t-ancho2">Lecturas de los pluviómetros (ml), separadas por espacios <textarea id="ev-a-lect" rows="3" placeholder="62 58 71 66 49 55 63 70 61 57 68 52 60 64 59 66"></textarea></label>
+          <label class="t-campo">Boca del pluviómetro (mm) <input id="ev-a-diam" type="number" min="50" max="300" step="1" value="100"></label>
+          <label class="t-campo">Duración (h) <input id="ev-a-horas" type="number" min="0.25" max="24" step="0.25" value="1"></label>
+          <label class="t-check t-campo"><input type="checkbox" id="ev-a-mm"> Las lecturas ya están en mm</label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ev="pivot" hidden>
+          <label class="t-campo t-ancho2">Una línea por pluviómetro: distancia al centro (m) y lectura (ml) <textarea id="ev-p-puntos" rows="4" placeholder="30 41&#10;45 44&#10;60 40"></textarea></label>
+          <label class="t-campo">Boca del pluviómetro (mm) <input id="ev-p-diam" type="number" min="50" max="300" step="1" value="100"></label>
+          <label class="t-check t-campo"><input type="checkbox" id="ev-p-mm"> Las lecturas ya están en mm</label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ev="goteo" hidden>
+          <label class="t-campo t-ancho2">Volumen de cada gotero (ml): 4 laterales × 4 posiciones, del inicio al final <textarea id="ev-g-vol" rows="3" placeholder="110 108 105 101 112 107 104 99 109 106 102 97 108 104 100 95"></textarea></label>
+          <label class="t-campo">Tiempo de recogida (min) <input id="ev-g-min" type="number" min="0.5" max="60" step="0.5" value="3"></label>
+          <label class="t-campo">Presiones medidas (bar, opcional) <input id="ev-g-pres" type="text" placeholder="1,2 1,1 0,9 0,8"></label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ev="caudal" hidden>
+          <label class="t-campo">Contador al empezar (m³) <input id="ev-c-ini" type="number" min="0" step="0.1"></label>
+          <label class="t-campo">Contador al acabar (m³) <input id="ev-c-fin" type="number" min="0" step="0.1"></label>
+          <label class="t-campo">Horas regando <input id="ev-c-horas" type="number" min="0.1" max="500" step="0.1" value="1"></label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ev="presion" hidden>
+          <label class="t-campo">En la toma (bar) <input id="ev-m-toma" type="number" min="0" max="20" step="0.05"></label>
+          <label class="t-campo">Emisor más alejado (bar) <input id="ev-m-lejos" type="number" min="0" max="20" step="0.05"></label>
+          <label class="t-campo">Emisor más cercano (bar) <input id="ev-m-cerca" type="number" min="0" max="20" step="0.05"></label>
+        </fieldset>
+        <fieldset class="t-grupo-campos t-ancho" data-ev="sondas" hidden>
+          <label class="t-campo t-ancho2">Una lectura por línea: fecha y humedad media de las raíces (% en volumen) <textarea id="ev-s-lect" rows="4" placeholder="2025-07-01 28,5&#10;2025-07-08 24,0"></textarea></label>
+        </fieldset>
+        <button type="submit" class="t-ancho">Evaluar</button>
+      </form>
+      <div id="ev-res" hidden>
+        <div class="tiles t-tiles" id="ev-metricas"></div>
+        <ul class="t-avisos" id="ev-avisos"></ul>
+        <div id="ev-tabla"></div>
+        <button type="button" class="sec t-ancho" id="ev-aplicar" hidden>Usar este factor en el balance</button>
+        <p class="nota" id="ev-nota"></p>
+      </div>
+    </section>
+
     <section class="caja" id="otros" hidden>
       <div class="caja-cab"><h2>Otros sistemas</h2><span class="t-chip">Comparar</span></div>
       <p class="nota">Cálculos rápidos para sistemas que no se dibujan en el mapa: cañón enrollador, lateral de avance, pivot con brazo de esquina y surcos o tablares. Usan el suelo elegido en el riego y la superficie de la parcela.</p>

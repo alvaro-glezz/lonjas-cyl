@@ -158,6 +158,9 @@ export function rellenarClima(clima) {
  *   cfg.riego.estrategia puede ser también "deficitario": en cada fase solo se repone la fracción cultivo.rdc[fase] del agotamiento.
  * @param {number} [cfg.superficie=1] ha, para el volumen
  * @param {string} [cfg.hasta]  AAAA-MM-DD: corta la campaña ese día (campaña en curso con previsión)
+ * @param {number} [cfg.factorKc=1]  Corrige el Kc (o Kcb) del cultivo; sale de calibrar con sondas de humedad
+ * @param {Object<string, number>} [cfg.riegosReales]  { "AAAA-MM-DD": mm brutos } medidos (caudalímetro, cuaderno): sustituyen
+ *   al riego automático; el neto es bruto · ea
  */
 export function simularBalance(cfg) {
   const c = cfg.cultivo, s = cfg.suelo, r = cfg.riego || { estrategia: "secano" };
@@ -180,9 +183,10 @@ export function simularBalance(cfg) {
     const aguaRaiz = adtNuevo - adt;                      // las raíces nuevas encuentran el suelo a capacidad de campo
     adt = adtNuevo;
     const fase = faseDia(c, d);
-    let kc = kcDia(c, d), kcb = null, ke = 0, few = 1, kr = 1;
+    const fk = cfg.factorKc > 0 ? cfg.factorKc : 1;
+    let kc = kcDia(c, d) * fk, kcb = null, ke = 0, few = 1, kr = 1;
     if (dual) {
-      kcb = kcbDia(c, d);
+      kcb = kcbDia(c, d) * fk;
       const fc = coberturaDe(kcb, c.altura || 1);
       kr = de > rew ? Math.max(0, (tew - de) / (tew - rew)) : 1;
       few = Math.max(0.01, Math.min(1 - fc, cfg.localizado ? fw * (1 - 2 / 3 * fc) : fw));
@@ -195,7 +199,8 @@ export function simularBalance(cfg) {
     let eta = dual ? (ks * kcb + ke) * et0 : ks * etc;
     // riego: se decide con el agotamiento que habría al final del día sin regar
     let riego = 0;
-    if (r.estrategia !== "secano" && d < finRiego) {
+    if (cfg.riegosReales) riego = Math.max(0, cfg.riegosReales[fecha] || 0) * ea;
+    else if (r.estrategia !== "secano" && d < finRiego) {
       const previsto = dr - ll.efectiva + eta;
       // deficitario: en las fases con f < 1 se deja secar hasta Ks = f y se vuelve solo hasta el AFA (Ks oscila entre f y 1)
       const f = r.estrategia === "deficitario" ? Math.min(1, Math.max(0, (r.rdc || c.rdc || [1, 1, 1, 1])[fase] ?? 1)) : 1;
