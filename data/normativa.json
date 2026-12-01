@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-30",
+ "generado": "2026-12-01",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,15 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-11-30",
+   "boletin": "BOCYL",
+   "titulo": "EXTRACTO de la Orden de 26 de noviembre de 2026, de la Consejería de Agricultura, Ganadería, Medio Rural y Política Ambiental, por la que se modifica la Orden de 30 de junio de 2025, de la Consejería de Agricultura, Ganadería y Desarrollo Rural, por la que se convocan, para el año 2025, las subvenciones destinadas a la mejora de las estructuras de producción de las explotaciones agrarias, en el ma",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Extracto",
+   "tema": "Ayudas y PAC",
+   "url": "https://bocyl.jcyl.es/html/2026/11/30/html/BOCYL-D-30112026-231-9.do"
+  },
   {
    "fecha": "2026-11-27",
    "boletin": "BOE",
