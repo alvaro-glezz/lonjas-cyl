@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "manana",
+ "franja": "reel",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -141,7 +141,8 @@
    "tarde"
   ],
   "2026-12-01": [
-   "manana"
+   "manana",
+   "reel"
   ]
  },
  "historias": [
@@ -958,6 +959,12 @@
    "fecha": "2026-12-01T09:17",
    "id": "2026-12-01-dia-cebada",
    "media": "18098350124499831"
+  },
+  {
+   "facebook": "4581249722088832",
+   "fecha": "2026-12-01T14:15",
+   "id": "2026-12-01-reel-movimientos",
+   "media": "17893468794468973"
   }
  ],
  "token_renovado": "2026-11-07"
