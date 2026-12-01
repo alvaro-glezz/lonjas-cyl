@@ -3,7 +3,7 @@
 name: Pruebas del robot
 on:
   pull_request:
-    paths: ["scraper/**", "api/**", ".github/workflows/**"]
+    paths: ["scraper/**", "api/**", "panel/terreno/**", ".github/workflows/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,3 +24,20 @@ jobs:
       - run: node scraper/pruebas/js/test_uso_api.js
       - run: node scraper/pruebas/js/test_tiempo_api.js
       - run: node scraper/pruebas/js/test_estudio_api.js
+      - run: node scraper/pruebas/js/test_terreno_api.js
+      - run: node scraper/pruebas/js/test_terreno_geometria.mjs
+      - run: node scraper/pruebas/js/test_terreno_riego.mjs
+      - run: node scraper/pruebas/js/test_terreno_balance.mjs
+      - run: node scraper/pruebas/js/test_terreno_diseno.mjs
+      - run: node scraper/pruebas/js/test_terreno_suelo.mjs
+      - run: node scraper/pruebas/js/test_terreno_clima.mjs
+      - run: node scraper/pruebas/js/test_terreno_emisores.mjs
+      - run: node scraper/pruebas/js/test_terreno_red.mjs
+      - run: node scraper/pruebas/js/test_terreno_bombeo.mjs
+      - run: node scraper/pruebas/js/test_terreno_otros.mjs
+      - run: node scraper/pruebas/js/test_terreno_calidad.mjs
+      - run: node scraper/pruebas/js/test_terreno_evaluacion.mjs
+      - run: node scraper/pruebas/js/test_terreno_economia.mjs
+      - run: node scraper/pruebas/js/test_terreno_entregables.mjs
+      - run: node scraper/pruebas/js/test_terreno_validacion.mjs
+      - run: node scraper/pruebas/js/test_terreno_asistente.mjs

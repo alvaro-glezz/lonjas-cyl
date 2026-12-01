@@ -1,0 +1,179 @@
+/* Terreno y drenaje: se apoya en panel.css (colores, cajas, botones) y añade el mapa, el visor 3D y el panel lateral. */
+.t-cab{max-width:none}
+.t-prueba{display:inline-block;vertical-align:middle;margin-left:6px;font:600 11px/1 var(--texto);text-transform:none;letter-spacing:0;background:var(--baja);color:#fff;padding:4px 7px;border-radius:999px}
+.t-h2{margin:0;font:700 20px/1.2 var(--cifra);text-transform:uppercase;color:var(--pino)}
+.t-chip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--pino-suave);color:var(--pino)}
+.t-chip-aviso{background:#fbe3c8;color:#8a4500}
+.enlace{color:var(--pino);font-weight:600}
+
+.t-app{max-width:none;padding:0 12px 16px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;height:calc(100vh - 86px);height:calc(100dvh - 86px);min-height:520px}
+.t-escena{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--linea);background:#0f1714;min-height:320px}
+.t-mapa,.t-visor,.t-visor-lienzo{position:absolute;inset:0}
+.t-visor{z-index:1100;background:#0f1714}
+.t-visor .t-barra{z-index:6}
+.t-visor-lienzo canvas{display:block;width:100%;height:100%;touch-action:none}
+.t-panel{overflow:auto;padding-right:2px}
+.t-panel .caja{margin-bottom:10px}
+
+/* Barras flotantes */
+.t-barra{position:absolute;top:10px;left:56px;right:10px;z-index:500;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.t-barra3d{left:10px}
+.t-grupo{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+.t-barra button{box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.t-sobremapa{background:var(--hoja)!important}
+button:disabled{opacity:.45;cursor:not-allowed}
+.t-estado{margin:0;pointer-events:none;background:rgba(15,23,20,.78);color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;max-width:100%}
+.t-estado:empty{display:none}
+.t-ayuda{font-size:12px}
+
+.t-lluvia{position:absolute;left:10px;bottom:10px;z-index:5;display:grid;gap:8px;background:rgba(255,253,247,.94);color:#18241d;border-radius:14px;padding:10px 12px;width:min(300px,calc(100% - 20px));box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.t-lluvia label{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:6px;font-size:13px}
+.t-lluvia output{font-weight:600}
+.t-ajustes{display:block}
+.t-ajustes summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--pino)}
+.t-ajustes[open] summary{margin-bottom:6px}
+.t-ajustes label{margin-top:6px}
+#b-lluvia[aria-pressed=true]{background:#1f6fb5}
+
+.t-cargando{position:absolute;inset:0;z-index:1200;display:flex;gap:10px;align-items:center;justify-content:center;background:rgba(15,23,20,.55);color:#fff;font-weight:600}
+.t-giro{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:t-gira .8s linear infinite}
+@keyframes t-gira{to{transform:rotate(360deg)}}
+
+/* Panel lateral */
+.t-fila{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.t-fila input{flex:1;min-width:0;background:var(--hoja);border:1px solid var(--linea);border-radius:10px;padding:8px 10px}
+.t-nombre{display:grid;gap:4px;font-size:13px;color:var(--sec);margin-bottom:8px}
+.t-nombre input{background:var(--hoja);border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font-weight:600}
+.t-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+.t-tiles .tile{padding:8px 10px}
+.t-tiles .tile b{font-size:24px}
+.t-sigpac{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0 0 8px;font-size:13px}
+.t-sigpac dt{color:var(--tenue)}
+.t-sigpac dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.t-ancho{width:100%;margin-top:8px}
+.t-control{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+.t-check{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+.t-check select{margin-left:auto;padding:3px 6px}
+.t-leyenda{display:grid;grid-template-columns:1fr 1fr;font-size:12px;color:var(--tenue)}
+.t-leyenda i{grid-column:1/-1;height:10px;border-radius:5px;margin-bottom:2px}
+.t-leyenda span:last-child{text-align:right}
+.t-error{margin:6px 0}
+.t-creditos{margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--pino-medio)}
+
+/* Mapa: vértices y capas */
+.t-vertice{background:#fff;border:3px solid #d9480f;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.25);cursor:grab}
+.t-medio{background:rgba(255,255,255,.7);border:2px solid #d9480f;border-radius:50%;cursor:copy}
+.t-dibujando .leaflet-container,.t-mapa.t-cruz{cursor:crosshair}
+.leaflet-container{font:inherit}
+.leaflet-tooltip{font-size:12px}
+
+@media (max-width:860px){
+  .t-app{grid-template-columns:1fr;height:auto;min-height:0}
+  .t-escena{height:62vh;height:62dvh}
+  .t-panel{overflow:visible}
+  .t-barra{left:52px}
+  .t-ayuda{display:none!important}
+  .t-lluvia label{grid-template-columns:110px 1fr}
+  .t-lluvia{padding:8px 10px;gap:6px}
+}
+
+/* Simulador de riego */
+.t-form{display:grid;gap:6px}
+.t-grupo-campos{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.t-campo{display:grid;gap:3px;font-size:12.5px;color:var(--sec);align-content:start}
+.t-campo select,.t-campo input[type=number],.t-campo input[type=text],.t-campo textarea{background:var(--hoja);border:1px solid var(--linea);border-radius:9px;padding:6px 8px;font-size:14px;color:var(--tinta);min-width:0;width:100%}
+.t-campo output{font-weight:600;color:var(--tinta)}
+.t-campo.t-check{display:flex;align-items:center;margin:0;padding-top:16px}
+.t-ancho2{grid-column:1/-1}
+.t-avisos{margin:6px 0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:#8a4500}
+.t-avisos:empty{display:none}
+.t-avisos li.t-ok{color:var(--pino);list-style:"✓  "}
+.t-toma{background:#1f6fb5;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35);cursor:grab}
+@media (prefers-color-scheme:dark){.t-avisos{color:#f3b16b}}
+
+/* Balance hídrico (fase 3) */
+#balance,#diseno{--lluvia:#2f78c4;--riegoc:#2e8b4e;--estres:rgba(179,64,42,.10)}
+@media (prefers-color-scheme:dark){#balance,#diseno{--lluvia:#4f95d6;--riegoc:#3fa864;--estres:rgba(240,138,115,.14)}}
+.t-grafico{position:relative;margin:8px 0 4px}
+.t-grafico canvas{display:block;width:100%;height:220px;touch-action:pan-y}
+.t-tip{position:absolute;top:4px;pointer-events:none;background:var(--hoja);border:1px solid var(--linea);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;color:var(--tinta);box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap}
+.t-ley-bal{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sec)}
+.t-ley-bal span{display:inline-flex;align-items:center;gap:6px}
+.t-ley-bal i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.t-ley-bal .t-ley-linea{height:2px;background:var(--tinta)}
+.t-ley-bal .t-ley-trazos{height:0;border-top:2px dashed var(--tenue);border-radius:0}
+.t-ley-bal .t-ley-lluvia{background:var(--lluvia)}
+.t-ley-bal .t-ley-riego{background:var(--riegoc)}
+.t-ley-bal .t-ley-estres{background:var(--estres);border:1px solid var(--linea)}
+.t-tabla{margin-top:8px;font-size:13px}
+.t-tabla table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.t-tabla th,.t-tabla td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--linea)}
+.t-tabla th:first-child,.t-tabla td:first-child{text-align:left}
+#dz-grafico{height:160px}
+.t-sec0{color:#1f6fb5}.t-sec1{color:#c2410c}.t-sec2{color:#15803d}.t-sec3{color:#7c3aed}.t-sec4{color:#b45309}.t-sec5{color:#0e7490}.t-sec6{color:#be123c}.t-sec7{color:#4d7c0f}
+.t-tabla .t-compacta{font-size:12px}.t-tabla .t-compacta th,.t-tabla .t-compacta td{padding:3px 4px;white-space:nowrap}
+
+/* grados de riesgo del agua */
+.t-g0{color:var(--pino);font-weight:600}.t-g1{color:#b45309;font-weight:600}.t-g2{color:#b91c1c;font-weight:700}
+.t-campo textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
+
+/* entregables */
+.t-h3{margin:14px 0 6px;font-size:15px}
+.t-boton-fichero{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--linea);border-radius:9px;padding:7px 12px;font-size:14px}
+.t-boton-fichero input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.t-boton-fichero:focus-within{outline:2px solid var(--pino)}
+.t-cuaderno button{padding:2px 8px;font-size:12px}
+.t-plano{width:100%;max-width:720px;height:auto;border:1px solid #ccc;background:#fff}
+.t-plano .p-parcela{fill:#e8f2e4;stroke:#1f7d2f;stroke-width:2}
+.t-plano .p-principal{fill:none;stroke:#111;stroke-width:2.5;stroke-dasharray:8 6}
+.t-plano .p-sector{fill:none;stroke-width:2.5}
+.t-plano .p-pivot{fill:none;stroke:#1f6fb5;stroke-width:2}
+.t-plano .p-toma{fill:#1f6fb5;stroke:#fff;stroke-width:1.5}
+.t-plano .p-asp{fill:#2a9d4b}
+.t-plano .p-ventosa{fill:#fff;stroke:#111;stroke-width:1.5}
+.t-plano text{font:12px sans-serif;fill:#333}
+.t-plano .ps0{stroke:#1f6fb5}.t-plano .ps1{stroke:#c2410c}.t-plano .ps2{stroke:#15803d}.t-plano .ps3{stroke:#7c3aed}.t-plano .ps4{stroke:#b45309}.t-plano .ps5{stroke:#0e7490}.t-plano .ps6{stroke:#be123c}.t-plano .ps7{stroke:#4d7c0f}
+@media screen{.t-memoria{display:none}}
+@media print{
+  body>*:not(#memoria){display:none!important}
+  .t-memoria{display:block;color:#000;font:11pt/1.4 Georgia,serif}
+  .t-memoria h1{font-size:18pt;margin:0 0 4pt}
+  .t-memoria h2{font-size:13pt;margin:14pt 0 6pt;border-bottom:1px solid #999;break-after:avoid}
+  .t-memoria section{break-inside:auto}
+  .t-memoria .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4pt}
+  .t-memoria .tile{border:1px solid #ccc;padding:3pt 5pt;break-inside:avoid}
+  .t-memoria .tile b{font-size:13pt;line-height:1.2}
+  .t-memoria .tile span,.t-memoria .tile small{display:block;font-size:8.5pt;color:#444}
+  .t-memoria table{border-collapse:collapse;width:100%;font-size:9pt;break-inside:auto}
+  .t-memoria td,.t-memoria th{border:1px solid #ccc;padding:2pt 4pt;text-align:left}
+  .t-memoria tr{break-inside:avoid}
+  .t-memoria img{max-width:100%}
+  .t-memoria button,.t-memoria form{display:none!important}
+  .t-memoria .nota{font-size:9pt;color:#333}
+  @page{margin:16mm}
+}
+.caja .t-fila{flex-wrap:wrap}
+
+/* asistente */
+.t-as-boton{position:fixed;right:16px;bottom:16px;z-index:1200;border-radius:999px;padding:10px 16px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.t-asistente{position:fixed;right:16px;bottom:16px;z-index:1201;width:min(400px,calc(100vw - 32px));height:min(620px,calc(100vh - 32px));display:flex;flex-direction:column;
+  background:var(--fondo,#fff);color:inherit;border:1px solid var(--linea,#ccc);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);overflow:hidden}
+.t-asistente[hidden]{display:none}
+.t-as-cab{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--linea,#ccc);flex-wrap:wrap}
+.t-as-cab b{flex:1}
+.t-as-cab button{padding:3px 8px;font-size:13px}
+.t-as-paso{font-size:12px;opacity:.75}
+.t-as-msjs{list-style:none;margin:0;padding:10px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+.t-as-msjs li{max-width:88%;padding:8px 11px;border-radius:12px;line-height:1.4;white-space:pre-line;font-size:14px}
+.t-as-bot{align-self:flex-start;background:#eef5ef;color:#14301b}
+.t-as-yo{align-self:flex-end;background:#1f6b34;color:#fff}
+.t-as-error{align-self:flex-start;background:#fdecea;color:#7f1d1d}
+.t-as-rec{align-self:flex-start;background:#fff7e0;color:#3d2c00}
+.t-as-opciones{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px}
+.t-as-opciones button{font-size:13px;padding:6px 10px}
+.t-as-form{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--linea,#ccc)}
+.t-as-form input{flex:1;min-width:0;font-size:15px;padding:7px 9px}
+.t-as-nota{margin:0;padding:0 10px 8px;font-size:11px;opacity:.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.t-as-boton,.t-asistente{display:none!important}}
