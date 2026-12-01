@@ -61,7 +61,13 @@ function tiff(cols, rows, vals, deflate = false) {
 
   /* La función: contraseña, validación y servicios simulados */
   const pedidas = [];
-  global.fetch = async (url) => {
+  const hashInv = new Map();                       // Upstash simulado para las claves creadas desde Telegram
+  global.fetch = async (url, op = {}) => {
+    if (String(url) === "https://redis.example") {
+      const [c, k, f, v] = JSON.parse(op.body); const h = k === "terreno:invitados" ? hashInv : new Map();
+      const result = c === "HGET" ? (h.get(f) ?? null) : c === "HSET" ? (h.set(f, v), 1) : c === "HDEL" ? (h.delete(f), 1) : c === "HGETALL" ? [...h].flat() : null;
+      return { ok: true, json: async () => ({ result }) };
+    }
     const u = new URL(url); pedidas.push(u);
     const resp = (estado, tipo, cuerpo) => ({ ok: estado < 400, status: estado, headers: { get: () => tipo }, arrayBuffer: async () => Buffer.from(cuerpo) });
     if (u.hostname === "sigpac-hubcloud.es") return resp(200, "application/json", JSON.stringify({ type: "FeatureCollection", features: [{ type: "Feature", properties: props, geometry: { type: "Polygon", coordinates: [anillo] } }] }));
@@ -185,18 +191,30 @@ function tiff(cols, rows, vals, deflate = false) {
   assert.ok(T.leerFechas("2025-06-03", "2025-06-01") === null && T.leerFechas("2025-6-1", "2025-06-03") === null);
   /* Clave de invitado (huella de prueba, no la real) */
   const crypto = require("crypto");
-  const sal = "00112233445566778899aabbccddeeff", invitada = "abcd-efgh-jkmn-pqrs";
+  const sal = "00112233445566778899aabbccddeeff", invitada = "abcd-efgh-jkmn-pqrs", invitada0 = invitada;
   api._invitados = [{ nombre: "prueba", sal, huella: crypto.scryptSync(invitada, Buffer.from(sal, "hex"), 32, { N: 16384, r: 8, p: 1 }).toString("hex") }];
   x = await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, invitada);
   assert.strictEqual(x.s, 200); assert.strictEqual(x.h["X-Terreno-Acceso"], "invitado");
   assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, "abcd-efgh-jkmn-pqrt")).s, 401);
   assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" })).h["X-Terreno-Acceso"], "propietario");
+  /* Clave creada desde Telegram (guardada en el almacén): entra; quitada: ya no entra */
+  process.env.UPSTASH_REDIS_REST_URL = "https://redis.example"; process.env.UPSTASH_REDIS_REST_TOKEN = "tok";
+  const INV = require(path.join(raiz, "_invitados.js"));
+  const cmdT = INV.cmdUpstash();
+  const nueva = (await INV.crear(cmdT, "Pedro", "2026-12-01")).clave;
+  x = await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, nueva);
+  assert.strictEqual(x.s, 200); assert.strictEqual(x.h["X-Terreno-Acceso"], "invitado");
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, nueva.replace(/.$/, c => c === "a" ? "b" : "a"))).s, 401);
+  await INV.quitar(cmdT, "pedro");
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, nueva)).s, 401);
+  const otraNueva = (await INV.crear(cmdT, "Lucía", "2026-12-01")).clave;
   process.env.TERRENO_SIN_INVITADOS = "1";
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, otraNueva)).s, 401);   // corte general
   assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, invitada)).s, 401);
   assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" })).s, 200);   // el dueño sigue entrando
   delete process.env.TERRENO_SIN_INVITADOS;
   /* La clave de invitado NO abre el Estudio ni el panel de visitas */
-  for (const otra of ["estudio.js", "estadisticas.js"]) {
+  for (const otra of ["estudio.js", "estadisticas.js"]) for (const invitada of [invitada0, otraNueva]) {
     const f = require(path.join(raiz, otra));
     const r2 = await new Promise(resolve => {
       const res = { _s: 200, setHeader() {}, status(s) { this._s = s; return this; }, json(j) { resolve(this._s); return this; } };

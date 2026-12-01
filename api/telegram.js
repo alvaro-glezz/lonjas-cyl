@@ -155,7 +155,8 @@ function almacen() {
 /* ---------- órdenes del dueño ----------
    Solo para el chat privado cuya huella SHA-256 guarda GitHub en «admin:chat_sha» (scraper/ordenes.py, a partir del
    secreto TELEGRAM_ADMIN_CHAT). Las órdenes quedan en Upstash; el robot de redes las respeta (redes.py, ordenes.yml). */
-const ADMIN_RE = /^(estado|resumen|como va|que se ha publicado|ordenes|comandos|prepara|preparame|no publiques|no publicar|no saques|pausa|cancela|reanuda|quita la pausa|vuelve a publicar|publica)\b/;
+const ADMIN_RE = /^(estado|resumen|como va|que se ha publicado|ordenes|comandos|prepara|preparame|no publiques|no publicar|no saques|pausa|cancela|reanuda|quita la pausa|vuelve a publicar|publica|invita|invitar|da acceso|dar acceso|quita a|quitale|quitar a|quita el acceso|quitar el acceso|invitados|accesos)\b/;
+const INV = require("./_invitados");
 const FRANJAS_ADMIN = [
   ["manana", "Publicación de la mañana", /(de|por) la manana|matinal|matutin|primera publicacion/],
   ["hortalizas", "Patatas de León", /patata|hortaliza/],
@@ -190,7 +191,11 @@ const AYUDA_ADMIN = ["🛠️ <b>Órdenes del dueño</b> (solo funcionan en tu c
   "• <b>no publiques el reel</b> (o «el reel 3D», «las patatas», «la historia», «la de la tarde»…). Sin decir cuál: nada de hoy",
   "• <b>no publiques nada mañana</b>",
   "• <b>vuelve a publicar</b> (o «reanuda»): quita las pausas de hoy (o «… mañana»)",
-  "• <b>prepara los reels de la semana</b>: te mando las 5 vistas previas (tarda de 15 a 30 min; no publica nada)"].join("\n");
+  "• <b>prepara los reels de la semana</b>: te mando las 5 vistas previas (tarda de 15 a 30 min; no publica nada)", "",
+  "🔑 <b>Calculadora de riego (acceso privado)</b>",
+  "• <b>invita a Pedro</b>: creo una clave solo para Pedro y te la doy para que se la reenvíes",
+  "• <b>quita a Pedro</b>: Pedro deja de poder entrar",
+  "• <b>invitados</b>: quién tiene acceso y cuándo entró por última vez"].join("\n");
 
 async function leerJSON(web, ruta) {
   const r = await fetch(new URL(ruta, web), { headers: { accept: "application/json" } });
@@ -198,8 +203,48 @@ async function leerJSON(web, ruta) {
   return r.json();
 }
 
-async function procesarAdmin(t, web, alm) {
+/** Nombre tras la orden, tal y como lo escribió el dueño (con tildes y mayúsculas). */
+function nombreTras(crudo, re) {
+  const m = re.exec(String(crudo || "").replace(/^\//, "").trim());
+  return m ? m[m.length - 1].replace(/[.!¡¿?]+$/, "").trim() : "";
+}
+
+async function procesarInvitados(t, crudo, web, alm) {
+  const cmd = (...a) => alm.cmd(...a);
+  const enlace = new URL("panel/terreno.html", web).href;
+  if (/^(invitados|accesos)\b/.test(t)) {
+    const lista = await INV.listar(cmd);
+    if (!lista.length) return "Aún no has invitado a nadie a la calculadora de riego. Escribe <b>invita a</b> y el nombre (p. ej. «invita a Pedro»).";
+    return [`👥 <b>Acceso a la calculadora de riego</b> (${lista.length})`, "",
+      ...lista.map(x => `• <b>${esc(x.nombre)}</b> · desde el ${fecha(x.creado)} · ${x.uso ? "entró por última vez el " + fecha(x.uso) : "aún no ha entrado"}`),
+      "", "Para quitar a alguien: <b>quita a</b> y su nombre."].join("\n");
+  }
+  if (/^(quita a|quitale|quitar a|quita el acceso|quitar el acceso)\b/.test(t)) {
+    const nombre = nombreTras(crudo, /^(?:quita(?:le)?|quitar)\s+(?:el\s+acceso\s+)?(?:a\s+)?(.+)$/i);
+    if (!nombre) return "¿A quién? Escribe, por ejemplo: <b>quita a Pedro</b>.";
+    const quitado = await INV.quitar(cmd, nombre);
+    return quitado ? `🚫 Hecho: <b>${esc(quitado)}</b> ya no puede entrar en la calculadora de riego. Los demás siguen igual.`
+      : `No encuentro a «${esc(nombre)}» entre tus invitados. Escribe <b>invitados</b> para ver la lista.`;
+  }
+  const nombre = nombreTras(crudo, /^(?:invitar?|dar?\s+acceso)\s+(?:a\s+)?(.+)$/i);
+  if (!nombre) return "¿A quién invito? Escribe, por ejemplo: <b>invita a Pedro</b>.";
+  const r = await INV.crear(cmd, nombre, diaMadrid(0));
+  if (r.error === "nombre") return "Pon un nombre corto, solo con letras y números (por ejemplo: <b>invita a Pedro García</b>).";
+  if (r.error === "repetido") return `<b>${esc(r.nombre)}</b> ya tiene acceso. Si ha perdido su clave: <b>quita a ${esc(r.nombre)}</b> y luego <b>invita a ${esc(r.nombre)}</b> otra vez.`;
+  if (r.error === "lleno") return "Ya hay 500 invitados, el máximo. Quita a alguien que ya no lo use (escribe <b>invitados</b> para ver la lista).";
+  return [`✅ Acceso creado para <b>${esc(r.nombre)}</b>.`, "", "Reenvíale el mensaje de abajo, o copia el enlace y la clave:", "",
+    "— — — — —",
+    `Hola, ${esc(r.nombre)}. Te doy acceso a la calculadora de riego de Lonjas CyL (está en pruebas).`,
+    `1. Entra en ${esc(enlace)}`,
+    `2. Escribe esta clave: <code>${esc(r.clave)}</code>`,
+    "La clave es solo tuya: no la compartas. Los cálculos son orientativos y no sustituyen un proyecto de riego.",
+    "— — — — —", "",
+    `Para quitarle el acceso cuando quieras: <b>quita a ${esc(r.nombre)}</b>.`].join("\n");
+}
+
+async function procesarAdmin(t, web, alm, crudo = "") {
   if (/^(ordenes|comandos)\b/.test(t)) return AYUDA_ADMIN;
+  if (/^(invita|invitar|da acceso|dar acceso|quita a|quitale|quitar a|quita el acceso|quitar el acceso|invitados|accesos)\b/.test(t)) return procesarInvitados(t, crudo, web, alm);
   if (/^(prepara|preparame)\b/.test(t)) {
     if (!/reel|semana|vista/.test(t)) return "¿Qué preparo? Escribe: <b>prepara los reels de la semana</b>.";
     await alm.cmd("SET", "redes:preparar", diaMadrid(0), "EX", 86400);
@@ -373,7 +418,7 @@ async function procesar(textoCrudo, msg, lonjas, web, alm) {
     return `Tu número de chat es <code>${esc(String(msg.chat.id))}</code>.\nPara recibir aquí lo que publica el robot de redes, guárdalo en GitHub como secreto <b>TELEGRAM_ADMIN_CHAT</b>. No es una contraseña, pero no hace falta compartirlo.`;
   }
   if (msg.chat.type === "private" && ADMIN_RE.test(t) && await esAdmin(msg.chat.id, alm)) {
-    try { return await procesarAdmin(t, web, alm); }
+    try { return await procesarAdmin(t, web, alm, textoCrudo); }
     catch { return "No he podido hacerlo ahora mismo (almacén o web sin respuesta). Prueba en unos minutos."; }
   }
   // Avisos personales de los plazos de los seguros agrarios (los manda scraper/recordatorios.py cada mañana)

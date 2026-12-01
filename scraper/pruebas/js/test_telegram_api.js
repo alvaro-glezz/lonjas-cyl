@@ -28,6 +28,8 @@ global.fetch = async (url, op = {}) => {
     else if (c === "HSET") { (hashes.get(k) || hashes.set(k, new Map()).get(k)).set(v, JSON.parse(op.body)[3]); result = 1; }
     else if (c === "HDEL") { hashes.get(k)?.delete(v); result = 1; }
     else if (c === "HLEN") { result = hashes.get(k)?.size || 0; }
+    else if (c === "HGET") { result = hashes.get(k)?.get(v) ?? null; }
+    else if (c === "HGETALL") { result = [...(hashes.get(k) || new Map())].flat(); }
     return { ok: true, json: async () => ({ result }) };
   }
   if (String(url).startsWith("https://geocoding-api.open-meteo.com/")) {
@@ -119,6 +121,36 @@ const msg = (text, type = "private") => ({ update_id: 1, message: { message_id: 
   r = await llamar(msg("ordenes"), ok); assert.match(r.j.text, /Órdenes del dueño/);
   r = await llamar({ update_id: 3, message: { message_id: 8, chat: { id: 43, type: "private" }, text: "no publiques nada" } }, ok);
   assert.match(r.j.text, /No he encontrado/);                                                      // otra persona: nada
+
+  // ---- invitados de la calculadora de riego (solo el dueño) ----
+  r = await llamar({ update_id: 4, message: { message_id: 9, chat: { id: 43, type: "private" }, text: "invita a Pedro" } }, ok);
+  assert.ok(!hashes.get("terreno:invitados")?.size);                                              // otra persona: no crea nada
+  r = await llamar(msg("invitados"), ok); assert.match(r.j.text, /Aún no has invitado/);
+  r = await llamar(msg("Invita a Pedro García"), ok);
+  assert.match(r.j.text, /Acceso creado para <b>Pedro García<\/b>/);
+  assert.match(r.j.text, /https:\/\/lonjas\.example\/panel\/terreno\.html/);
+  const claveInv = /<code>(rg-[a-z2-9]{6}-[a-z2-9]{16})<\/code>/.exec(r.j.text)[1];
+  const guardada = [...hashes.get("terreno:invitados").values()][0];
+  assert.ok(!guardada.includes(claveInv.split("-")[2]));                                           // el secreto no se guarda
+  r = await llamar(msg("invita a pedro garcia"), ok); assert.match(r.j.text, /ya tiene acceso/);     // mismo nombre (sin tildes)
+  r = await llamar(msg("invita a ###"), ok); assert.match(r.j.text, /Pon un nombre corto/);
+  r = await llamar(msg("invita a Lucía"), ok); assert.match(r.j.text, /Lucía/);
+  // la calculadora acepta la clave de Pedro, no una inventada, y apunta el día de uso
+  const terreno = require(path.join(__dirname, "..", "..", "..", "api", "terreno.js"));
+  const inv = require(path.join(__dirname, "..", "..", "..", "api", "_invitados.js"));
+  const cmdMock = async (...a) => { const res = await global.fetch(REDIS_URL, { method: "POST", headers: { authorization: "Bearer tok" }, body: JSON.stringify(a) }); return (await res.json()).result; };
+  assert.strictEqual(await inv.comprobar(cmdMock, claveInv, "2026-12-01"), "Pedro García");
+  assert.strictEqual(await inv.comprobar(cmdMock, claveInv.slice(0, -1) + (claveInv.endsWith("a") ? "b" : "a"), "2026-12-01"), null);
+  assert.strictEqual(await inv.comprobar(cmdMock, "rg-zzzzzz-aaaaaaaaaaaaaaaa", "2026-12-01"), null);
+  await new Promise(res => setTimeout(res, 20));
+  r = await llamar(msg("invitados"), ok);
+  assert.match(r.j.text, /Acceso a la calculadora de riego<\/b> \(2\)/); assert.match(r.j.text, /Pedro García<\/b> · desde el .* · entró por última vez el 1 dic/);
+  assert.match(r.j.text, /Lucía<\/b> .* aún no ha entrado/);
+  r = await llamar(msg("quita a Pedro García"), ok); assert.match(r.j.text, /Pedro García<\/b> ya no puede entrar/);
+  assert.strictEqual(await inv.comprobar(cmdMock, claveInv, "2026-12-01"), null);                  // ya no entra
+  r = await llamar(msg("quita a Nadie"), ok); assert.match(r.j.text, /No encuentro a «Nadie»/);
+  r = await llamar(msg("ordenes"), ok); assert.match(r.j.text, /invita a Pedro/);
+  assert.ok(typeof terreno === "function");
 
   // ---- plazos y seguros (lee data/plazos.json de la web) ----
   const PL = { plazos: [

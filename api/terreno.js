@@ -16,6 +16,8 @@
    Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
 const crypto = require("crypto");
 const T = require("./_terreno");
+const INV = require("./_invitados");
+const { hoyMadrid } = require("./_almacen");
 
 const SIGPAC = "https://sigpac-hubcloud.es/servicioconsultassigpac/query";
 const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
@@ -77,9 +79,12 @@ const COBERTURAS = [["Elevacion4258_5", "MDT05 (IGN, 5 m, LiDAR PNOA)"], ["Eleva
 const FORMATOS = ["application/asc", "ArcGrid", "GEOTIFFINT16"];   // comprobado 29-11-2026: asc da decímetros; INT16 solo metros enteros
 let formatoBueno = null;                              // se recuerda mientras la función siga caliente
 
-/* Claves de invitado: SOLO abren esta herramienta (nunca el panel ni el Estudio). Aquí va la huella scrypt, no la clave:
-   la clave (≈79 bits al azar) no está en el repositorio. Para cortar todos los accesos de invitados sin tocar código:
-   variable TERRENO_SIN_INVITADOS=1 en Vercel (y volver a desplegar). Para quitar uno: borrar su línea. */
+/* Claves de invitado: SOLO abren esta herramienta (nunca el panel ni el Estudio).
+   - Las normales las crea y las quita el dueño desde Telegram («invita a Pedro», «quita a Pedro», «invitados»):
+     viven en el almacén (api/_invitados.js), solo con su huella scrypt.
+   - Esta lista fija es la primera que se dio a mano (huella scrypt, no la clave; la clave no está en el repositorio).
+   Para cortar TODOS los accesos de invitados sin tocar código: variable TERRENO_SIN_INVITADOS=1 en Vercel (y volver
+   a desplegar). */
 const INVITADOS = [
   { nombre: "amigo-1", sal: "639cfd4c05f75e4e22ff9601aa9892ea", huella: "48b90751bccb3c177a4b801ecafea27c696a57848408ebd865060d86b879ce8a" },
 ];
@@ -89,11 +94,15 @@ function igual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-/** "dueño" (PANEL_CLAVE), "invitado" (clave de INVITADOS) o null. */
-function quienEs(dada, invitados = INVITADOS) {
+/** "dueño" (PANEL_CLAVE), "invitado" (clave de Telegram o de INVITADOS) o null. */
+async function quienEs(dada, invitados = INVITADOS, cmd = INV.cmdUpstash()) {
   const clave = process.env.PANEL_CLAVE || "";
   if (clave.length >= 12 && igual(dada, clave)) return "dueño";
   if (process.env.TERRENO_SIN_INVITADOS === "1" || !/^[a-z0-9-]{12,40}$/.test(dada)) return null;
+  if (INV.RE_CLAVE.test(dada)) {
+    try { return (await INV.comprobar(cmd, dada, hoyMadrid())) ? "invitado" : null; }
+    catch { return null; }                              // almacén caído: mejor no dejar pasar
+  }
   for (const inv of invitados) {
     const h = crypto.scryptSync(dada, Buffer.from(inv.sal, "hex"), 32, { N: 16384, r: 8, p: 1 });
     if (igual(h.toString("hex"), inv.huella)) return "invitado";
@@ -161,7 +170,7 @@ async function manejador(req, res) {
   res.setHeader("X-Robots-Tag", "noindex");
   if (req.method !== "GET") return res.status(405).json({ error: "solo GET" });
   const dada = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim().slice(0, 200);
-  const quien = quienEs(dada, module.exports._invitados || INVITADOS);
+  const quien = await quienEs(dada, module.exports._invitados || INVITADOS);
   if (!quien) {
     if ((process.env.PANEL_CLAVE || "").length < 12 && !dada) return res.status(503).json({ error: "Falta la variable PANEL_CLAVE en Vercel" });
     await new Promise(r => setTimeout(r, 600));
