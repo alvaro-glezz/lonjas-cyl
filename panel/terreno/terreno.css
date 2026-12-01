@@ -177,3 +177,4 @@ input[type=range]{width:100%;accent-color:var(--pino-medio)}
 .t-as-nota{margin:0;padding:0 10px 8px;font-size:11px;opacity:.7}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{.t-as-boton,.t-asistente{display:none!important}}
+.t-as-ayuda{font-style:italic}

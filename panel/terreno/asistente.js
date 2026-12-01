@@ -12,41 +12,116 @@ const sinAcentos = t => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "")
 const NOSE = "nose";
 const num = (v, d = 0) => (Number.isFinite(v) ? v.toFixed(d).replace(".", ",") : "—");
 const miles = v => Math.round(v).toLocaleString("es-ES");
+const valor = (f, r, ctx) => (typeof f === "function" ? f(r, ctx) : f);
+const ETIQUETA = { cultivo: "Cultivo", prioridad: "Prioridad", sistema: "Riego", estado: "Instalación", origen: "Agua", profundidad: "Pozo", energia: "Energía",
+  caudal: "Caudal", presion: "Presión", material: "Tubería", suelo: "Tierra", horas: "Horas al día" };
 
 /** Contexto que da la página: ha de la parcela y cultivos disponibles { clave: nombre }. */
 export const LENOSOS = ["vina"];
 
 export const PREGUNTAS = [
-  { id: "cultivo", texto: "¿Qué vas a sembrar en esta parcela?", tipo: "opciones",
+  { id: "cultivo", ayuda: "Cada cultivo gasta distinta agua según la fase (coeficiente Kc de la FAO) y aguanta distinto la sequía.", texto: "¿Qué vas a sembrar en esta parcela?", tipo: "opciones",
     opciones: ctx => Object.entries(ctx.cultivos).map(([valor, etiqueta]) => ({ valor, etiqueta })) },
-  { id: "prioridad", texto: "¿Qué es lo que más te importa?", tipo: "opciones", opciones: () => [
+  { id: "prioridad", ayuda: "Sirve para recomendarte sistema, estrategia de riego y para ordenar la comparación entre sistemas.", texto: "¿Qué es lo que más te importa?", tipo: "opciones", opciones: () => [
     { valor: "agua", etiqueta: "Gastar menos agua" }, { valor: "inversion", etiqueta: "Gastar poco en la instalación" },
     { valor: "trabajo", etiqueta: "Trabajar menos" }, { valor: "cosecha", etiqueta: "Sacar la máxima cosecha" }] },
-  { id: "sistema", texto: "¿Qué riego tienes o quieres poner?", tipo: "opciones", nose: "No lo sé: recomiéndame", opciones: () => [
+  { id: "sistema", ayuda: "Cambia todo: presiones, tuberías, eficiencia (aspersión ≈ 80 %, pivot ≈ 85 %, goteo ≈ 90 %), coste y trabajo.", texto: "¿Qué riego tienes o quieres poner?", tipo: "opciones", nose: "No lo sé: recomiéndame", opciones: () => [
     { valor: "aspersion", etiqueta: "Aspersión" }, { valor: "goteo", etiqueta: "Goteo" }, { valor: "pivot", etiqueta: "Pivot" }] },
-  { id: "estado", texto: "¿Es una instalación que ya tienes o una nueva?", tipo: "opciones", opciones: () => [
+  { id: "estado", ayuda: "Si ya la tienes, al final te propongo medirla en campo para que el simulador se ajuste a tu instalación real.", texto: "¿Es una instalación que ya tienes o una nueva?", tipo: "opciones", opciones: () => [
     { valor: "nueva", etiqueta: "Nueva (la estoy pensando)" }, { valor: "existente", etiqueta: "Ya la tengo" }] },
-  { id: "origen", texto: "¿De dónde sale el agua?", tipo: "opciones", opciones: () => [
+  { id: "origen", ayuda: "Decide si hace falta bomba y cuánta altura tiene que vencer.", texto: "¿De dónde sale el agua?", tipo: "opciones", opciones: () => [
     { valor: "pozo", etiqueta: "Pozo o sondeo" }, { valor: "superficie", etiqueta: "Balsa, canal o río (con bomba)" },
     { valor: "comunidad", etiqueta: "Hidrante de la comunidad (ya viene con presión)" }] },
-  { id: "profundidad", texto: "¿A cuántos metros está el agua en el pozo cuando bombea?", tipo: "numero", min: 0, max: 300, unidad: "m", nose: "No lo sé", porDefecto: 30,
+  { id: "profundidad", ayuda: "Cada 10 m de profundidad suben el gasto de energía como un bar más de presión.", texto: "¿A cuántos metros está el agua en el pozo cuando bombea?", tipo: "numero", min: 0, max: 300, unidad: "m", nose: "No lo sé", porDefecto: 30,
     aplica: r => r.origen === "pozo", sugerencias: [10, 30, 60, 100] },
-  { id: "energia", texto: "¿Con qué mueves la bomba?", tipo: "opciones", nose: "No lo sé (los comparo)", aplica: r => r.origen !== "comunidad", opciones: () => [
+  { id: "energia", ayuda: "Electricidad y gasóleo tienen costes muy distintos; si no lo sabes, calculo los dos y los comparo.", texto: "¿Con qué mueves la bomba?", tipo: "opciones", nose: "No lo sé (los comparo)", aplica: r => r.origen !== "comunidad", opciones: () => [
     { valor: "electrico", etiqueta: "Electricidad de la red" }, { valor: "gasoleo", etiqueta: "Motor de gasóleo" }] },
-  { id: "caudal", texto: "¿Cuánta agua da la toma, en metros cúbicos por hora?", tipo: "numero", min: 1, max: 5000, unidad: "m³/h", nose: "No lo sé",
+  { id: "caudal", ayuda: "Con poco caudal hay que dividir la parcela en más sectores y regar más horas.", texto: "¿Cuánta agua da la toma, en metros cúbicos por hora?", tipo: "numero", min: 1, max: 5000, unidad: "m³/h", nose: "No lo sé",
     aplica: (r, ctx) => sistemaFinal(r, ctx) !== "pivot", porDefecto: (r, ctx) => Math.max(10, Math.round(ctx.ha * 3.6 / 5) * 5),
     sugerencias: (r, ctx) => [0.5, 1, 1.5].map(f => Math.max(10, Math.round(ctx.ha * 3.6 * f / 5) * 5)) },
-  { id: "presion", texto: r => (r.origen === "comunidad" ? "¿Qué presión tiene el hidrante, en bar?" : "¿Con qué presión quieres regar en la toma, en bar?"),
+  { id: "presion", ayuda: "Con poca presión los emisores echan poca agua y mal repartida; con mucha se gasta energía de más.", texto: r => (r.origen === "comunidad" ? "¿Qué presión tiene el hidrante, en bar?" : "¿Con qué presión quieres regar en la toma, en bar?"),
     tipo: "numero", min: 0.5, max: 10, unidad: "bar", nose: r => (r.origen === "comunidad" ? "No lo sé" : "La normal para mi sistema"), porDefecto: null,
     sugerencias: (r, ctx) => ({ aspersion: [3.5, 4.5, 5], goteo: [1.5, 2.5, 3], pivot: [1.5, 2, 3] }[sistemaFinal(r, ctx)]) },
-  { id: "material", texto: "¿Qué tubería general prefieres?", tipo: "opciones", aplica: (r, ctx) => sistemaFinal(r, ctx) !== "pivot", opciones: () => [
+  { id: "material", ayuda: "El PVC va enterrado y dura más; el aluminio es móvil y se reutiliza, pero pierde algo más de presión en los acoples.", texto: "¿Qué tubería general prefieres?", tipo: "opciones", aplica: (r, ctx) => sistemaFinal(r, ctx) !== "pivot", opciones: () => [
     { valor: "auto", etiqueta: "La que salga más barata a la larga" }, { valor: "pvc", etiqueta: "PVC enterrado" },
     { valor: "aluminio", etiqueta: "Aluminio de enganche rápido" }] },
-  { id: "suelo", texto: "¿Cómo es la tierra?", tipo: "opciones", nose: "No lo sé", opciones: () => [
+  { id: "suelo", ayuda: "La tierra decide cuánta agua guarda (cada cuánto regar) y cuánta acepta sin encharcarse.", texto: "¿Cómo es la tierra?", tipo: "opciones", nose: "No lo sé", opciones: () => [
     { valor: "arenoso", etiqueta: "Arenosa (suelta, se seca pronto)" }, { valor: "franco", etiqueta: "Franca (normal)" },
     { valor: "arcilloso", etiqueta: "Arcillosa (pesada, se encharca)" }] },
-  { id: "horas", texto: "¿Cuántas horas al día puedes regar?", tipo: "numero", min: 1, max: 24, unidad: "h", sugerencias: [24, 20, 16, 12], nose: "No lo sé", porDefecto: 20 },
+  { id: "horas", ayuda: "Con pocas horas al día puede no dar tiempo a reponer el agua en julio y bajar la cosecha.", texto: "¿Cuántas horas al día puedes regar?", tipo: "numero", min: 1, max: 24, unidad: "h", sugerencias: [24, 20, 16, 12], nose: "No lo sé", porDefecto: 20 },
 ];
+
+/** Respuesta típica de cada pregunta para el modo rápido (o «No lo sé» si la pregunta lo admite). */
+const TIPICO = { prioridad: "cosecha", estado: "nueva", origen: "pozo", material: "auto", sistema: NOSE };
+
+/** Completa lo que falte con valores típicos (modo rápido). Devuelve respuestas e ids rellenados. */
+export function completarConTipicos(r, ctx) {
+  let nuevo = { ...r }, p;
+  const rellenadas = [];
+  while ((p = siguiente(nuevo, ctx))) {
+    const v = p.id in TIPICO ? TIPICO[p.id] : valor(p.nose, nuevo, ctx) ? NOSE : null;
+    if (v == null) break;                                        // p. ej. el cultivo: no se puede suponer
+    nuevo = { ...nuevo, [p.id]: v }; rellenadas.push(p.id);
+  }
+  return { respuestas: nuevo, rellenadas };
+}
+
+/* Palabras que reconoce en una frase libre */
+const CULTIVOS_TXT = { maiz: ["maiz"], remolacha: ["remolacha"], patata: ["patata"], alfalfa: ["alfalfa"], trigo: ["trigo", "cereal", "cebada"],
+  girasol: ["girasol"], cebolla: ["cebolla"], vina: ["vina", "vinedo", "vid", "uva"] };
+const CLAVES = {
+  sistema: { aspersion: ["aspersion", "aspersor", "cobertura"], goteo: ["goteo", "gotero", "cinta", "localizado"], pivot: ["pivot", "pivote"] },
+  origen: { pozo: ["pozo", "sondeo"], superficie: ["balsa", "canal", "rio", "pantano", "acequia"], comunidad: ["comunidad", "hidrante"] },
+  energia: { gasoleo: ["gasoleo", "gasoil", "diesel", "motor de gasoleo"], electrico: ["electric", "luz", "red electrica", "trifasic"] },
+  prioridad: { agua: ["ahorrar agua", "poca agua", "menos agua", "falta agua", "escasez"], inversion: ["barato", "poco dinero", "invertir poco", "inversion", "gastar poco"],
+    trabajo: ["trabajar menos", "menos trabajo", "comodo", "sin trabajo", "poco trabajo"], cosecha: ["cosecha", "producir", "rendimiento", "producion", "produccion"] },
+  estado: { existente: ["ya tengo", "tengo instalad", "ya esta instalad", "existente", "la que tengo"], nueva: ["nueva", "nuevo", "quiero poner", "pensando", "montar"] },
+  material: { aluminio: ["aluminio"], pvc: ["pvc"] },
+  suelo: { arenoso: ["arenos", "suelta", "arena"], arcilloso: ["arcill", "pesada", "barro"], franco: ["franca", "franco"] },
+};
+
+/**
+ * Extrae todas las respuestas que pueda de una frase libre («maíz con pivot, pozo a 40 m, 25 l/s y gasóleo»).
+ * Devuelve { respuestas (solo lo reconocido), etiquetas [texto para confirmar] }.
+ */
+export function extraer(texto, ctx) {
+  const t = " " + sinAcentos(texto).replace(/[.,;:!¿?()]/g, m => (m === "," ? " , " : " ")) + " ";
+  const r = {}, etiquetas = [];
+  const hay = w => t.includes(w.length <= 4 ? ` ${w}` : w);
+  for (const [k, ws] of Object.entries(CULTIVOS_TXT)) if (ctx.cultivos[k] && ws.some(hay)) { r.cultivo = k; break; }
+  for (const [campo, grupos] of Object.entries(CLAVES)) for (const [v, ws] of Object.entries(grupos)) if (!(campo in r) && ws.some(hay)) r[campo] = v;
+  // números con unidad (admite coma decimal y punto de miles)
+  const nums = [...sinAcentos(texto).replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2").matchAll(/(\d+(?:[.,]\d+)?)\s*(m3\/h|m³\/h|metros cubicos|l\/s|litros por segundo|bar|kg|atm|horas|hora|h\b|metros|m\b)/g)];
+  for (const [, n, u] of nums) {
+    const v = Number(n.replace(",", "."));
+    if (/m3|m³|cubicos/.test(u)) { if (v >= 1 && v <= 5000) r.caudal = v; }
+    else if (/l\/s|litros/.test(u)) { if (v * 3.6 >= 1 && v * 3.6 <= 5000) r.caudal = Math.round(v * 3.6 * 10) / 10; }
+    else if (/bar|kg|atm/.test(u)) { if (v >= 0.5 && v <= 10) r.presion = v; }
+    else if (/^h/.test(u)) { if (v >= 1 && v <= 24) r.horas = v; }
+    else if (v >= 0 && v <= 300 && /pozo|sondeo|profund|nivel|agua a|agua esta|agua sale|bombea/.test(t)) r.profundidad = v;
+  }
+  if (r.profundidad != null && !r.origen) r.origen = "pozo";
+  for (const [id, v] of Object.entries(r)) {
+    const p = PREGUNTAS.find(q => q.id === id);
+    const txt = p.tipo === "numero" ? `${num(v, v % 1 ? 1 : 0)} ${p.unidad}` : id === "cultivo" ? ctx.cultivos[v] : (p.opciones(ctx).find(o => o.valor === v) || {}).etiqueta;
+    etiquetas.push(`${ETIQUETA[id]}: ${txt}`);
+  }
+  return { respuestas: r, etiquetas };
+}
+
+/**
+ * Ordena los sistemas comparados según la prioridad. resultados: [{ sistema, volumen, porHa, inversionHa, merma, horasHa }].
+ * Devuelve la lista ordenada (mejor primero) con el motivo.
+ */
+export function ordenarComparacion(resultados, prioridad) {
+  const crit = {
+    agua: [x => x.volumen, "menos agua"], inversion: [x => x.inversionHa, "menos inversión"], trabajo: [x => x.horasHa, "menos trabajo"],
+    cosecha: [x => x.merma, "menos merma de cosecha"],
+  }[prioridad] || [x => x.porHa, "menor coste"];
+  const validos = resultados.filter(x => x && Number.isFinite(x.porHa));
+  const orden = [...validos].sort((a, b) => (crit[0](a) - crit[0](b)) || (a.porHa - b.porHa));
+  return { orden, criterio: crit[1] };
+}
 
 /** Sistema que se usará: el elegido o el recomendado. */
 export function sistemaFinal(r, ctx) {
@@ -65,7 +140,6 @@ export function recomendarSistema(r, ctx) {
   return { sistema: "aspersion", porque: "la cobertura de aspersión sirve para casi todos los cultivos extensivos y para parcelas de cualquier forma" };
 }
 
-const valor = (f, r, ctx) => (typeof f === "function" ? f(r, ctx) : f);
 
 /** Pregunta siguiente (la primera que aplica y no está contestada) o null si ya están todas. */
 export function siguiente(r, ctx) {
@@ -78,7 +152,7 @@ export function presentar(p, r, ctx) {
   const nose = valor(p.nose, r, ctx);
   if (nose) opciones.push({ valor: NOSE, etiqueta: nose });
   const numero = PREGUNTAS.filter(q => !q.aplica || q.aplica(r, ctx)).indexOf(p) + 1, total = PREGUNTAS.filter(q => !q.aplica || q.aplica(r, ctx)).length;
-  return { id: p.id, texto: valor(p.texto, r, ctx), opciones, libre: p.tipo === "numero", unidad: p.unidad, numero, total };
+  return { id: p.id, texto: valor(p.texto, r, ctx), opciones, libre: p.tipo === "numero", unidad: p.unidad, numero, total, ayuda: p.ayuda };
 }
 
 /**
