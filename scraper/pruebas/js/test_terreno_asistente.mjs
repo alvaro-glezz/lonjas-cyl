@@ -117,4 +117,62 @@ function conversar(guion, c = ctx()) {
   for (const x of [...c.mensajes, ...c.recomendaciones, ...bien.mensajes]) assert.ok(!/NaN|undefined|Infinity/.test(x), x);
 }
 
+/* Frases libres: varias respuestas a la vez */
+{
+  const c = ctx(20), x = t => AS.extraer(t, c).respuestas;
+  assert.deepStrictEqual(x("Maíz con pivot, pozo a 40 m, 25 l/s y gasóleo"), { cultivo: "maiz", sistema: "pivot", origen: "pozo", energia: "gasoleo", profundidad: 40, caudal: 90 });
+  assert.deepStrictEqual(x("quiero ahorrar agua en mi viñedo, tengo hidrante de la comunidad a 3,5 bar"), { cultivo: "vina", origen: "comunidad", prioridad: "agua", presion: 3.5 });
+  const p = x("patatas, tierra arenosa, regar 16 horas, 1.200 m3/h, ya tengo aspersión con aluminio");
+  assert.deepStrictEqual([p.cultivo, p.suelo, p.horas, p.caudal, p.estado, p.sistema, p.material], ["patata", "arenoso", 16, 1200, "existente", "aspersion", "aluminio"]);
+  assert.strictEqual(x("el agua está a 60 metros").profundidad, 60);
+  assert.strictEqual(x("el agua está a 60 metros").origen, "pozo", "si habla de profundidad, es un pozo");
+  // sin contexto o fuera de rango: no inventa
+  assert.deepStrictEqual(x("no sé"), {}); assert.deepStrictEqual(x("45 metros"), {}, "metros sin hablar de pozo");
+  assert.deepStrictEqual(x("regar 30 horas"), {}, "horas imposibles"); assert.deepStrictEqual(x("40 bar"), {}, "presión imposible");
+  assert.deepStrictEqual(x("la normal para mi sistema"), {}, "«normal» no es la tierra");
+  assert.deepStrictEqual(x("viento fuerte"), {}, "«fuerte» no es arcilloso");
+  assert.strictEqual(x("mi pozo es nuevo").origen, "pozo");
+  // etiquetas legibles para confirmar
+  const e = AS.extraer("maíz, 20 h al día", c);
+  assert.deepStrictEqual(e.etiquetas, ["Cultivo: Maíz grano", "Horas al día: 20 h"]);
+  // una frase que contesta todo deja el diálogo listo para confirmar
+  const r = x("maíz, máxima cosecha, pivot, nueva, pozo a 40 m, gasóleo, 2 bar, tierra franca, 22 horas");
+  assert.strictEqual(r.prioridad, "cosecha"); assert.strictEqual(r.estado, "nueva");
+  assert.strictEqual(AS.siguiente(r, c), null, "nada más que preguntar");
+}
+
+/* Modo rápido */
+{
+  const c = ctx(20), { respuestas, rellenadas } = AS.completarConTipicos({ cultivo: "maiz" }, c);
+  assert.strictEqual(AS.siguiente(respuestas, c), null, "no queda nada");
+  assert.ok(rellenadas.length >= 6 && !rellenadas.includes("cultivo"));
+  const cfg = AS.configuracion(respuestas, c);
+  assert.ok(cfg.campos["rg-tipo"] && cfg.pasos.includes("riego"));
+  assert.strictEqual(AS.completarConTipicos({}, c).rellenadas.length, 0, "el cultivo no se supone");
+  // respeta lo ya contestado
+  assert.strictEqual(AS.completarConTipicos({ cultivo: "maiz", origen: "comunidad" }, c).respuestas.origen, "comunidad");
+}
+
+/* Ayudas: todas las preguntas explican por qué se hacen */
+for (const p of AS.PREGUNTAS) assert.ok(p.ayuda && p.ayuda.length > 30, `ayuda de ${p.id}`);
+assert.ok(AS.presentar(AS.PREGUNTAS[0], {}, ctx()).ayuda);
+
+/* Comparación ordenada por la prioridad */
+{
+  const f = [
+    { sistema: "aspersion", volumen: 6000, porHa: 900, inversionHa: 3500, merma: 0.02, horasHa: 5 },
+    { sistema: "goteo", volumen: 4800, porHa: 1300, inversionHa: 4500, merma: 0.00, horasHa: 8 },
+    { sistema: "pivot", volumen: 5500, porHa: 800, inversionHa: 2600, merma: 0.03, horasHa: 2 },
+  ];
+  const o = p => AS.ordenarComparacion(f, p).orden.map(x => x.sistema);
+  assert.deepStrictEqual(o("agua"), ["goteo", "pivot", "aspersion"]);
+  assert.deepStrictEqual(o("inversion"), ["pivot", "aspersion", "goteo"]);
+  assert.deepStrictEqual(o("trabajo"), ["pivot", "aspersion", "goteo"]);
+  assert.deepStrictEqual(o("cosecha"), ["goteo", "aspersion", "pivot"]);
+  assert.deepStrictEqual(o(undefined), ["pivot", "aspersion", "goteo"], "sin prioridad: menor coste");
+  assert.strictEqual(AS.ordenarComparacion([...f, { sistema: "x", porHa: NaN }], "agua").orden.length, 3, "descarta los que no se calcularon");
+  // empate en el criterio: decide el coste
+  assert.deepStrictEqual(AS.ordenarComparacion([{ ...f[0], merma: 0 }, f[1]], "cosecha").orden[0].sistema, "aspersion");
+}
+
 console.log("asistente: OK");

@@ -802,12 +802,21 @@ function supTurno() {
 
 /** Estado del asistente: respuestas, orden en que se dieron y si espera la parcela o la confirmación. */
 const ASI = { r: {}, orden: [], fase: "inicio", ocupado: false };
+const NOMBRE_SISTEMA = { aspersion: "aspersión", goteo: "goteo", pivot: "pivot" };
 
 const ctxAsistente = () => ({
   ha: E.anillo ? G.area(E.anillo) / 1e4 : 0,
   cultivos: Object.fromEntries(Object.entries(BL.CULTIVOS).map(([k, c]) => [k, c.nombre])),
   deficitario: Object.keys(BL.CULTIVOS).filter(k => BL.CULTIVOS[k].rdc && BL.CULTIVOS[k].rdc.some(f => f < 1)),
 });
+
+/* Respuestas recordadas por parcela, en este navegador */
+const claveAsistente = () => (E.anillo ? `terreno-asistente:${EN.idParcela(E.anillo)}` : null);
+function asGuardar() { const k = claveAsistente(); if (!k) return; try { localStorage.setItem(k, JSON.stringify({ r: ASI.r, orden: ASI.orden })); } catch { /* sin almacenamiento */ } }
+function asRecordadas() {
+  const k = claveAsistente(); if (!k) return null;
+  try { const g = JSON.parse(localStorage.getItem(k) || "null"); return g && g.r && typeof g.r === "object" && Object.keys(g.r).length ? g : null; } catch { return null; }
+}
 
 /** Añade un mensaje (siempre como texto, nunca como HTML). */
 function asDecir(texto, quien = "bot") {
@@ -820,7 +829,7 @@ function asDecir(texto, quien = "bot") {
 function asOpciones(lista) {
   $("as-opciones").replaceChildren(...lista.map(o => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = o.principal ? "" : "sec"; b.textContent = o.etiqueta;
+    b.type = "button"; b.className = o.principal ? "" : o.ayuda ? "sec t-as-ayuda" : "sec"; b.textContent = o.etiqueta;
     b.addEventListener("click", () => o.accion ? o.accion() : asResponder(o.valor, o.etiqueta));
     return b;
   }));
@@ -829,14 +838,30 @@ function asOpciones(lista) {
 function asAbrir() {
   $("asistente").hidden = false; $("as-abrir").hidden = true; $("as-abrir").setAttribute("aria-expanded", "true");
   if (!$("as-msjs").children.length) {
-    asDecir("¡Hola! Te hago unas preguntas cortas y dejo el simulador preparado para tu caso: riego, agua de la campaña, bombeo y costes. Si no sabes algo, pulsa «No lo sé» y pongo un valor razonable.");
-    asContinuar();
+    asDecir("¡Hola! Dejo el simulador preparado para tu caso: riego, agua de la campaña, bombeo y costes.\nPuedes contármelo en una frase (por ejemplo: «maíz con pivot, pozo a 40 m y gasóleo») o ir respondiendo. Si no sabes algo, pulsa «No lo sé».");
+    if (E.analisis) asParcelaLista(); else asContinuar();
   } else if (ASI.fase === "parcela" && E.analisis) {                          // eligió la parcela con el asistente cerrado (móvil)
-    asDecir(`Parcela lista: ${fmt(G.area(E.anillo) / 1e4, 2)} ha.`); asContinuar();
+    asParcelaLista();
   }
   $("as-texto").focus();
 }
 function asCerrar() { $("asistente").hidden = true; $("as-abrir").hidden = false; $("as-abrir").setAttribute("aria-expanded", "false"); $("as-abrir").focus(); }
+
+/** Parcela elegida: si hay respuestas de otra vez para esta parcela, se ofrecen. */
+function asParcelaLista() {
+  asDecir(`Parcela lista: ${fmt(G.area(E.anillo) / 1e4, 2)} ha.`);
+  const g = asRecordadas();
+  if (g && !Object.keys(ASI.r).length) {
+    ASI.fase = "recordar";
+    asDecir(`La última vez me contaste ${Object.keys(g.r).length} cosas sobre esta parcela. ¿Las uso?`);
+    asOpciones([
+      { etiqueta: "Sí, usa mis respuestas", principal: true, accion: () => { ASI.r = { ...g.r }; ASI.orden = [...(g.orden || Object.keys(g.r))]; asDecir("Sí, usa mis respuestas", "yo"); asContinuar(); } },
+      { etiqueta: "Empezar de cero", accion: () => { asDecir("Empezar de cero", "yo"); asContinuar(); } },
+    ]);
+    return;
+  }
+  asContinuar();
+}
 
 /** Siguiente paso del diálogo: pedir la parcela, la siguiente pregunta o la confirmación. */
 function asContinuar() {
@@ -852,85 +877,162 @@ function asContinuar() {
     const v = AS.presentar(p, ASI.r, ctx);
     $("as-paso").textContent = `${v.numero} de ${v.total}`;
     asDecir(v.texto);
-    asOpciones(v.opciones);
-    $("as-texto").placeholder = v.libre ? `Escribe un número (${v.unidad}) o elige arriba` : "Escribe o elige arriba";
+    const extra = [];
+    if (v.ayuda) extra.push({ etiqueta: "¿Por qué lo preguntas?", ayuda: true, accion: () => asDecir(v.ayuda) });
+    // modo rápido: con el cultivo ya dicho y varias preguntas por delante
+    if (ASI.r.cultivo && v.total - v.numero >= 2) extra.push({ etiqueta: "Usa valores típicos para el resto", ayuda: true, accion: asRapido });
+    asOpciones([...v.opciones, ...extra]);
+    $("as-texto").placeholder = v.libre ? `Escribe un número (${v.unidad}) o una frase` : "Escribe una respuesta o una frase";
     return;
   }
   ASI.fase = "confirmar"; $("as-paso").textContent = "listo";
   const cfg = AS.configuracion(ASI.r, ctx);
-  asDecir("Esto es lo que me has dicho:\n• " + AS.resumen(ASI.r, ctx).join("\n• "));
-  for (const n of cfg.notas) if (!n.startsWith("Te propongo")) asDecir(n);     // la recomendación ya se dio al contestar
+  asDecir("Esto es lo que tengo:\n• " + AS.resumen(ASI.r, ctx).join("\n• "));
+  for (const n of cfg.notas) if (!n.startsWith("Te propongo") || ASI.rapido) asDecir(n);
   asDecir("¿Lo calculo?");
-  asOpciones([{ etiqueta: "Sí, calcúlalo", principal: true, accion: asCalcular }, { etiqueta: "Cambiar la última respuesta", accion: asAtras }, { etiqueta: "Empezar de nuevo", accion: asReiniciar }]);
+  asOpciones([{ etiqueta: "Sí, calcúlalo", principal: true, accion: () => asCalcular() },
+    { etiqueta: "Compara los tres sistemas", accion: () => asComparar() },
+    { etiqueta: "Cambiar la última respuesta", accion: asAtras }, { etiqueta: "Empezar de nuevo", accion: asReiniciar }]);
 }
 
-/** El usuario responde (botón o texto). */
+/** Modo rápido: rellena lo que falte con valores típicos y pasa a confirmar. */
+function asRapido() {
+  if (ASI.ocupado) return;
+  const { respuestas, rellenadas } = AS.completarConTipicos(ASI.r, ctxAsistente());
+  asDecir("Usa valores típicos para el resto", "yo");
+  ASI.r = respuestas; ASI.orden.push(...rellenadas); ASI.rapido = true; asGuardar();
+  asDecir("Hecho: he puesto valores típicos de Castilla y León en lo que faltaba. Puedes cambiar cualquiera con «Atrás» o en la página.");
+  asContinuar();
+}
+
+/** El usuario responde (botón o texto). El texto libre puede traer varias respuestas a la vez. */
 function asResponder(entrada, etiqueta) {
   if (ASI.ocupado) return;
   if (ASI.fase === "confirmar") {
     const t = String(entrada).toLowerCase();
     if (/^(s[ií]|vale|ok|calcula)/.test(t)) { asCalcular(String(entrada)); return; }
-    asDecir(etiqueta || String(entrada), "yo"); asDecir("Pulsa «Sí, calcúlalo», «Cambiar la última respuesta» o «Empezar de nuevo».", "error"); return;
+    if (/compar/.test(t)) { asComparar(String(entrada)); return; }
   }
+  const ctx = ctxAsistente();
+  // texto escrito: busca todas las respuestas que traiga la frase
+  if (etiqueta === undefined && ASI.fase !== "parcela") {
+    const ext = AS.extraer(entrada, ctx), nuevas = Object.keys(ext.respuestas);
+    if (nuevas.length) {
+      asDecir(String(entrada), "yo");
+      ASI.r = { ...ASI.r, ...ext.respuestas };
+      for (const id of nuevas) if (!ASI.orden.includes(id)) ASI.orden.push(id);
+      asGuardar();
+      asDecir(`Entendido: ${ext.etiquetas.join(" · ")}.`);
+      asContinuar();
+      return;
+    }
+  }
+  if (ASI.fase === "confirmar") { asDecir(etiqueta || String(entrada), "yo"); asDecir("Pulsa «Sí, calcúlalo», «Compara los tres sistemas», «Cambiar la última respuesta» o «Empezar de nuevo».", "error"); return; }
   if (ASI.fase !== "pregunta" || !ASI.pregunta) return;
-  const res = AS.responder(ASI.r, ASI.pregunta, entrada, ctxAsistente());
+  const res = AS.responder(ASI.r, ASI.pregunta, entrada, ctx);
   asDecir(etiqueta || String(entrada), "yo");
   if (!res.ok) { asDecir(res.error, "error"); return; }
-  ASI.r = res.respuestas; ASI.orden.push(ASI.pregunta.id);
+  ASI.r = res.respuestas; ASI.orden.push(ASI.pregunta.id); asGuardar();
   if (ASI.pregunta.id === "sistema" && ASI.r.sistema === "nose") {
-    const rec = AS.recomendarSistema(ASI.r, ctxAsistente());
-    asDecir(`Te recomiendo ${({ aspersion: "aspersión", goteo: "goteo", pivot: "pivot" })[rec.sistema]}: ${rec.porque}.`);
+    const rec = AS.recomendarSistema(ASI.r, ctx);
+    asDecir(`Te recomiendo ${NOMBRE_SISTEMA[rec.sistema]}: ${rec.porque}. Al final puedo comparar los tres.`);
   }
   asContinuar();
 }
 function asAtras() {
   if (ASI.ocupado || !ASI.orden.length) return;
   ({ respuestas: ASI.r, orden: ASI.orden } = AS.deshacer(ASI.r, ASI.orden));
+  asGuardar();
   asDecir("Vale, cambiamos la última respuesta.");
   asContinuar();
 }
 function asReiniciar() {
   if (ASI.ocupado) return;
-  ASI.r = {}; ASI.orden = []; $("as-msjs").replaceChildren();
-  asDecir("Empezamos de nuevo.");
+  ASI.r = {}; ASI.orden = []; ASI.rapido = false; asGuardar(); $("as-msjs").replaceChildren();
+  asDecir("Empezamos de nuevo. Cuéntamelo en una frase o ve respondiendo.");
   asContinuar();
 }
 
 /** Cuando el usuario elige parcela con el asistente esperando, se sigue con las preguntas. */
 function asistenteParcela() {
-  if (ASI.fase === "parcela" && !$("asistente").hidden) { asDecir(`Parcela lista: ${fmt(G.area(E.anillo) / 1e4, 2)} ha.`); asContinuar(); }
+  if (ASI.fase === "parcela" && !$("asistente").hidden) asParcelaLista();
 }
 
-/** Pone los campos, calcula riego, balance, bombeo y economía, y explica el resultado. */
+/** Pone los campos y calcula riego, balance, bombeo y economía para un sistema. Devuelve los datos o un error. */
+async function asEjecutar(sistema, avisar) {
+  const ctx = ctxAsistente(), cfg = AS.configuracion({ ...ASI.r, sistema }, ctx);
+  const poner = (id, v) => { const el = $(id); if (!el) return; el.value = String(v); el.dispatchEvent(new Event("change")); };
+  poner("rg-tipo", cfg.sistema);                                            // pone sus valores por defecto (y ajusta el pivot)
+  for (const [id, v] of Object.entries(cfg.campos)) if (id !== "rg-tipo") poner(id, v);
+  if (avisar) asDecir(`Simulando ${NOMBRE_SISTEMA[cfg.sistema]}…`);
+  await simularRiego();
+  if (!E.riego) return { error: `no he podido simular ${NOMBRE_SISTEMA[cfg.sistema]}: ${$("error").textContent || "revisa los datos"}` };
+  await calcularBalance();
+  if (!E.balance) return { error: `el balance no ha salido: ${$("error").textContent}` };
+  if (cfg.bombea) await calcularBombeo();
+  await calcularEconomia();
+  const t = E.balance.res.totales, m = E.riego.metricas, bm = E.bombeo, ha = E.balance.inst.superficie;
+  return { cfg, t, m, bm, ha, eco: E.ultimaEconomia || null,
+    fila: { sistema: cfg.sistema, volumen: t.volumen / Math.max(ha, 0.01), porHa: E.ultimaEconomia ? E.ultimaEconomia.porHa : NaN,
+      inversionHa: E.ultimaEconomia ? E.ultimaEconomia.inversionHa : NaN, merma: t.mermaFases ?? t.mermaRendimiento ?? 0,
+      horasHa: EC.SISTEMAS[cfg.sistema === "goteo" && E.riego.cfg.gotero.cinta ? "cinta" : cfg.sistema].horas,
+      uniformidad: cfg.sistema === "goteo" ? m.ue : m.cu } };
+}
+
+/** Explica un resultado y deja los siguientes pasos. */
+function asExplicar(d) {
+  const c = AS.conclusiones(ASI.r, { sistema: E.riego.tipo, m: d.m, t: d.t, ha: d.ha, L: E.riego.L, cultivo: BL.CULTIVOS[ASI.r.cultivo].nombre,
+    bombeo: d.bm ? { motor: d.bm.motor, electrico: d.bm.electrico, diesel: d.bm.diesel } : null, eco: d.eco });
+  asDecir("Hecho. En resumen:");
+  for (const x of c.mensajes) asDecir(x);
+  if (c.recomendaciones.length) { asDecir("Te recomiendo:"); for (const x of c.recomendaciones) asDecir(x, "rec"); }
+  asDecir("Tienes todos los detalles en la página; puedes cambiar cualquier dato a mano y volver a calcular.");
+  asOpciones([
+    { etiqueta: "Compara los tres sistemas", accion: () => asComparar() },
+    { etiqueta: "Ver el riego en el mapa", accion: () => { $("riego").scrollIntoView({ behavior: "smooth" }); } },
+    { etiqueta: "Sacar la memoria (PDF)", accion: memoria },
+    { etiqueta: "Empezar de nuevo", accion: asReiniciar },
+  ]);
+}
+
 async function asCalcular(eco = "Sí, calcúlalo") {
   if (ASI.ocupado) return;
   ASI.ocupado = true; asOpciones([]);
-  asDecir(typeof eco === "string" ? eco : "Sí, calcúlalo", "yo");
+  asDecir(eco, "yo");
   try {
-    const ctx = ctxAsistente(), cfg = AS.configuracion(ASI.r, ctx);
-    const poner = (id, v) => { const el = $(id); if (!el) return; el.value = String(v); el.dispatchEvent(new Event("change")); };
-    poner("rg-tipo", cfg.sistema);                                          // pone sus valores por defecto (y ajusta el pivot)
-    for (const [id, v] of Object.entries(cfg.campos)) if (id !== "rg-tipo") poner(id, v);
-    asDecir("Simulando el riego…");
-    await simularRiego();
-    if (!E.riego) { asDecir(`No he podido simular el riego: ${$("error").textContent || "revisa los datos"}. Cambia la respuesta que no cuadre con «Atrás».`, "error"); return; }
-    asDecir("Calculando el agua de la campaña…");
-    await calcularBalance();
-    if (!E.balance) { asDecir(`El balance no ha salido: ${$("error").textContent}`, "error"); return; }
-    if (cfg.bombea) { asDecir("Calculando el bombeo…"); await calcularBombeo(); }
-    await calcularEconomia();
-    const t = E.balance.res.totales, m = E.riego.metricas, bm = E.bombeo;
-    const c = AS.conclusiones(ASI.r, { sistema: E.riego.tipo, m, t, ha: E.balance.inst.superficie, L: E.riego.L, cultivo: BL.CULTIVOS[ASI.r.cultivo].nombre,
-      bombeo: bm ? { motor: bm.motor, electrico: bm.electrico, diesel: bm.diesel } : null, eco: E.ultimaEconomia || null });
-    asDecir("Hecho. En resumen:");
-    for (const x of c.mensajes) asDecir(x);
-    if (c.recomendaciones.length) { asDecir("Te recomiendo:"); for (const x of c.recomendaciones) asDecir(x, "rec"); }
-    asDecir("Tienes todos los detalles en la página; puedes cambiar cualquier dato a mano y volver a calcular.");
-    const otro = { aspersion: "goteo", goteo: "aspersion", pivot: "aspersion" }[E.riego.tipo];
+    const d = await asEjecutar(AS.sistemaFinal(ASI.r, ctxAsistente()), true);
+    if (d.error) { asDecir(`Lo siento, ${d.error}. Cambia la respuesta que no cuadre con «Atrás».`, "error"); asOpciones([{ etiqueta: "Cambiar la última respuesta", accion: asAtras }, { etiqueta: "Empezar de nuevo", accion: asReiniciar }]); return; }
+    asExplicar(d);
+  } catch (e) {
+    asDecir(`Algo ha fallado: ${e.message}`, "error");
+  } finally { ASI.ocupado = false; }
+}
+
+/** Calcula los tres sistemas con las mismas respuestas y los ordena según la prioridad del usuario. */
+async function asComparar(eco = "Compara los tres sistemas") {
+  if (ASI.ocupado) return;
+  ASI.ocupado = true; asOpciones([]);
+  asDecir(eco, "yo");
+  try {
+    const ctx = ctxAsistente(), sistemas = ["aspersion", "goteo", ...(ctx.ha >= 3 ? ["pivot"] : [])], filas = [], fallos = [];
+    if (ctx.ha < 3) asDecir("La parcela es pequeña para un pivot: comparo aspersión y goteo.");
+    for (const s of sistemas) {
+      asDecir(`Calculando ${NOMBRE_SISTEMA[s]}…`);
+      const d = await asEjecutar(s, false);
+      if (d.error) fallos.push(`${NOMBRE_SISTEMA[s]}: ${d.error}`); else filas.push(d.fila);
+    }
+    for (const f of fallos) asDecir(f, "error");
+    if (!filas.length) { asDecir("No he podido calcular ningún sistema.", "error"); return; }
+    const { orden, criterio } = AS.ordenarComparacion(filas, ASI.r.prioridad);
+    const n0 = v => fmt(v, 0);
+    asDecir(`Comparación (ordenada por ${criterio}, que es lo que más te importa):\n` + orden.map((x, i) =>
+      `${i + 1}. ${NOMBRE_SISTEMA[x.sistema]}: ${n0(x.volumen)} m³/ha · ${n0(x.porHa)} €/ha al año · inversión ${n0(x.inversionHa)} €/ha · ` +
+      `uniformidad ${n0(x.uniformidad)} % · merma ${n0(x.merma * 100)} %`).join("\n"));
+    const mejor = orden[0];
+    asDecir(`Para ti, el mejor es ${NOMBRE_SISTEMA[mejor.sistema]}.`, "rec");
     asOpciones([
-      { etiqueta: "Ver el riego en el mapa", accion: () => { $("riego").scrollIntoView({ behavior: "smooth" }); } },
-      { etiqueta: `Probar con ${({ aspersion: "aspersión", goteo: "goteo" })[otro]}`, accion: () => { ASI.r = { ...ASI.r, sistema: otro }; asCalcular(`Probar con ${({ aspersion: "aspersión", goteo: "goteo" })[otro]}`); } },
-      { etiqueta: "Sacar la memoria (PDF)", accion: memoria },
+      ...orden.map((x, i) => ({ etiqueta: `Quedarme con ${NOMBRE_SISTEMA[x.sistema]}`, principal: i === 0,
+        accion: () => { ASI.r = { ...ASI.r, sistema: x.sistema }; asGuardar(); asCalcular(`Quedarme con ${NOMBRE_SISTEMA[x.sistema]}`); } })),
       { etiqueta: "Empezar de nuevo", accion: asReiniciar },
     ]);
   } catch (e) {
