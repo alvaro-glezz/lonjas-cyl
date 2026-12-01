@@ -1,17 +1,17 @@
 {
- "fecha": "2026-12-01T11:38",
+ "fecha": "2026-12-01T15:50",
  "fuente": "Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de gasolineras)",
  "fuente_url": "https://geoportalgasolineras.es/geoportal-instalaciones/Inicio",
  "unidad": "€/l",
  "espana": {
-  "media": 1.582,
-  "min": 1.26,
-  "n": 2267
+  "media": 1.58,
+  "min": 1.249,
+  "n": 2266
  },
  "cyl": {
   "media": 1.543,
-  "min": 1.289,
-  "n": 165
+  "min": 1.269,
+  "n": 166
  },
  "provincias": [
   {
@@ -38,18 +38,6 @@
      "lon": -8.085083
     },
     {
-     "id": "665",
-     "nombre": "Galp",
-     "precio": 1.349,
-     "municipio": "Ortigueira",
-     "direccion": "Carretera Ac 862 Km. 41",
-     "localidad": "Ortigueira",
-     "cp": "15330",
-     "horario": "L-D: 24H",
-     "lat": 43.655528,
-     "lon": -7.911556
-    },
-    {
      "id": "9196",
      "nombre": "Hnos. López Guntín C.b.",
      "precio": 1.349,
@@ -60,6 +48,18 @@
      "horario": "L-D: 24H",
      "lat": 43.678056,
      "lon": -7.84675
+    },
+    {
+     "id": "665",
+     "nombre": "Galp",
+     "precio": 1.349,
+     "municipio": "Ortigueira",
+     "direccion": "Carretera Ac 862 Km. 41",
+     "localidad": "Ortigueira",
+     "cp": "15330",
+     "horario": "L-D: 24H",
+     "lat": 43.655528,
+     "lon": -7.911556
     }
    ]
   },
@@ -117,7 +117,7 @@
    "nombre": "Albacete",
    "cyl": false,
    "n": 40,
-   "media": 1.571,
+   "media": 1.568,
    "mediana": 1.595,
    "min": 1.299,
    "max": 1.809,
@@ -166,8 +166,8 @@
    "nombre": "Alicante",
    "cyl": false,
    "n": 52,
-   "media": 1.659,
-   "mediana": 1.654,
+   "media": 1.657,
+   "mediana": 1.647,
    "min": 1.509,
    "max": 1.749,
    "descartados": 0,
@@ -197,16 +197,16 @@
      "lon": -0.585333
     },
     {
-     "id": "1907",
-     "nombre": "Cooperativa Divina Aurora",
-     "precio": 1.589,
-     "municipio": "Beneixama",
-     "direccion": "Calle Dr. Silvestre,",
-     "localidad": "Beneixama",
-     "cp": "03460",
-     "horario": "L-D: 24H",
-     "lat": 38.701889,
-     "lon": -0.76775
+     "id": "9613",
+     "nombre": "Las Maromas",
+     "precio": 1.579,
+     "municipio": "Almoradí",
+     "direccion": "Avenida Comunidad Europea, 1",
+     "localidad": "Almoradi",
+     "cp": "03160",
+     "horario": "L-D: 06:30-22:30",
+     "lat": 38.099361,
+     "lon": -0.796528
     }
    ]
   },
@@ -215,10 +215,10 @@
    "nombre": "Almería",
    "cyl": false,
    "n": 66,
-   "media": 1.6,
+   "media": 1.597,
    "mediana": 1.589,
    "min": 1.299,
-   "max": 1.799,
+   "max": 1.769,
    "descartados": 1,
    "baratas": [
     {
@@ -234,21 +234,9 @@
      "lon": -2.800389
     },
     {
-     "id": "11569",
-     "nombre": "Repsol",
-     "precio": 1.39,
-     "municipio": "Chirivel",
-     "direccion": "Autovia A-92 Km. 385",
-     "localidad": "Chirivel",
-     "cp": "04825",
-     "horario": "L-D: 06:30-22:30",
-     "lat": 37.595778,
-     "lon": -2.281028
-    },
-    {
      "id": "10919",
      "nombre": "Anroroil",
-     "precio": 1.4,
+     "precio": 1.37,
      "municipio": "Vélez-Blanco",
      "direccion": "Carretera C-321, Pje.cañada de Navarro Km 000000 Km. 162",
      "localidad": "Velez-blanco",
@@ -256,6 +244,18 @@
      "horario": "L-S: 07:00-23:00",
      "lat": 37.678111,
      "lon": -2.090333
+    },
+    {
+     "id": "6705",
+     "nombre": "Topfuel",
+     "precio": 1.389,
+     "municipio": "Vélez-Blanco",
+     "direccion": "Carretera Velez Blanco Km. 26",
+     "localidad": "Topares",
+     "cp": "04839",
+     "horario": "L-D: 08:00-22:00",
+     "lat": 37.859639,
+     "lon": -2.22675
     }
    ]
   },
@@ -264,12 +264,24 @@
    "nombre": "Asturias",
    "cyl": false,
    "n": 60,
-   "media": 1.598,
+   "media": 1.597,
    "mediana": 1.62,
-   "min": 1.39,
+   "min": 1.389,
    "max": 1.709,
    "descartados": 0,
    "baratas": [
+    {
+     "id": "946",
+     "nombre": "Galp",
+     "precio": 1.389,
+     "municipio": "Nava",
+     "direccion": "Carretera N-634 Km. 375,1",
+     "localidad": "Nava",
+     "cp": "33520",
+     "horario": "L-S: 07:00-22:00; D: 07:00-15:00",
+     "lat": 43.358222,
+     "lon": -5.497333
+    },
     {
      "id": "10705",
      "nombre": "Estacion de Servicio Valle de Trubia S.l.",
@@ -293,18 +305,6 @@
      "horario": "L-D: 24H",
      "lat": 43.425917,
      "lon": -6.409306
-    },
-    {
-     "id": "10569",
-     "nombre": "Campoastur",
-     "precio": 1.409,
-     "municipio": "Cangas del Narcea",
-     "direccion": "PENLES LA REGLA DE PERANDONES (AS-15 CORNELLANA-PUERTO DE CERREDO km 63)",
-     "localidad": "Cangas del Narcea",
-     "cp": "33800",
-     "horario": "L-D: 24H",
-     "lat": 43.151556,
-     "lon": -6.57025
     }
    ]
   },
@@ -543,13 +543,25 @@
    "id": "06",
    "nombre": "Badajoz",
    "cyl": false,
-   "n": 79,
-   "media": 1.577,
-   "mediana": 1.59,
-   "min": 1.26,
+   "n": 81,
+   "media": 1.573,
+   "mediana": 1.57,
+   "min": 1.249,
    "max": 1.829,
-   "descartados": 5,
+   "descartados": 3,
    "baratas": [
+    {
+     "id": "14003",
+     "nombre": "Cepsa",
+     "precio": 1.249,
+     "municipio": "Usagre",
+     "direccion": "Carretera N-432 Km. 96,4",
+     "localidad": "Usagre",
+     "cp": "06290",
+     "horario": "L: 07:00-22:00",
+     "lat": 38.34525,
+     "lon": -6.172417
+    },
     {
      "id": "10037",
      "nombre": "Gasoleo B",
@@ -573,18 +585,6 @@
      "horario": "L-D: 24H",
      "lat": 38.731722,
      "lon": -5.223472
-    },
-    {
-     "id": "10258",
-     "nombre": "Coop. Perales",
-     "precio": 1.339,
-     "municipio": "Arroyo de San Serván",
-     "direccion": "C/ Encarnacion, S/n",
-     "localidad": "Arroyo de San Servan",
-     "cp": "06850",
-     "horario": "L-D: 24H",
-     "lat": 38.851639,
-     "lon": -6.454028
     }
    ]
   },
@@ -593,8 +593,8 @@
    "nombre": "Barcelona",
    "cyl": false,
    "n": 40,
-   "media": 1.582,
-   "mediana": 1.613,
+   "media": 1.579,
+   "mediana": 1.59,
    "min": 1.305,
    "max": 1.819,
    "descartados": 0,
@@ -691,16 +691,16 @@
    "nombre": "Burgos",
    "cyl": true,
    "n": 30,
-   "media": 1.507,
+   "media": 1.506,
    "mediana": 1.526,
-   "min": 1.289,
+   "min": 1.269,
    "max": 1.729,
    "descartados": 0,
    "baratas": [
     {
      "id": "5037",
      "nombre": "Galp",
-     "precio": 1.289,
+     "precio": 1.269,
      "municipio": "Miranda de Ebro",
      "direccion": "Ctra. de Logroño, 70",
      "localidad": "Miranda de Ebro",
@@ -738,7 +738,7 @@
     {
      "id": "5037",
      "nombre": "Galp",
-     "precio": 1.289,
+     "precio": 1.269,
      "municipio": "Miranda de Ebro",
      "direccion": "Ctra. de Logroño, 70",
      "localidad": "Miranda de Ebro",
@@ -868,6 +868,18 @@
      "lon": -3.928167
     },
     {
+     "id": "5043",
+     "nombre": "Galp",
+     "precio": 1.489,
+     "municipio": "Valle de Losa",
+     "direccion": "Carretera Bu-550 Km. 27",
+     "localidad": "Quincoces de Yuso",
+     "cp": "09510",
+     "horario": "L-D: 07:00-21:00",
+     "lat": 42.978611,
+     "lon": -3.222722
+    },
+    {
      "id": "9284",
      "nombre": "E.s. Basurto, S.l.",
      "precio": 1.49,
@@ -890,18 +902,6 @@
      "horario": "L-D: 07:00-22:00",
      "lat": 42.417333,
      "lon": -3.207111
-    },
-    {
-     "id": "5043",
-     "nombre": "Galp",
-     "precio": 1.519,
-     "municipio": "Valle de Losa",
-     "direccion": "Carretera Bu-550 Km. 27",
-     "localidad": "Quincoces de Yuso",
-     "cp": "09510",
-     "horario": "L-D: 07:00-21:00",
-     "lat": 42.978611,
-     "lon": -3.222722
     },
     {
      "id": "4737",
@@ -1101,9 +1101,9 @@
    "id": "10",
    "nombre": "Cáceres",
    "cyl": false,
-   "n": 50,
-   "media": 1.593,
-   "mediana": 1.614,
+   "n": 49,
+   "media": 1.591,
+   "mediana": 1.609,
    "min": 1.349,
    "max": 1.789,
    "descartados": 0,
@@ -1200,7 +1200,7 @@
    "nombre": "Cantabria",
    "cyl": false,
    "n": 30,
-   "media": 1.635,
+   "media": 1.632,
    "mediana": 1.652,
    "min": 1.48,
    "max": 1.799,
@@ -1219,6 +1219,18 @@
      "lon": -3.461944
     },
     {
+     "id": "1016",
+     "nombre": "Estacion de Servicio Liebana S.l",
+     "precio": 1.499,
+     "municipio": "Cillorigo de Liébana",
+     "direccion": "CN-621 km 150",
+     "localidad": "Ojedo",
+     "cp": "39585",
+     "horario": "L-D: 07:00-22:00",
+     "lat": 43.167083,
+     "lon": -4.606194
+    },
+    {
      "id": "996",
      "nombre": "Repsol",
      "precio": 1.51,
@@ -1229,18 +1241,6 @@
      "horario": "L: 07:00-22:00",
      "lat": 43.456778,
      "lon": -3.709361
-    },
-    {
-     "id": "1008",
-     "nombre": "Meroil",
-     "precio": 1.52,
-     "municipio": "Torrelavega",
-     "direccion": "Avenida Solvay, 85",
-     "localidad": "Torrelavega",
-     "cp": "39300",
-     "horario": "L: 06:30-22:30",
-     "lat": 43.369667,
-     "lon": -4.042861
     }
    ]
   },
@@ -1249,7 +1249,7 @@
    "nombre": "Castellón",
    "cyl": false,
    "n": 53,
-   "media": 1.582,
+   "media": 1.578,
    "mediana": 1.569,
    "min": 1.299,
    "max": 1.795,
@@ -1282,7 +1282,7 @@
     {
      "id": "3499",
      "nombre": "Galp",
-     "precio": 1.454,
+     "precio": 1.459,
      "municipio": "Nules",
      "direccion": "Carretera Cv226 Km. 26,6",
      "localidad": "Nules",
@@ -1297,11 +1297,11 @@
    "id": "13",
    "nombre": "Ciudad Real",
    "cyl": false,
-   "n": 78,
-   "media": 1.525,
+   "n": 77,
+   "media": 1.522,
    "mediana": 1.499,
    "min": 1.335,
-   "max": 1.759,
+   "max": 1.745,
    "descartados": 4,
    "baratas": [
     {
@@ -1317,6 +1317,18 @@
      "lon": -2.882583
     },
     {
+     "id": "8897",
+     "nombre": "El Rubial Soc. Coop.",
+     "precio": 1.336,
+     "municipio": "Villarrubia de los Ojos",
+     "direccion": "Carretera Cr-201 Km. 17",
+     "localidad": "Villarrubia de los Ojos",
+     "cp": "13670",
+     "horario": "L-D: 24H",
+     "lat": 39.211694,
+     "lon": -3.59675
+    },
+    {
      "id": "11483",
      "nombre": "Sumnistros Agricolas de Pedro Muñoz S. Coop. de C-lm",
      "precio": 1.34,
@@ -1327,18 +1339,6 @@
      "horario": "L-D: 24H",
      "lat": 39.396167,
      "lon": -2.937778
-    },
-    {
-     "id": "8897",
-     "nombre": "El Rubial Soc. Coop.",
-     "precio": 1.349,
-     "municipio": "Villarrubia de los Ojos",
-     "direccion": "Carretera Cr-201 Km. 17",
-     "localidad": "Villarrubia de los Ojos",
-     "cp": "13670",
-     "horario": "L-D: 24H",
-     "lat": 39.211694,
-     "lon": -3.59675
     }
    ]
   },
@@ -1347,7 +1347,7 @@
    "nombre": "Córdoba",
    "cyl": false,
    "n": 69,
-   "media": 1.599,
+   "media": 1.597,
    "mediana": 1.629,
    "min": 1.329,
    "max": 1.769,
@@ -1445,12 +1445,24 @@
    "nombre": "Gipuzkoa",
    "cyl": false,
    "n": 24,
-   "media": 1.677,
+   "media": 1.671,
    "mediana": 1.679,
-   "min": 1.576,
+   "min": 1.539,
    "max": 1.729,
    "descartados": 0,
    "baratas": [
+    {
+     "id": "10340",
+     "nombre": "Petromiralles",
+     "precio": 1.539,
+     "municipio": "Andoain",
+     "direccion": "Pol. Ind. Karrika. Parcela 6",
+     "localidad": "Andoain",
+     "cp": "20140",
+     "horario": "L-D: 24H",
+     "lat": 43.206667,
+     "lon": -2.034417
+    },
     {
      "id": "13489",
      "nombre": "Ids",
@@ -1474,18 +1486,6 @@
      "horario": "L-D: 24H",
      "lat": 43.221333,
      "lon": -2.406611
-    },
-    {
-     "id": "10340",
-     "nombre": "Petromiralles",
-     "precio": 1.639,
-     "municipio": "Andoain",
-     "direccion": "Pol. Ind. Karrika. Parcela 6",
-     "localidad": "Andoain",
-     "cp": "20140",
-     "horario": "L-D: 24H",
-     "lat": 43.206667,
-     "lon": -2.034417
     }
    ]
   },
@@ -1494,8 +1494,8 @@
    "nombre": "Girona",
    "cyl": false,
    "n": 50,
-   "media": 1.657,
-   "mediana": 1.675,
+   "media": 1.655,
+   "mediana": 1.677,
    "min": 1.399,
    "max": 1.799,
    "descartados": 1,
@@ -1543,7 +1543,7 @@
    "nombre": "Granada",
    "cyl": false,
    "n": 58,
-   "media": 1.548,
+   "media": 1.547,
    "mediana": 1.531,
    "min": 1.349,
    "max": 1.759,
@@ -1592,16 +1592,16 @@
    "nombre": "Guadalajara",
    "cyl": false,
    "n": 11,
-   "media": 1.555,
+   "media": 1.553,
    "mediana": 1.554,
-   "min": 1.459,
+   "min": 1.429,
    "max": 1.679,
    "descartados": 0,
    "baratas": [
     {
      "id": "16313",
      "nombre": "Gasoleos Teruel",
-     "precio": 1.459,
+     "precio": 1.429,
      "municipio": "Molina de Aragón",
      "direccion": "Poligono los Tobares, 11",
      "localidad": "Molina",
@@ -1641,12 +1641,36 @@
    "nombre": "Huelva",
    "cyl": false,
    "n": 42,
-   "media": 1.582,
+   "media": 1.581,
    "mediana": 1.597,
-   "min": 1.34,
+   "min": 1.325,
    "max": 1.789,
    "descartados": 2,
    "baratas": [
+    {
+     "id": "11503",
+     "nombre": "Cobella",
+     "precio": 1.325,
+     "municipio": "Lepe",
+     "direccion": "Avenida Blas Infante, S/n",
+     "localidad": "Lepe",
+     "cp": "21400",
+     "horario": "L-D: 07:00-23:00",
+     "lat": 37.249639,
+     "lon": -7.214
+    },
+    {
+     "id": "8080",
+     "nombre": "Sp",
+     "precio": 1.328,
+     "municipio": "Lepe",
+     "direccion": "CTRA. LEPE-LA ANTILLA km 0,9",
+     "localidad": "Lepe",
+     "cp": "21440",
+     "horario": "L-V: 07:30-21:30; S-D: 08:30-21:30",
+     "lat": 37.243,
+     "lon": -7.204889
+    },
     {
      "id": "11668",
      "nombre": "Cooperativa Corchera",
@@ -1658,30 +1682,6 @@
      "horario": "L-D: 24H",
      "lat": 37.60625,
      "lon": -6.543583
-    },
-    {
-     "id": "8080",
-     "nombre": "Sp",
-     "precio": 1.348,
-     "municipio": "Lepe",
-     "direccion": "CTRA. LEPE-LA ANTILLA km 0,9",
-     "localidad": "Lepe",
-     "cp": "21440",
-     "horario": "L-V: 07:30-21:30; S-D: 08:30-21:30",
-     "lat": 37.243,
-     "lon": -7.204889
-    },
-    {
-     "id": "11503",
-     "nombre": "Cobella",
-     "precio": 1.349,
-     "municipio": "Lepe",
-     "direccion": "Avenida Blas Infante, S/n",
-     "localidad": "Lepe",
-     "cp": "21400",
-     "horario": "L-D: 07:00-23:00",
-     "lat": 37.249639,
-     "lon": -7.214
     }
    ]
   },
@@ -1690,7 +1690,7 @@
    "nombre": "Huesca",
    "cyl": false,
    "n": 57,
-   "media": 1.54,
+   "media": 1.539,
    "mediana": 1.52,
    "min": 1.328,
    "max": 1.719,
@@ -1788,7 +1788,7 @@
    "nombre": "Jaén",
    "cyl": false,
    "n": 121,
-   "media": 1.62,
+   "media": 1.619,
    "mediana": 1.639,
    "min": 1.349,
    "max": 1.849,
@@ -1819,16 +1819,16 @@
      "lon": -3.920556
     },
     {
-     "id": "10821",
-     "nombre": "S.c.a. Ntra. Sra. de la Cabeza",
+     "id": "5552",
+     "nombre": "Q8",
      "precio": 1.359,
-     "municipio": "Campillo de Arenas",
-     "direccion": "Carretera A-44 Km. 74,1",
-     "localidad": "Campillo de Arenas",
-     "cp": "23130",
-     "horario": "L-V: 09:00-14:00 y 16:00-19:00",
-     "lat": 37.558722,
-     "lon": -3.624111
+     "municipio": "Alcalá la Real",
+     "direccion": "Carretera de Jaen Km. 8",
+     "localidad": "Alcala la Real",
+     "cp": "23680",
+     "horario": "L-D: 24H",
+     "lat": 37.467667,
+     "lon": -3.927611
     }
    ]
   },
@@ -1837,7 +1837,7 @@
    "nombre": "La Rioja",
    "cyl": false,
    "n": 29,
-   "media": 1.559,
+   "media": 1.556,
    "mediana": 1.57,
    "min": 1.299,
    "max": 1.725,
@@ -2188,9 +2188,9 @@
    "id": "25",
    "nombre": "Lleida",
    "cyl": false,
-   "n": 55,
-   "media": 1.524,
-   "mediana": 1.502,
+   "n": 54,
+   "media": 1.523,
+   "mediana": 1.516,
    "min": 1.29,
    "max": 1.745,
    "descartados": 0,
@@ -2240,14 +2240,14 @@
    "n": 51,
    "media": 1.638,
    "mediana": 1.6,
-   "min": 1.464,
+   "min": 1.469,
    "max": 1.798,
    "descartados": 0,
    "baratas": [
     {
      "id": "543",
      "nombre": "Galp",
-     "precio": 1.464,
+     "precio": 1.469,
      "municipio": "Lourenzá",
      "direccion": "Carretera N-634 Km. 578",
      "localidad": "Lourenza (casco Urbano)",
@@ -2287,8 +2287,8 @@
    "nombre": "Madrid",
    "cyl": false,
    "n": 42,
-   "media": 1.642,
-   "mediana": 1.667,
+   "media": 1.64,
+   "mediana": 1.654,
    "min": 1.469,
    "max": 1.764,
    "descartados": 0,
@@ -2336,7 +2336,7 @@
    "nombre": "Málaga",
    "cyl": false,
    "n": 34,
-   "media": 1.625,
+   "media": 1.624,
    "mediana": 1.647,
    "min": 1.369,
    "max": 1.809,
@@ -2434,7 +2434,7 @@
    "nombre": "Navarra",
    "cyl": false,
    "n": 104,
-   "media": 1.522,
+   "media": 1.52,
    "mediana": 1.499,
    "min": 1.299,
    "max": 1.759,
@@ -2483,7 +2483,7 @@
    "nombre": "Ourense",
    "cyl": false,
    "n": 25,
-   "media": 1.67,
+   "media": 1.667,
    "mediana": 1.699,
    "min": 1.422,
    "max": 1.769,
@@ -2531,12 +2531,12 @@
    "id": "34",
    "nombre": "Palencia",
    "cyl": true,
-   "n": 12,
-   "media": 1.448,
-   "mediana": 1.389,
+   "n": 13,
+   "media": 1.46,
+   "mediana": 1.399,
    "min": 1.38,
    "max": 1.645,
-   "descartados": 1,
+   "descartados": 0,
    "baratas": [
     {
      "id": "9787",
@@ -2709,6 +2709,18 @@
      "lon": -4.154528
     },
     {
+     "id": "4740",
+     "nombre": "Río Nubis",
+     "precio": 1.599,
+     "municipio": "Carrión de los Condes",
+     "direccion": "N-120A (LOGROÑO -VIGO) km 197,5",
+     "localidad": "Carrion de los Condes",
+     "cp": "34120",
+     "horario": "L-D: 08:00-22:00",
+     "lat": 42.341167,
+     "lon": -4.616639
+    },
+    {
      "id": "7751",
      "nombre": "Cepsa",
      "precio": 1.645,
@@ -2719,19 +2731,6 @@
      "horario": "L-D: 06:00-22:00",
      "lat": 42.151111,
      "lon": -4.086528
-    },
-    {
-     "id": "4740",
-     "nombre": "Río Nubis",
-     "precio": 1.699,
-     "municipio": "Carrión de los Condes",
-     "direccion": "N-120A (LOGROÑO -VIGO) km 197,5",
-     "localidad": "Carrion de los Condes",
-     "cp": "34120",
-     "horario": "L-D: 08:00-22:00",
-     "lat": 42.341167,
-     "lon": -4.616639,
-     "dudoso": true
     }
    ]
   },
@@ -2894,6 +2893,18 @@
      "lon": -6.437528
     },
     {
+     "id": "4958",
+     "nombre": "Shell",
+     "precio": 1.554,
+     "municipio": "Sancti-Spíritus",
+     "direccion": "N-620 km 309,2",
+     "localidad": "Sancti-spiritus",
+     "cp": "37470",
+     "horario": "L-D: 24H",
+     "lat": 40.697972,
+     "lon": -6.416278
+    },
+    {
      "id": "4741",
      "nombre": "El Trebol",
      "precio": 1.559,
@@ -2928,18 +2939,6 @@
      "horario": "L-S: 07:00-22:00; D: 08:00-22:00",
      "lat": 40.955806,
      "lon": -5.67275
-    },
-    {
-     "id": "4958",
-     "nombre": "Shell",
-     "precio": 1.559,
-     "municipio": "Sancti-Spíritus",
-     "direccion": "N-620 km 309,2",
-     "localidad": "Sancti-spiritus",
-     "cp": "37470",
-     "horario": "L-D: 24H",
-     "lat": 40.697972,
-     "lon": -6.416278
     },
     {
      "id": "4747",
@@ -3370,9 +3369,9 @@
    "id": "41",
    "nombre": "Sevilla",
    "cyl": false,
-   "n": 76,
-   "media": 1.606,
-   "mediana": 1.614,
+   "n": 75,
+   "media": 1.604,
+   "mediana": 1.619,
    "min": 1.399,
    "max": 1.829,
    "descartados": 0,
@@ -3531,12 +3530,24 @@
    "nombre": "Tarragona",
    "cyl": false,
    "n": 53,
-   "media": 1.53,
+   "media": 1.529,
    "mediana": 1.52,
-   "min": 1.385,
+   "min": 1.349,
    "max": 1.689,
    "descartados": 2,
    "baratas": [
+    {
+     "id": "9582",
+     "nombre": "Oilprix",
+     "precio": 1.349,
+     "municipio": "Alcover",
+     "direccion": "CRTA.C-14 km 19,50",
+     "localidad": "Alcover",
+     "cp": "43460",
+     "horario": "L-S: 06:30-22:00; D: 07:30-22:00",
+     "lat": 41.250583,
+     "lon": 1.169889
+    },
     {
      "id": "9224",
      "nombre": "Agricola del Camp Santa Barbara",
@@ -3560,18 +3571,6 @@
      "horario": "L-D: 24H",
      "lat": 41.536694,
      "lon": 1.387667
-    },
-    {
-     "id": "9582",
-     "nombre": "Oilprix",
-     "precio": 1.393,
-     "municipio": "Alcover",
-     "direccion": "CRTA.C-14 km 19,50",
-     "localidad": "Alcover",
-     "cp": "43460",
-     "horario": "L-S: 06:30-22:00; D: 07:30-22:00",
-     "lat": 41.250583,
-     "lon": 1.169889
     }
    ]
   },
@@ -3611,16 +3610,16 @@
      "lon": -0.143778
     },
     {
-     "id": "9637",
-     "nombre": "San Fabian y San Sabastian",
-     "precio": 1.451,
-     "municipio": "Peñarroya de Tastavins",
-     "direccion": "Carretera A-2413 Km. 1,825",
-     "localidad": "Peñarroya de Tastavins",
-     "cp": "44586",
+     "id": "9714",
+     "nombre": "Gasoleos Teruel",
+     "precio": 1.429,
+     "municipio": "Teruel",
+     "direccion": "Poligono Poligono Industrial la Paz, 18",
+     "localidad": "San Blas",
+     "cp": "44195",
      "horario": "L-D: 24H",
-     "lat": 40.758778,
-     "lon": 0.042611
+     "lat": 40.363111,
+     "lon": -1.146528
     }
    ]
   },
@@ -3629,7 +3628,7 @@
    "nombre": "Toledo",
    "cyl": false,
    "n": 36,
-   "media": 1.557,
+   "media": 1.555,
    "mediana": 1.552,
    "min": 1.379,
    "max": 1.789,
@@ -3678,7 +3677,7 @@
    "nombre": "Valencia",
    "cyl": false,
    "n": 138,
-   "media": 1.561,
+   "media": 1.562,
    "mediana": 1.579,
    "min": 1.279,
    "max": 1.799,
@@ -3727,7 +3726,7 @@
    "nombre": "Valladolid",
    "cyl": true,
    "n": 19,
-   "media": 1.56,
+   "media": 1.562,
    "mediana": 1.57,
    "min": 1.368,
    "max": 1.809,
@@ -3942,7 +3941,7 @@
     {
      "id": "6357",
      "nombre": "Repsol",
-     "precio": 1.625,
+     "precio": 1.668,
      "municipio": "Ataquines",
      "direccion": "Autovia A6 Km. 141",
      "localidad": "Ataquines",
@@ -4333,8 +4332,8 @@
    "nombre": "Zaragoza",
    "cyl": false,
    "n": 84,
-   "media": 1.552,
-   "mediana": 1.58,
+   "media": 1.55,
+   "mediana": 1.57,
    "min": 1.269,
    "max": 1.799,
    "descartados": 1,
