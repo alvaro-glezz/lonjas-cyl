@@ -6,7 +6,7 @@
 <title>Comentario semanal del mercado agrario de Castilla y León | Lonjas CyL</title>
 <meta name="description" content="Cada sábado, lo que ha pasado en las lonjas de Castilla y León: dónde se paga más, qué sube y qué baja y cómo está frente al año pasado.">
 <link rel="canonical" href="https://lonjas-cyl-khaki.vercel.app/mercado/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://vitals.vercel-insights.com; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#24503c">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
@@ -23,6 +23,11 @@
 <link rel="stylesheet" href="../paginas.css">
 <script src="../contador.js" data-ruta="web:mercado" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://lonjas-cyl-khaki.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Comentario de mercado", "item": "https://lonjas-cyl-khaki.vercel.app/mercado/"}]}</script>
+<!-- Vercel Speed Insights -->
+<script type="module">
+  import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@1/dist/index.mjs';
+  injectSpeedInsights();
+</script>
 </head>
 <body>
 <header class="cab"><div class="dentro">
