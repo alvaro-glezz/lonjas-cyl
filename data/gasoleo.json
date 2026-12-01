@@ -1,10 +1,10 @@
 {
- "fecha": "2026-12-01T19:37",
+ "fecha": "2026-12-01T23:18",
  "fuente": "Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de gasolineras)",
  "fuente_url": "https://geoportalgasolineras.es/geoportal-instalaciones/Inicio",
  "unidad": "€/l",
  "espana": {
-  "media": 1.58,
+  "media": 1.579,
   "min": 1.249,
   "n": 2264
  },
@@ -19,7 +19,7 @@
    "nombre": "A Coruña",
    "cyl": false,
    "n": 89,
-   "media": 1.648,
+   "media": 1.641,
    "mediana": 1.669,
    "min": 1.349,
    "max": 1.839,
@@ -117,7 +117,7 @@
    "nombre": "Albacete",
    "cyl": false,
    "n": 40,
-   "media": 1.567,
+   "media": 1.566,
    "mediana": 1.595,
    "min": 1.299,
    "max": 1.809,
@@ -593,7 +593,7 @@
    "nombre": "Barcelona",
    "cyl": false,
    "n": 40,
-   "media": 1.576,
+   "media": 1.574,
    "mediana": 1.59,
    "min": 1.305,
    "max": 1.819,
@@ -1102,7 +1102,7 @@
    "nombre": "Cáceres",
    "cyl": false,
    "n": 49,
-   "media": 1.59,
+   "media": 1.589,
    "mediana": 1.609,
    "min": 1.349,
    "max": 1.789,
@@ -1200,7 +1200,7 @@
    "nombre": "Cantabria",
    "cyl": false,
    "n": 30,
-   "media": 1.632,
+   "media": 1.629,
    "mediana": 1.652,
    "min": 1.48,
    "max": 1.799,
@@ -1282,7 +1282,7 @@
     {
      "id": "3499",
      "nombre": "Galp",
-     "precio": 1.449,
+     "precio": 1.444,
      "municipio": "Nules",
      "direccion": "Carretera Cv226 Km. 26,6",
      "localidad": "Nules",
@@ -1298,7 +1298,7 @@
    "nombre": "Ciudad Real",
    "cyl": false,
    "n": 77,
-   "media": 1.522,
+   "media": 1.52,
    "mediana": 1.499,
    "min": 1.335,
    "max": 1.745,
@@ -1396,7 +1396,7 @@
    "nombre": "Cuenca",
    "cyl": false,
    "n": 36,
-   "media": 1.472,
+   "media": 1.469,
    "mediana": 1.445,
    "min": 1.302,
    "max": 1.689,
@@ -1415,6 +1415,18 @@
      "lon": -2.201361
     },
     {
+     "id": "9797",
+     "nombre": "San Isidro Labrador Soc. Coop. de Clm",
+     "precio": 1.315,
+     "municipio": "Belmonte",
+     "direccion": "Calle Ramon y Cajal, 42",
+     "localidad": "Belmonte",
+     "cp": "16640",
+     "horario": "L-D: 24H",
+     "lat": 39.554167,
+     "lon": -2.70975
+    },
+    {
      "id": "8899",
      "nombre": "Nt.s.de Manjavacas S.coop de Clm",
      "precio": 1.32,
@@ -1425,18 +1437,6 @@
      "horario": "L-D: 24H",
      "lat": 39.491111,
      "lon": -2.8865
-    },
-    {
-     "id": "12108",
-     "nombre": "Carburantes Muñoz Porras",
-     "precio": 1.34,
-     "municipio": "Santa María del Campo Rus",
-     "direccion": "Calle Camino del Cementerio, 3",
-     "localidad": "Santa Maria del Campo Rus",
-     "cp": "16621",
-     "horario": "L-D: 24H",
-     "lat": 39.562389,
-     "lon": -2.426222
     }
    ]
   },
@@ -1641,10 +1641,10 @@
    "nombre": "Huelva",
    "cyl": false,
    "n": 42,
-   "media": 1.581,
+   "media": 1.58,
    "mediana": 1.597,
    "min": 1.325,
-   "max": 1.789,
+   "max": 1.779,
    "descartados": 1,
    "baratas": [
     {
@@ -2287,12 +2287,24 @@
    "nombre": "Madrid",
    "cyl": false,
    "n": 42,
-   "media": 1.637,
+   "media": 1.633,
    "mediana": 1.644,
-   "min": 1.469,
+   "min": 1.439,
    "max": 1.764,
    "descartados": 0,
    "baratas": [
+    {
+     "id": "12190",
+     "nombre": "Repsol",
+     "precio": 1.439,
+     "municipio": "Alcorcón",
+     "direccion": "Calle Laguna, 36",
+     "localidad": "Alcorcon",
+     "cp": "28095",
+     "horario": "L-D: 24H",
+     "lat": 40.335528,
+     "lon": -3.811139
+    },
     {
      "id": "8328",
      "nombre": "Repsol",
@@ -2316,18 +2328,6 @@
      "horario": "L-D: 24H",
      "lat": 40.311361,
      "lon": -3.776056
-    },
-    {
-     "id": "12190",
-     "nombre": "Repsol",
-     "precio": 1.479,
-     "municipio": "Alcorcón",
-     "direccion": "Calle Laguna, 36",
-     "localidad": "Alcorcon",
-     "cp": "28095",
-     "horario": "L-D: 24H",
-     "lat": 40.335528,
-     "lon": -3.811139
     }
    ]
   },
@@ -2385,7 +2385,7 @@
    "nombre": "Murcia",
    "cyl": false,
    "n": 106,
-   "media": 1.557,
+   "media": 1.556,
    "mediana": 1.569,
    "min": 1.299,
    "max": 1.869,
@@ -2483,7 +2483,7 @@
    "nombre": "Ourense",
    "cyl": false,
    "n": 25,
-   "media": 1.667,
+   "media": 1.666,
    "mediana": 1.699,
    "min": 1.422,
    "max": 1.769,
@@ -2739,7 +2739,7 @@
    "nombre": "Pontevedra",
    "cyl": false,
    "n": 33,
-   "media": 1.568,
+   "media": 1.566,
    "mediana": 1.55,
    "min": 1.459,
    "max": 1.729,
@@ -3080,7 +3080,7 @@
    "cyl": true,
    "n": 20,
    "media": 1.599,
-   "mediana": 1.595,
+   "mediana": 1.592,
    "min": 1.326,
    "max": 1.795,
    "descartados": 0,
@@ -3220,6 +3220,18 @@
      "lon": -4.441861
     },
     {
+     "id": "6177",
+     "nombre": "Galp",
+     "precio": 1.589,
+     "municipio": "Villacastín",
+     "direccion": "Autopista A6 Km. 0",
+     "localidad": "Villacastin",
+     "cp": "40150",
+     "horario": "L-D: 24H",
+     "lat": 40.7975,
+     "lon": -4.460889
+    },
+    {
      "id": "6401",
      "nombre": "Galp",
      "precio": 1.589,
@@ -3230,18 +3242,6 @@
      "horario": "L-D: 06:00-22:00",
      "lat": 40.7975,
      "lon": -4.462889
-    },
-    {
-     "id": "6177",
-     "nombre": "Galp",
-     "precio": 1.594,
-     "municipio": "Villacastín",
-     "direccion": "Autopista A6 Km. 0",
-     "localidad": "Villacastin",
-     "cp": "40150",
-     "horario": "L-D: 24H",
-     "lat": 40.7975,
-     "lon": -4.460889
     },
     {
      "id": "6113",
@@ -3370,7 +3370,7 @@
    "nombre": "Sevilla",
    "cyl": false,
    "n": 75,
-   "media": 1.604,
+   "media": 1.603,
    "mediana": 1.619,
    "min": 1.399,
    "max": 1.829,
@@ -3579,7 +3579,7 @@
    "nombre": "Teruel",
    "cyl": false,
    "n": 34,
-   "media": 1.542,
+   "media": 1.536,
    "mediana": 1.532,
    "min": 1.329,
    "max": 1.825,
@@ -3610,16 +3610,16 @@
      "lon": -0.143778
     },
     {
-     "id": "9714",
+     "id": "13564",
      "nombre": "Gasoleos Teruel",
      "precio": 1.429,
-     "municipio": "Teruel",
-     "direccion": "Poligono Poligono Industrial la Paz, 18",
-     "localidad": "San Blas",
-     "cp": "44195",
+     "municipio": "Bañón",
+     "direccion": "Calle Poligono Agroindustrial, Lotes B1-b9, 1",
+     "localidad": "Bañon",
+     "cp": "44357",
      "horario": "L-D: 24H",
-     "lat": 40.363111,
-     "lon": -1.146528
+     "lat": 40.833083,
+     "lon": -1.196778
     }
    ]
   },
@@ -3628,7 +3628,7 @@
    "nombre": "Toledo",
    "cyl": false,
    "n": 36,
-   "media": 1.554,
+   "media": 1.553,
    "mediana": 1.552,
    "min": 1.379,
    "max": 1.789,
