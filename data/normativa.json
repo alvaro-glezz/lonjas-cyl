@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-01",
+ "generado": "2026-12-02",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,15 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-12-01",
+   "boletin": "BOCYL",
+   "titulo": "ANUNCIO de la Dirección General de Política Agraria Comunitaria, por el que se da publicidad a la relación de beneficiarios incluidos en la Resolución de 10 de noviembre de 2026, por la que se concede la ayuda asociada para los ganaderos extensivos y semiextensivos de ovino y caprino sin pastos a su disposición y que pastorean superficies de rastrojeras, barbechos y restos hortofrutícolas, regulad",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Anuncio",
+   "tema": "Ayudas y PAC",
+   "url": "https://bocyl.jcyl.es/html/2026/12/01/html/BOCYL-D-01122026-232-15.do"
+  },
   {
    "fecha": "2026-11-30",
    "boletin": "BOCYL",
@@ -479,15 +488,6 @@
    "rango": "Extracto",
    "tema": "Ganadería y sanidad animal",
    "url": "https://bocyl.jcyl.es/html/2026/09/23/html/BOCYL-D-23092026-185-13.do"
-  },
-  {
-   "fecha": "2026-09-02",
-   "boletin": "BOCYL",
-   "titulo": "ORDEN AGR/839/2026, de 28 de agosto, por la que se dispone la concesión directa de subvenciones a los agricultores, ganaderos y apicultores profesionales titulares de explotaciones agrarias dañadas y ubicadas en los municipios afectados por los grandes incendios forestales acaecidos en Castilla y León, durante el verano de 2026.",
-   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
-   "rango": "Orden",
-   "tema": "Ayudas y PAC",
-   "url": "https://bocyl.jcyl.es/html/2026/09/02/html/BOCYL-D-02092026-170-6.do"
   }
  ]
 }
