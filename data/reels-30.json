@@ -1,5 +1,5 @@
 {
- "nota": "30 reels diarios (22 nov–21 dic 2026). Guiones con huecos {…} que se rellenan el mismo día con datos reales; sin voz hasta que el dueño entregue la suya.",
+ "nota": "30 reels diarios (22 nov–21 dic 2026). Guiones con huecos {…} que se rellenan el mismo día con datos reales; sin voz hasta que el dueño entregue la suya. Del 22 al 31 dic, reels 31–40 (campaña de diciembre, scraper/campana.py).",
  "reels": [
   {
    "n": 1,
@@ -330,6 +330,106 @@
    "fuente": "App Lonjas CyL",
    "voz": null,
    "estado": "guion"
+  },
+  {
+   "n": 31,
+   "fecha": "2026-12-22",
+   "tipo": "datos",
+   "titulo": "El podio del trigo",
+   "visual_3d": "Podio 3D con medallas y confeti: las tres lonjas que más pagan por el trigo.",
+   "guion": "El podio del trigo.",
+   "fuente": "Lonjas de Castilla y León",
+   "voz": null
+  },
+  {
+   "n": 32,
+   "fecha": "2026-12-23",
+   "tipo": "datos",
+   "titulo": "Trigo: España frente a Europa",
+   "visual_3d": "Columnas 3D por país con el precio medio del trigo panificable; España destacada.",
+   "guion": "Trigo: España frente a Europa.",
+   "fuente": "Comisión Europea",
+   "voz": null
+  },
+  {
+   "n": 33,
+   "fecha": "2026-12-24",
+   "tipo": "datos",
+   "titulo": "Lechazo para Nochebuena",
+   "visual_3d": "Podio 3D del lechazo por lonja y su evolución en ocho semanas.",
+   "guion": "Lechazo para Nochebuena.",
+   "fuente": "Lonjas de Castilla y León",
+   "voz": null
+  },
+  {
+   "n": 34,
+   "fecha": "2026-12-25",
+   "tipo": "app",
+   "titulo": "Feliz Navidad del campo",
+   "visual_3d": "Tarjetas 3D bajo la nieve: todo lo que trae Lonjas CyL, gratis.",
+   "guion": "Feliz Navidad del campo.",
+   "fuente": "—",
+   "voz": null
+  },
+  {
+   "n": 35,
+   "fecha": "2026-12-26",
+   "tipo": "datos",
+   "titulo": "El marcador del gasóleo B",
+   "visual_3d": "Panel de fichas que giran hasta la media del gasóleo B en Castilla y León.",
+   "guion": "El marcador del gasóleo B.",
+   "fuente": "Ministerio para la Transición Ecológica",
+   "voz": null
+  },
+  {
+   "n": 36,
+   "fecha": "2026-12-27",
+   "tipo": "datos",
+   "titulo": "La cosecha de trigo del mundo",
+   "visual_3d": "Marcador 3D con la producción mundial de trigo según el USDA.",
+   "guion": "La cosecha de trigo del mundo.",
+   "fuente": "USDA (WASDE)",
+   "voz": null
+  },
+  {
+   "n": 37,
+   "fecha": "2026-12-28",
+   "tipo": "aprende",
+   "titulo": "Cuaderno digital: lo que cambia en 2027",
+   "visual_3d": "Tarjetas 3D con las fechas del cuaderno digital.",
+   "guion": "Cuaderno digital: lo que cambia en 2027.",
+   "fuente": "Ministerio de Agricultura y BOE",
+   "voz": null
+  },
+  {
+   "n": 38,
+   "fecha": "2026-12-29",
+   "tipo": "datos",
+   "titulo": "El podio de la cebada",
+   "visual_3d": "Podio 3D con las tres lonjas que más pagan por la cebada.",
+   "guion": "El podio de la cebada.",
+   "fuente": "Lonjas de Castilla y León",
+   "voz": null
+  },
+  {
+   "n": 39,
+   "fecha": "2026-12-30",
+   "tipo": "datos",
+   "titulo": "La última semana del año",
+   "visual_3d": "Flechas 3D con el mayor cambio de cada producto.",
+   "guion": "La última semana del año.",
+   "fuente": "Lonjas de Castilla y León",
+   "voz": null
+  },
+  {
+   "n": 40,
+   "fecha": "2026-12-31",
+   "tipo": "app",
+   "titulo": "Adiós 2026, hola 2027",
+   "visual_3d": "Recorrido 3D por todo lo que tienes en Lonjas CyL.",
+   "guion": "Adiós 2026, hola 2027.",
+   "fuente": "—",
+   "voz": null
   }
  ]
 }

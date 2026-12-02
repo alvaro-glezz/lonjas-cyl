@@ -1,6 +1,7 @@
 name: Redes sociales
 
 # Instagram (@lonjas.cyl) y página de Facebook (Lonjas CyL), de lunes a sábado. Ver scraper/redes.py.
+# Del 2 al 31 dic 2026 (scraper/campana.py): cada día un post (7:43), un reel 2D de dibujo (13:13) y un reel 3D (21:00).
 # Horas en UTC (en verano, una hora más tarde en España):
 #   07:00 -> 8:00   publicación de la mañana (sesión nueva o «producto del día»)
 #   12:30 -> 13:30  reel
@@ -11,12 +12,12 @@ on:
     # Horas UTC (en invierno, España = UTC+1). Minutos «raros» a propósito: GitHub retrasa mucho las tareas puestas en
     # punto o a y cinco. Cada pasada publica la primera franja que toca y no se ha hecho (redes.franja_pendiente), así
     # que las pasadas de recuperación no repiten nada y recogen lo que GitHub se haya saltado.
-    - cron: "43 6 * * 1-6"      # 7:43   → publicación de la mañana
-    - cron: "17 9 * * 1-6"      # 10:17  → recuperación de la mañana
+    - cron: "43 6 * * *"        # 7:43   → publicación de la mañana (en diciembre, el post del día, también domingo)
+    - cron: "17 9 * * *"        # 10:17  → recuperación de la mañana
     - cron: "47 10 * * 4"       # 11:47  → patatas de la Lonja de León (jueves)
     - cron: "47 10 * * 5"       # 11:47  → alubias de la Lonja de León (viernes)
-    - cron: "13 12 * * 1-6"     # 13:13  → reel
-    - cron: "29 14 * * 1-6"     # 15:29  → recuperación del reel
+    - cron: "13 12 * * *"       # 13:13  → reel (en diciembre, el reel 2D de dibujo, también domingo)
+    - cron: "29 14 * * *"       # 15:29  → recuperación del reel
     - cron: "37 17 * * 1-6"     # 18:37  → reel con historia (L–V)
     - cron: "47 17 * * 1-6"     # 18:47  → publicación de la tarde
     - cron: "19 19 * * 1-6"     # 20:19  → recuperación de la tarde
@@ -28,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       franja:
-        description: "Vacío = lo que toque ahora y falte por publicar. O: manana, reel, tarde, historia, diario:N (reel 3D N de 30), historias-todas o semana-todas (con probar=si: vista previa de los cinco), especial:instalar, especial:explotacion, especial:tratamientos, especial:tratamientos-voz, especial:iphone, especial:android, especial:ordenador (foto con los pasos)"
+        description: "Vacío = lo que toque ahora y falte por publicar. Diciembre: post:AAAA-MM-DD o dibujo:AAAA-MM-DD (ensayo del post o del reel 2D de ese día). O: manana, reel, tarde, historia, diario:N (reel 3D N de 30), historias-todas o semana-todas (con probar=si: vista previa de los cinco), especial:instalar, especial:explotacion, especial:tratamientos, especial:tratamientos-voz, especial:iphone, especial:android, especial:ordenador (foto con los pasos)"
         required: false
         default: ""
       probar:
@@ -79,12 +80,12 @@ jobs:
       # En TODAS las pasadas automáticas: cualquiera puede recoger un reel 3D pendiente (el 23 nov la de las 16:30
       # lo intentó sin Chromium y falló con «No module named playwright»). Con la caché tarda unos segundos.
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
-        if: github.event_name == 'schedule' || inputs.franja == '' || startsWith(inputs.franja, 'diario') || startsWith(inputs.franja, 'extra')
+        if: github.event_name == 'schedule' || inputs.franja == '' || startsWith(inputs.franja, 'diario') || startsWith(inputs.franja, 'extra') || startsWith(inputs.franja, 'post') || startsWith(inputs.franja, 'dibujo') || inputs.franja == 'manana' || inputs.franja == 'reel'
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-1.49.1
       - name: Chromium (reels 3D)
-        if: github.event_name == 'schedule' || inputs.franja == '' || startsWith(inputs.franja, 'diario') || startsWith(inputs.franja, 'extra')
+        if: github.event_name == 'schedule' || inputs.franja == '' || startsWith(inputs.franja, 'diario') || startsWith(inputs.franja, 'extra') || startsWith(inputs.franja, 'post') || startsWith(inputs.franja, 'dibujo') || inputs.franja == 'manana' || inputs.franja == 'reel'
         timeout-minutes: 8
         run: |
           pip install -q "playwright==1.49.1"

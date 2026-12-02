@@ -1,4 +1,4 @@
-"""Los 30 reels diarios en 3D (data/reels-30.json, del 22 nov al 21 dic de 2026), a las 21:00 de Madrid, SIN VOZ
+"""Los reels diarios en 3D (data/reels-30.json: 1–30 del 22 nov al 21 dic de 2026 y 31–40 hasta el 31 dic), a las 21:00 de Madrid, SIN VOZ
 (el dueño entregará su voz; hasta entonces, solo música). Las cifras salen de los datos reales del día; si faltan,
 ese día no se publica nada (nunca se inventa un precio).
 
@@ -432,8 +432,54 @@ def programado_hoy(hoy: date, estado: dict) -> dict | None:
     return None
 
 
+NAVIDAD = [{"tipo": "tarjetas", "dur": 12, "titulo": "Feliz Navidad del campo", "items": [
+    {"titulo": "Precios", "texto": "Todas las lonjas de Castilla y León, en cuanto salen."},
+    {"titulo": "Comparar", "texto": "Qué lonja paga más por tu producto, con la fecha de cada sesión."},
+    {"titulo": "Europa y mundo", "texto": "Precios de la Comisión Europea y cosechas del USDA."},
+    {"titulo": "Avisos", "texto": "Precio, seguros y días buenos para tratar, por Telegram. Gratis."}]}]
+ADIOS = [{"tipo": "tarjetas", "dur": 13, "titulo": "Lo que te espera en 2027", "items": [
+    {"titulo": "1 de enero", "texto": "Los tratamientos fitosanitarios, en cuaderno digital."},
+    {"titulo": "Cada día", "texto": "Los precios de todas las lonjas, en Lonjas CyL."},
+    {"titulo": "Cada semana", "texto": "El comentario del sábado y la semana en 30 segundos."},
+    {"titulo": "Gracias", "texto": "Por seguirnos en 2026. ¡Feliz año nuevo!"}]}]
+
+
+def contenido_nuevo(n: int, datos: dict, hoy: date):
+    import temas
+    if n == 31:
+        return temas.ranking(datos, hoy, "trigo", tipo="podio", titulo="El podio del trigo")
+    if n == 32:
+        return temas.europa(hoy, "trigo-panificable") or temas.europa(hoy, "trigo-pienso")
+    if n == 33:
+        a = temas.ranking(datos, hoy, "lechazo", tipo="podio", titulo="Lechazo para Nochebuena")
+        b = temas.evolucion(datos, hoy, "lechazo")
+        if not a and not b:
+            return None
+        return [*(a[0] if a else []), *(b[0] if b else [])], [*(a[1] if a else []), "", *(b[1] if b else [])]
+    if n == 34:
+        return NAVIDAD, ["Feliz Navidad de parte de Lonjas CyL: precios de todas las lonjas de Castilla y León, comparador, "
+                         "Europa y mundo y avisos por Telegram. Gratis."]
+    if n == 35:
+        return temas.gasoleo_marcador()
+    if n == 36:
+        return temas.mundo(hoy, "trigo", tipo="marcador")
+    if n == 37:
+        e = temas.consejo("cuaderno", tipo="tarjetas")
+        return [{**e[0][0], "dur": 13}], e[1]
+    if n == 38:
+        return temas.ranking(datos, hoy, "cebada", tipo="podio", titulo="El podio de la cebada")
+    if n == 39:
+        return resumen_semana(datos, hoy)
+    if n == 40:
+        return ADIOS, ["Gracias por seguirnos en 2026. Desde el 1 de enero de 2027 los tratamientos fitosanitarios se apuntan en "
+                       "cuaderno digital. Feliz año nuevo."]
+    return None
+
+
 def contenido(n: int, datos: dict, hoy: date):
     """(escenas, líneas del texto) del reel n con los datos de hoy, o None si faltan datos."""
+    if n > 30:
+        return contenido_nuevo(n, datos, hoy)
     if n in FIJOS:
         return FIJOS[n]
     if n == 8:
@@ -469,21 +515,42 @@ def contenido(n: int, datos: dict, hoy: date):
     return None
 
 
-def spec(n: int, datos: dict, hoy: date, web: str = WEB) -> tuple[dict, list[str]] | None:
+RESERVA = [("semana", "La semana en 30 segundos"), ("calendario", "El calendario de las lonjas"), ("leer", "Cómo leer una lonja")]
+
+
+def reserva(datos: dict, hoy: date):
+    """Si faltan los datos del reel del día, otro con datos que sí haya (en diciembre sale un reel 3D cada día sí o sí)."""
+    for clave, titulo in RESERVA:
+        c = resumen_semana(datos, hoy) if clave == "semana" else calendario(datos) if clave == "calendario" else FIJOS[10]
+        if c:
+            return titulo, c
+    return None
+
+
+def spec(n: int, datos: dict, hoy: date, web: str = WEB, ambiente: str = "", espejo: bool = False,
+         con_reserva: bool = False) -> tuple[dict, list[str]] | None:
     g = next(r for r in guiones() if r["n"] == n)
-    c = contenido(n, datos, hoy)
+    titulo, c = g["titulo"], contenido(n, datos, hoy)
+    if not c and con_reserva:
+        r = reserva(datos, hoy)
+        if r:
+            titulo, c = r
+            print(f"[reels30] Reel {n}: faltan datos; sale el de reserva «{titulo}».")
     if not c:
         return None
     escenas, lineas = c
-    portada = {"tipo": "portada", "dur": 3, "titulo": g["titulo"], "sub": f"Lonjas CyL · {DIAS[hoy.weekday()].lower()} {corto(hoy.isoformat())}"}
+    portada = {"tipo": "portada", "dur": 3, "titulo": titulo, "sub": f"Lonjas CyL · {DIAS[hoy.weekday()].lower()} {corto(hoy.isoformat())}"}
     cierre = {"tipo": "cierre", "dur": 3.5, "web": web.replace("https://", "").rstrip("/")}
-    return {"escenas": [portada, *escenas, cierre]}, lineas
+    out = {"escenas": [portada, *escenas, cierre]}
+    if ambiente:
+        out.update(ambiente=ambiente, espejo=espejo)
+    return out, lineas, titulo
 
 
-def texto(n: int, lineas: list[str], web: str = WEB) -> str:
+def texto(n: int, lineas: list[str], web: str = WEB, titulo: str = "") -> str:
     g = next(r for r in guiones() if r["n"] == n)
-    fuente = g.get("fuente") or ""
-    cuerpo = [f"🎬 {g['titulo']}", "", *lineas, ""]
+    fuente = (g.get("fuente") or "") if not titulo or titulo == g["titulo"] else ""
+    cuerpo = [f"🎬 {titulo or g['titulo']}", "", *lineas, ""]
     if fuente and fuente != "—":
         cuerpo.append(f"Fuente: {fuente}.")
     cuerpo += [pie_texto(web), "Precios orientativos.", "", etiquetas("#reels", "#lonjas", "#agricultura")]
@@ -494,12 +561,14 @@ def item(datos: dict, hoy: date, n: int | None = None, con_voz: bool = False) ->
     g = de_hoy(hoy) if n is None else next((r for r in guiones() if r["n"] == n), None)
     if not g:
         return None
-    s = spec(g["n"], datos, hoy)
+    import campana
+    amb = campana.ambiente_3d(hoy)                       # en diciembre, cada día un ambiente distinto
+    s = spec(g["n"], datos, hoy, ambiente=amb[0] if amb else "", espejo=amb[1] if amb else False, con_reserva=bool(amb))
     if not s:
         print(f"[reels30] Reel {g['n']} («{g['titulo']}»): faltan datos hoy, no se publica.")
         return None
     base = f"{hoy}-diario-{g['n']:02d}" + ("-voz" if con_voz else "")
-    t = texto(g["n"], s[1])
+    t = texto(g["n"], s[1], titulo=s[2])
     if con_voz:
         if not guion_lleno(g["n"]):
             print(f"[reels30] Reel {g['n']}: su guion lleva datos del día y aún no tiene voz.")
@@ -542,11 +611,12 @@ def reel(it: dict, destino: Path) -> Path:
 
 if __name__ == "__main__":
     datos = json.loads(redes.ig.DATOS.read_text(encoding="utf-8"))
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args = [a for a in sys.argv[1:] if not a.startswith("--") and a not in ("campo", "atardecer", "noche", "nieve", "navidad", "menta", "dorado")]
     n = int(args[0])
     g = next(r for r in guiones() if r["n"] == n)
     hoy = date.today()
-    s = spec(n, datos, hoy)
+    amb = sys.argv[sys.argv.index("--ambiente") + 1] if "--ambiente" in sys.argv else ""
+    s = spec(n, datos, hoy, ambiente=amb, con_reserva=True)
     if not s:
         sys.exit(f"Reel {n}: faltan datos hoy.")
     if "--spec" in sys.argv:

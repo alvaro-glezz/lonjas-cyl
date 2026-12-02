@@ -20,27 +20,29 @@
     {
       "id": "manana",
       "hora": "07:43",
-      "nombre": "Publicación de la mañana",
+      "nombre": "Publicación de la mañana (2–31 dic: post del día con diseño propio)",
       "dias": [
         0,
         1,
         2,
         3,
         4,
-        5
+        5,
+        6
       ]
     },
     {
       "id": "reel",
       "hora": "13:13",
-      "nombre": "Reel del día",
+      "nombre": "Reel del día (2–31 dic: reel 2D de dibujo animado)",
       "dias": [
         0,
         1,
         2,
         3,
         4,
-        5
+        5,
+        6
       ]
     },
     {
@@ -186,5 +188,10 @@
       "estado": "pendiente",
       "nota": "Fase 9."
     }
-  ]
+  ],
+  "campana": {
+    "desde": "2026-12-02",
+    "hasta": "2026-12-31",
+    "nota": "Cada día: post (7:43), reel 2D de dibujo (13:13) y reel 3D (21:00). El resto de franjas descansa. Plan en scraper/campana.py."
+  }
 }

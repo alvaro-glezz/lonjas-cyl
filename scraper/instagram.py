@@ -440,6 +440,8 @@ def publicar(estado: dict, token: str, base_url: str, hoy: date, llamar=llamar, 
         mid = publicar_item(item, base_url, token, llamar, espera, ig)
         if item["tipo"] == "sesion":
             estado.setdefault("publicado", {})[item["lonja"]] = item["fecha"]
+        elif item.get("lonjas"):                      # post de diciembre con varias sesiones nuevas a la vez
+            estado.setdefault("publicado", {}).update(item["lonjas"])
         elif item["tipo"] == "comparativa":
             estado["comparativa"] = item["semana"]
         elif item["tipo"] == "historia":

@@ -627,8 +627,8 @@ def franja_por_hora(ahora: datetime) -> str:
 
 # Cada franja: desde qué hora UTC se publica y hasta cuándo se puede recuperar si GitHub se retrasa o se salta la
 # tarea (GitHub retrasa las tareas programadas hasta ~1 h en horas de mucho uso, y a veces no las lanza).
-VENTANAS = (("manana", (6, 40), (11, 30), range(0, 6)),
-            ("reel", (12, 10), (17, 0), range(0, 6)),
+VENTANAS = (("manana", (6, 40), (11, 30), range(0, 7)),             # domingo: solo durante la campaña de diciembre
+            ("reel", (12, 10), (17, 0), range(0, 7)),
             ("hortalizas", (10, 30), (15, 0), range(3, 4)),     # jueves: patatas de la Lonja de León
             ("legumbres", (10, 30), (15, 0), range(4, 5)),      # viernes: alubias de la Lonja de León
             ("historia", (17, 30), (21, 30), range(0, 5)),      # lunes a viernes
@@ -639,8 +639,11 @@ VENTANAS = (("manana", (6, 40), (11, 30), range(0, 6)),
 
 def franja_pendiente(ahora: datetime, estado: dict, hoy: date) -> str | None:
     """La primera franja de hoy que ya toca y aún no se ha publicado (None si no queda ninguna)."""
+    import campana
     hm = (ahora.hour, ahora.minute)
     for franja, desde, hasta, dias in VENTANAS:
+        if campana.activa(hoy) and franja not in campana.FRANJAS:       # diciembre: solo post, reel 2D y reel 3D
+            continue
         if hoy.weekday() in dias and desde <= hm <= hasta and not hecha(estado, franja, hoy):
             return franja
     return None
@@ -684,6 +687,17 @@ def elegir(franja: str, datos: dict, estado: dict, hoy: date) -> dict | None:
         if franja == "extra":
             return reels30.programado_hoy(hoy, estado)
         return reels30.item_extra(franja.split(":", 1)[1], hoy)
+    if franja in ("manana", "reel") or franja.startswith(("post:", "dibujo:")):
+        import campana                                # del 2 al 31 dic: post con diseño del día y reel 2D de dibujo
+        dia_c = date.fromisoformat(franja.split(":", 1)[1]) if ":" in franja else hoy
+        if campana.activa(dia_c) and campana.plan(dia_c):
+            if franja.startswith(("manana", "post")):
+                it = campana.post(datos, estado, dia_c)
+            else:
+                it = campana.reel_2d(datos, dia_c, estado)
+            if it and ":" in franja:                  # ensayo de otro día: mismo nombre con la fecha de hoy
+                it = {**it, "id": it["id"] + "-ensayo"}
+            return it
     if franja == "diario" or franja.startswith(("diario:", "diario-voz:")):   # los 30 reels 3D (reels30.py), todos los días
         import reels30
         if franja == "diario":
@@ -752,6 +766,12 @@ def crear_archivos(item: dict, datos: dict, hoy: date, carpeta: Path) -> None:
     elif item["tipo"] == "hortalizas":
         import hortalizas
         hortalizas.imagen(datos, hoy, carpeta / item["imagenes"][0], item.get("mesa", "hortalizas"))
+    elif item["tipo"] == "post":
+        import posts
+        posts.render(item, carpeta)
+    elif item["tipo"] == "dibujo":
+        import dos2d
+        dos2d.render(item["spec"], carpeta / item["video"])
     elif item["tipo"] == "tres":
         import reels30
         reels30.reel(item, carpeta / item["video"])

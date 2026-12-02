@@ -9,8 +9,8 @@ reels30 = _cargar("reels30")
 
 def test_treinta_dias_seguidos():
     g = reels30.guiones()
-    assert [r["n"] for r in g] == list(range(1, 31))
-    assert [r["fecha"] for r in g] == [(date(2026, 11, 22) + timedelta(days=i)).isoformat() for i in range(30)]
+    assert [r["n"] for r in g] == list(range(1, 41))                       # 30 + los 10 de la campaña de diciembre
+    assert [r["fecha"] for r in g] == [(date(2026, 11, 22) + timedelta(days=i)).isoformat() for i in range(40)]
     assert all(r["voz"] is None for r in g)
 
 

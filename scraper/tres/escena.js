@@ -26,7 +26,8 @@ escena.fog = new THREE.Fog(0xe4ebe0, 22, 60);
 const camara = new THREE.PerspectiveCamera(55, W / H, 0.1, 200);
 const HF = Math.tan(THREE.MathUtils.degToRad(55 / 2)) * W / H;             // media anchura visible por unidad de distancia
 const lejos = media => media / HF;                                            // distancia para que quepa ±media
-escena.add(new THREE.HemisphereLight(0xffffff, 0xa9b8a2, 1.3));
+const hemi = new THREE.HemisphereLight(0xffffff, 0xa9b8a2, 1.3);
+escena.add(hemi);
 const sol = new THREE.DirectionalLight(0xfff4e0, 2.4);
 sol.position.set(7, 14, 9);
 sol.castShadow = true;
@@ -37,6 +38,49 @@ const suelo = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshSta
 suelo.rotation.x = -Math.PI / 2;
 suelo.receiveShadow = true;
 escena.add(suelo);
+
+// ---------- ambientes: cada día uno distinto (lo elige Python, spec.ambiente) ----------
+const AMBIENTES = {
+  campo:     { cielo: 0xe4ebe0, suelo: 0xdde5d8, hemi: [0xffffff, 0xa9b8a2, 1.3], sol: [0xfff4e0, 2.4], oscuro: false, part: null },
+  atardecer: { cielo: 0xf2c6a0, suelo: 0xe6c79f, hemi: [0xffe3c8, 0x8a6a5a, 1.15], sol: [0xffa860, 2.7], oscuro: false, part: "polvo" },
+  noche:     { cielo: 0x18213d, suelo: 0x27324f, hemi: [0x9fb0ff, 0x1c2238, 0.95], sol: [0xd6deff, 2.0], oscuro: true, part: "luces" },
+  nieve:     { cielo: 0xdbe6f1, suelo: 0xf6f9fc, hemi: [0xffffff, 0xb6c4d6, 1.45], sol: [0xeef4ff, 2.2], oscuro: false, part: "nieve" },
+  navidad:   { cielo: 0x5f161c, suelo: 0x7d2328, hemi: [0xffe6cc, 0x3a1416, 1.05], sol: [0xffd59a, 2.5], oscuro: true, part: "nieve" },
+  menta:     { cielo: 0xd3eee3, suelo: 0xc0e2d2, hemi: [0xffffff, 0x8fb7a3, 1.3], sol: [0xfff8e6, 2.3], oscuro: false, part: "polvo" },
+  dorado:    { cielo: 0xf6e7bf, suelo: 0xead39a, hemi: [0xfff6dc, 0x9c8150, 1.2], sol: [0xffd27a, 2.6], oscuro: false, part: "grano" },
+};
+let AMB = AMBIENTES.campo, ESPEJO = false;
+const particulas = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 0.09, transparent: true, opacity: 0.9, depthWrite: false }));
+const BASE_P = [];
+{
+  let s = 12345; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 700; i++) BASE_P.push([rnd() * 30 - 15, rnd() * 14, rnd() * 26 - 16, 0.3 + rnd()]);
+  particulas.geometry.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(BASE_P.length * 3), 3));
+}
+escena.add(particulas);
+function ponerAmbiente(nombre) {
+  AMB = AMBIENTES[nombre] || AMBIENTES.campo;
+  escena.background = new THREE.Color(AMB.cielo); escena.fog.color = new THREE.Color(AMB.cielo);
+  suelo.material.color = new THREE.Color(AMB.suelo);
+  hemi.color = new THREE.Color(AMB.hemi[0]); hemi.groundColor = new THREE.Color(AMB.hemi[1]); hemi.intensity = AMB.hemi[2];
+  sol.color = new THREE.Color(AMB.sol[0]); sol.intensity = AMB.sol[1];
+  fundido.material.color = new THREE.Color(AMB.cielo);
+  particulas.visible = !!AMB.part;
+  particulas.material.color = new THREE.Color({ nieve: 0xffffff, luces: 0xffe08a, polvo: 0xfff1d6, grano: 0xc89a3c }[AMB.part] || 0xffffff);
+  particulas.material.size = { nieve: 0.11, luces: 0.13, polvo: 0.05, grano: 0.08 }[AMB.part] || 0.08;
+}
+function moverParticulas(t) {
+  if (!AMB.part) return;
+  const a = particulas.geometry.attributes.position;
+  BASE_P.forEach(([x, y, z, v], i) => {
+    let px = x, py = y, pz = z;
+    if (AMB.part === "nieve") { py = ((y - t * 0.9 * v) % 14 + 14) % 14; px = x + Math.sin(t * 0.7 + i) * 0.4; }
+    else if (AMB.part === "luces") { py = 0.4 + (y % 5) + Math.sin(t * v + i) * 0.4; px = x + Math.cos(t * 0.5 * v + i) * 0.5; }
+    else { py = ((y + t * 0.25 * v) % 14); px = x + Math.sin(t * 0.3 + i) * 0.6; }
+    a.setXYZ(i, px, py, pz);
+  });
+  a.needsUpdate = true;
+}
 
 // Capa 2D (títulos y textos) encima del 3D
 const hud = new THREE.Scene();
@@ -97,7 +141,7 @@ function cartel(texto, { tam = 64, color = C.tinta, fondo = null, peso = 700, fu
 }
 
 // ---------- capa de títulos común ----------
-function titular(titulo, sub, { y = 250, oscuro = false } = {}) {
+function titular(titulo, sub, { y = 250, oscuro = AMB.oscuro } = {}) {
   return placa(40, y - 30, 960, 380, (g, w0) => {
     const w = w0 - 60;
     g.font = '700 96px "Barlow Condensed"';
@@ -118,14 +162,14 @@ function titular(titulo, sub, { y = 250, oscuro = false } = {}) {
     }
   });
 }
-function marca(oscuro = false) {
+function marca(oscuro = AMB.oscuro) {
   return placa(70, 150, 600, 70, g => {
     g.fillStyle = oscuro ? "#ffffff" : hex(C.pino);
     g.font = '700 46px "Barlow Condensed"'; g.textBaseline = "middle";
     g.fillText("LONJAS CyL", 0, 35);
   });
 }
-const fundido = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: 0xe4ebe0, transparent: true, opacity: 0, depthTest: false }));
+var fundido = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: 0xe4ebe0, transparent: true, opacity: 0, depthTest: false }));
 fundido.position.set(W / 2, H / 2, 5);
 hud.add(fundido);
 
@@ -256,7 +300,7 @@ const TIPOS = {
       return { g, valor, nombre, c, it };
     });
     const placas = [marca(), titular(e.titulo, e.sub)];
-    if (e.nota) placas.push(placa(70, 1560, 900, 90, g => { g.font = '600 38px "Public Sans"'; g.fillStyle = hex(C.pino); g.textBaseline = "middle"; g.fillText(e.nota, 0, 45); }));
+    if (e.nota) placas.push(placa(70, 1560, 900, 90, g => { g.font = '600 38px "Public Sans"'; g.fillStyle = AMB.oscuro ? "#ffffff" : hex(C.pino); g.textBaseline = "middle"; g.fillText(e.nota, 0, 45); }));
     const ancho = Math.max(4, (n - 1) * paso + 2);
     return { grupo, placas,
       anim(p, t) {
@@ -408,6 +452,82 @@ const TIPOS = {
       cam: p => { const a = 0.2 - p * 0.4, r = lejos(3.9); return [Math.sin(a) * r, 5.2 - p * 1.2, Math.cos(a) * r, 0, 2.4, 0]; } };
   },
 
+  podio(e) {                                         // los tres primeros en un podio, con confeti
+    const grupo = new THREE.Group(), top = (e.items || []).slice(0, 3);
+    const orden = [1, 0, 2], alturas = [2.6, 1.8, 1.2], xs = [0, -2.15, 2.15], medallas = [0xe0b252, 0xc9ced3, 0xc98a4b];
+    const piezas = top.map((it, k) => {
+      const bloque = sombra(new THREE.Mesh(new THREE.BoxGeometry(2, 1, 1.8), mat(k === 0 ? C.paja : C.pino2)));
+      const num = cartel(String(k + 1), { tam: 120, color: C.hoja, alto: 0.9 });
+      const valor = cartel(it.texto, { tam: 76, fondo: k === 0 ? C.paja : C.pino, color: C.hoja, alto: 1.0 });
+      const nombre = cartel(it.etiqueta, { tam: 58, fondo: C.hoja, color: C.tinta, alto: 0.7, fuente: "Public Sans", ancho: 420 });
+      const medalla = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 40), mat(medallas[k], { metalness: 0.3, roughness: 0.35, emissive: medallas[k], emissiveIntensity: 0.25 })));
+      medalla.rotation.x = Math.PI / 2;
+      [valor, nombre, num].forEach(c => { c.material.opacity = 0; });
+      grupo.add(bloque, num, valor, nombre, medalla);
+      return { bloque, num, valor, nombre, medalla, h: alturas[k], x: xs[k], orden: orden.indexOf(k) };
+    });
+    const confeti = [];
+    { let s = 777; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.2), new THREE.MeshBasicMaterial({ color: [C.paja2, C.sube, C.baja, 0x3d9fd6, 0xffffff][i % 5], side: THREE.DoubleSide }));
+        m.userData = { x: r() * 9 - 4.5, z: r() * 3 - 1.5, v: 0.8 + r() * 1.4, f: r() * 6 }; m.visible = false; grupo.add(m); confeti.push(m); } }
+    const placas = [marca(), titular(e.titulo, e.sub)];
+    if (e.nota) placas.push(placa(70, 1560, 900, 90, g => { g.font = '600 38px "Public Sans"'; g.fillStyle = AMB.oscuro ? "#ffffff" : hex(C.pino); g.textBaseline = "middle"; g.fillText(e.nota, 0, 45); }));
+    return { grupo, placas,
+      anim(p, t) {
+        piezas.forEach(({ bloque, num, valor, nombre, medalla, h, x, orden: o }) => {
+          const k = ease(tramo(p, 0.08 + o * 0.12, 0.38 + o * 0.12)), hh = Math.max(0.02, h * k);
+          bloque.scale.y = hh; bloque.position.set(x, hh / 2, 0);
+          num.position.set(x, hh / 2, 0.95); num.material.opacity = k;
+          medalla.position.set(x, hh + 0.55 + Math.sin(t * 2 + x) * 0.06, 0); medalla.rotation.z = t * 2; medalla.visible = k > 0.95;
+          valor.position.set(x, hh + 1.55, 0); valor.material.opacity = tramo(p, 0.35 + o * 0.12, 0.5 + o * 0.12);
+          nombre.position.set(x, 0.3, 1.6); nombre.material.opacity = tramo(p, 0.15, 0.3);
+        });
+        const lanza = p > 0.62;
+        confeti.forEach(m => { const u = m.userData, tt = (t - u.f * 0.1) * u.v; m.visible = lanza;
+          m.position.set(u.x + Math.sin(tt * 2) * 0.3, 7 - ((tt * 1.4) % 7.5), u.z); m.rotation.set(tt * 3, tt * 2, 0); });
+      },
+      cam: p => { const a = 0.25 - p * 0.5, r = lejos(3.6); return [Math.sin(a) * r, 2.4 + p * 0.6, Math.cos(a) * r, 0, 2.7, 0]; } };
+  },
+
+  marcador(e) {                                      // panel de fichas que giran (como en las estaciones) hasta la cifra
+    const grupo = new THREE.Group(), texto = String(e.texto ?? ""), n = Math.max(1, texto.length);
+    const ancho = Math.min(1.05, 7.4 / n), alto = ancho * 1.45;
+    const cara = ch => lienzo(200, 290, g => {
+      g.fillStyle = "#1d2420"; redondo(g, 0, 0, 200, 290, 20); g.fill();
+      g.fillStyle = "#2a332e"; g.fillRect(0, 0, 200, 145);
+      g.fillStyle = "#f6e7bf"; g.font = '700 230px "Barlow Condensed"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, 100, 158);
+      g.fillStyle = "#000"; g.fillRect(0, 143, 200, 4);
+    });
+    const AZAR = "0123456789";
+    const fichas = [...texto].map((ch, i) => {
+      const caras = [cara(ch), ...[...AZAR].map(cara)];
+      const m = sombra(new THREE.Mesh(new THREE.BoxGeometry(ancho * 0.94, alto, 0.12), [mat(0x1d2420), mat(0x1d2420), mat(0x1d2420), mat(0x1d2420),
+        new THREE.MeshStandardMaterial({ map: caras[1], roughness: 0.5 }), mat(0x1d2420)]));
+      m.position.set(-(n - 1) * ancho / 2 + i * ancho, 3.4, 0);
+      grupo.add(m);
+      return { m, caras, i };
+    });
+    const marco = sombra(new THREE.Mesh(new THREE.BoxGeometry(n * ancho + 0.5, alto + 0.5, 0.1), mat(C.pino)));
+    marco.position.set(0, 3.4, -0.1); grupo.add(marco);
+    const unidad = cartel(e.unidad || "", { tam: 80, fondo: C.paja, color: C.hoja, alto: 1.0 });
+    unidad.position.set(0, 3.4 - alto / 2 - 0.9, 0.2); unidad.material.opacity = 0; grupo.add(unidad);
+    const placas = [marca(), titular(e.titulo, e.sub)];
+    if (e.nota) placas.push(placa(70, 1500, 940, 160, (g, w) => { g.font = '600 40px "Public Sans"'; g.fillStyle = AMB.oscuro ? "#ffffff" : hex(C.tinta); g.textBaseline = "top";
+      partir(g, e.nota, w - 20).slice(0, 3).forEach((l, i) => g.fillText(l, 0, i * 50)); }));
+    return { grupo, placas,
+      anim(p, t) {
+        fichas.forEach(({ m, caras, i }) => {
+          const fin = 0.25 + i * 0.05, girando = p < fin;
+          const idx = girando ? 1 + (Math.floor(t * 14 + i * 3) % 10) : 0;
+          if (m.material[4].map !== caras[idx]) { m.material[4].map = caras[idx]; m.material[4].needsUpdate = true; }
+          m.rotation.x = girando ? Math.sin(t * 40 + i) * 0.25 : 0;
+        });
+        unidad.material.opacity = tramo(p, 0.5, 0.62);
+        grupo.rotation.y = Math.sin(t * 0.5) * 0.12;
+      },
+      cam: p => [0, 3.2, lejos(n * ancho / 2 + 0.8) - p * 0.6, 0, 3.0, 0] };
+  },
+
   cierre(e) {
     const grupo = new THREE.Group();
     const alturas = [1.4, 2.2, 1.8, 2.9, 2.0];
@@ -431,6 +551,7 @@ let partes = [], total = 0;
 window.montar = async spec => {
   await document.fonts.load('700 40px "Barlow Condensed"'); await document.fonts.load('600 40px "Barlow Condensed"');
   await document.fonts.load('600 40px "Public Sans"'); await document.fonts.load('700 40px "Public Sans"');
+  ponerAmbiente(spec.ambiente); ESPEJO = !!spec.espejo;
   partes = []; total = 0;
   for (const e of spec.escenas) {
     const hacer = TIPOS[e.tipo];
@@ -449,7 +570,9 @@ window.cuadro = t => {
   const local = Math.min(actual.dur, t - actual.ini), p = local / actual.dur;
   actual.anim(p, t);
   const [x, y, z, mx, my, mz] = actual.cam(p);
-  camara.position.set(x, y, z); camara.lookAt(mx, my, mz);
+  const f = ESPEJO ? -1 : 1;                                   // un día gira a un lado y otro día al otro
+  camara.position.set(x * f, y, z); camara.lookAt(mx * f, my, mz);
+  moverParticulas(t);
   const entra = actual.ini > 0 ? 1 - Math.min(1, local / TRANS) : 0;
   const sale = actual.ini + actual.dur < total ? Math.max(0, (local - (actual.dur - TRANS)) / TRANS) : 0;
   fundido.material.opacity = Math.max(entra, sale);

@@ -18,7 +18,8 @@ PAGINA = Path(__file__).resolve().parent / "tres" / "escena.html"
 FPS = 30
 
 
-def render(spec: dict, destino: Path, voz: Path | None = None, fps: int = FPS) -> Path:
+def render(spec: dict, destino: Path, voz: Path | None = None, fps: int = FPS, pagina: Path = PAGINA) -> Path:
+    """También dibuja los reels 2D (scraper/dos/escena.html): misma interfaz montar(spec) / cuadro(t)."""
     from playwright.sync_api import sync_playwright
     destino.parent.mkdir(parents=True, exist_ok=True)
     mudo = destino.with_name(destino.stem + "-mudo.mp4")
@@ -28,7 +29,7 @@ def render(spec: dict, destino: Path, voz: Path | None = None, fps: int = FPS) -
         pag = nav.new_page(viewport={"width": 1080, "height": 1920})
         errores: list[str] = []
         pag.on("pageerror", lambda e: errores.append(str(e)))
-        pag.goto(PAGINA.as_uri())
+        pag.goto(pagina.as_uri())
         pag.wait_for_function("window.listo === true", timeout=60000)
         total = pag.evaluate("spec => montar(spec)", spec)
         n = int(round(total * fps))
@@ -39,7 +40,7 @@ def render(spec: dict, destino: Path, voz: Path | None = None, fps: int = FPS) -
                 url = pag.evaluate("t => cuadro(t)", i / fps)
                 ff.stdin.write(base64.b64decode(url.split(",", 1)[1]))
                 if errores:
-                    raise RuntimeError("Error en la escena 3D: " + errores[0])
+                    raise RuntimeError("Error en la escena: " + errores[0])
         finally:
             ff.stdin.close()
             ff.wait()
