@@ -400,7 +400,48 @@ def texto_publicacion(nombre: str, web: str = WEB) -> str:
             + etiquetas(*ETIQUETAS[nombre], "#LonjasCyL"))
 
 
+# ---------- Llamada a probadores del simulador de riego (orden del dueño, 2 dic 2026) ----------
+# Carrusel con el mismo motor que los posts de diciembre (posts.py). El formulario es de Google Forms y es del dueño.
+
+FORMULARIO_PROBADORES = "https://forms.gle/XpFvqszPUKThZmaq9"
+CIERRE_PROBADORES = "domingo 6 de diciembre"
+
+
+def item_probadores(hoy: date) -> dict:
+    import posts
+    form = FORMULARIO_PROBADORES.replace("https://", "")
+    slides = [
+        {"clase": "portada", "titulo": "Buscamos 20 regantes", "sub": "Prueba gratis nuestro simulador de riego en tu parcela y ayúdanos a mejorarlo",
+         "chips": ["Gratis", "4 semanas", "20 plazas"]},
+        {"clase": "rejilla", "titulo": "Qué hace con tu parcela", "sub": "Metes tu recinto del SIGPAC y te calcula:",
+         "celdas": [{"nombre": "Cuánta agua", "valor": "m³/ha", "detalle": "la que pide tu cultivo"},
+                    {"nombre": "Cuándo regar", "valor": "Fechas", "detalle": "riegos semana a semana"},
+                    {"nombre": "Cuánto cuesta", "valor": "€/ha", "detalle": "bombear con luz o gasóleo"},
+                    {"nombre": "Qué sistema", "valor": "Compara", "detalle": "pivot, cobertura o goteo"}]},
+        {"clase": "tarjeta", "numero": "20", "titulo": "¿Quién puede apuntarse?",
+         "texto": "Regantes de Castilla y León con pivot, cobertura, goteo, cañón o surcos. Elegimos a mano para que haya de todo."},
+        {"clase": "tarjeta", "numero": "2 min", "titulo": f"Apúntate antes del {CIERRE_PROBADORES}",
+         "texto": f"Entra en {form} (también está en nuestro canal de Telegram). A los elegidos les mandamos su clave por privado."},
+    ]
+    texto = "\n".join([
+        "💧 Buscamos 20 regantes para probar nuestro simulador de riego", "",
+        "Estamos terminando una herramienta gratuita dentro de Lonjas CyL. Metes tu parcela del SIGPAC y te calcula:",
+        "✅ el agua que pide tu cultivo", "✅ cuándo y cuánto regar", "✅ lo que te cuesta bombear, con luz o con gasóleo",
+        "✅ qué sistema te sale más a cuenta (pivot, cobertura, goteo…)", "",
+        "Antes de abrirla a todos queremos que la probéis quienes regáis de verdad: 4 semanas, gratis y en tu propia parcela. "
+        "Solo te pedimos tu opinión sincera.", "",
+        f"👉 Apúntate en 2 minutos: {form} (el enlace también está en nuestro canal de Telegram, t.me/lonjas_cyl).",
+        f"Inscripciones hasta el {CIERRE_PROBADORES}. Elegimos a mano para que haya de todo y a los elegidos les mandamos su clave por privado.", "",
+        "¿Conoces a alguien que riegue? Etiquétalo o pásale esto.", "",
+        etiquetas("#regadio", "#riego", "#agricultores", "#castillayleon", "#LonjasCyL")])
+    base = f"{hoy}-probadores-riego"
+    return {"tipo": "post", "id": base, "texto": texto, "imagenes": [f"{base}-{i + 1}.jpg" for i in range(len(slides))],
+            "diseno": "suave", "slides": slides, "fecha_txt": posts.fecha_larga(hoy)}
+
+
 def item(nombre: str, hoy: date) -> dict | None:
+    if nombre == "probadores":         # carrusel de la llamada a probadores del simulador de riego
+        return item_probadores(hoy)
     if nombre in GUIAS:                # foto con los pasos, no reel
         return item_guia(nombre, hoy)
     if nombre not in ESPECIALES:

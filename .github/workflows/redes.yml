@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       franja:
-        description: "Vacío = lo que toque ahora y falte por publicar. Diciembre: post:AAAA-MM-DD o dibujo:AAAA-MM-DD (ensayo del post o del reel 2D de ese día). O: manana, reel, tarde, historia, diario:N (reel 3D N de 30), historias-todas o semana-todas (con probar=si: vista previa de los cinco), especial:instalar, especial:explotacion, especial:tratamientos, especial:tratamientos-voz, especial:iphone, especial:android, especial:ordenador (foto con los pasos)"
+        description: "Vacío = lo que toque ahora y falte por publicar. Diciembre: post:AAAA-MM-DD o dibujo:AAAA-MM-DD (ensayo del post o del reel 2D de ese día). O: manana, reel, tarde, historia, diario:N (reel 3D N de 30), historias-todas o semana-todas (con probar=si: vista previa de los cinco), especial:instalar, especial:explotacion, especial:tratamientos, especial:tratamientos-voz, especial:iphone, especial:android, especial:ordenador (foto con los pasos), especial:probadores (carrusel: buscamos regantes para el simulador de riego)"
         required: false
         default: ""
       probar:
