@@ -18,7 +18,11 @@
 <header class="cab t-cab">
   <div><h1>Terreno y drenaje <span class="t-prueba">En pruebas · privado</span></h1>
     <p>Recintos SIGPAC, relieve LiDAR del IGN, curvas de nivel, escorrentía y lluvia en 3D</p></div>
-  <div class="controles"><span id="modo-datos" class="t-chip" hidden></span><a class="enlace" id="enlace-panel" href="./">Panel</a>
+  <div class="controles"><span id="modo-datos" class="t-chip" hidden></span>
+    <div class="selector t-modo" role="group" aria-label="Cuántas opciones ver" id="modo-vista">
+      <button type="button" data-modo="sencillo" aria-pressed="true" title="Solo lo necesario, en lenguaje llano">Sencillo</button>
+      <button type="button" data-modo="pro" aria-pressed="false" title="Todos los pasos y ajustes técnicos">Profesional</button></div>
+    <button type="button" class="sec" id="op-abrir" hidden>Danos tu opinión</button><a class="enlace" id="enlace-panel" href="./">Panel</a>
     <button type="button" class="sec" id="salir" hidden>Salir</button></div>
 </header>
 
@@ -93,7 +97,16 @@
       <button type="button" id="b-3d" class="t-ancho" disabled>Ver en 3D y simular lluvia</button>
     </section>
 
-    <section class="caja" id="capas" hidden>
+    <section class="caja t-plan" id="plan" hidden aria-live="polite">
+      <div class="caja-cab"><h2>Tu plan de riego</h2><span class="t-chip" id="plan-estado"></span></div>
+      <ul class="t-plan-lista" id="plan-lista"></ul>
+      <p class="t-plan-rec-tit" id="plan-rec-tit" hidden><b>Te recomiendo</b></p>
+      <ul class="t-avisos" id="plan-rec"></ul>
+      <div class="t-fila"><button type="button" id="plan-todo">Calcular lo que falta</button><button type="button" class="sec" id="plan-semana">¿Cuánto riego esta semana?</button><button type="button" class="sec" id="plan-memoria">Memoria (PDF)</button></div>
+      <p class="nota">Resumen en lenguaje llano de lo calculado más abajo. En la vista «Profesional» tienes todos los pasos y ajustes.</p>
+    </section>
+
+    <section class="caja" id="capas" data-pro hidden>
       <h2>Capas</h2>
       <div class="t-control"><span>Color</span>
         <div class="selector" role="group" aria-label="Color del mapa">
@@ -113,7 +126,7 @@
     </section>
 
 
-    <section class="caja" id="suelo" hidden>
+    <section class="caja" id="suelo" data-pro hidden>
       <div class="caja-cab"><h2>Suelo de la parcela</h2><span class="t-chip">Paso 0</span></div>
       <p class="nota">Cuánta agua guarda el suelo y cuánto infiltra salen de su textura. Búscala en el mapa mundial de suelos (SoilGrids, celdas de 250 m) o, mejor, escribe tu análisis de laboratorio.</p>
       <form id="f-suelo" class="t-form" novalidate>
@@ -139,7 +152,7 @@
       </div>
     </section>
 
-    <section class="caja" id="diseno" hidden>
+    <section class="caja" id="diseno" data-pro hidden>
       <div class="caja-cab"><h2>Diseño agronómico</h2><span class="t-chip">Paso 1</span></div>
       <p class="nota">Antes de elegir aspersores o goteros: cuánta agua pide el cultivo en el peor momento de un año seco, con qué dosis y cada cuántos días, y qué caudal hace falta. Usa el sistema y el suelo del simulador de abajo.</p>
       <form id="f-diseno" class="t-form" novalidate>
@@ -180,58 +193,58 @@
           <label class="t-campo t-ancho2">Aspersor <select id="rg-aspersor"></select></label>
           <label class="t-campo">Entre laterales (m) <input id="rg-sl" type="number" min="6" max="40" step="0.5" value="18"></label>
           <label class="t-campo">Entre aspersores (m) <input id="rg-se" type="number" min="6" max="40" step="0.5" value="18"></label>
-          <label class="t-campo">Disposición <select id="rg-disp"><option value="rect">Rectangular</option><option value="tres">Tresbolillo</option></select></label>
-          <label class="t-campo">Tubería lateral <select id="rg-tubo-asp"></select></label>
+          <label class="t-campo" data-pro>Disposición <select id="rg-disp"><option value="rect">Rectangular</option><option value="tres">Tresbolillo</option></select></label>
+          <label class="t-campo" data-pro>Tubería lateral <select id="rg-tubo-asp"></select></label>
           <label class="t-campo">Viento (m/s) <input id="rg-viento" type="number" min="0" max="12" step="0.5" value="2"></label>
           <button type="button" class="t-campo" id="rg-viento-zona" title="Mediana del viento de junio a agosto de los tres últimos años">Viento de verano de esta zona</button>
           <p class="nota t-ancho" id="rg-viento-txt" hidden></p>
-          <label class="t-campo">Sopla hacia <select id="rg-viento-dir"><option value="0">Norte</option><option value="45">Noreste</option><option value="90">Este</option><option value="135">Sureste</option><option value="180">Sur</option><option value="225">Suroeste</option><option value="270">Oeste</option><option value="315">Noroeste</option></select></label>
-          <label class="t-campo">Horario <select id="rg-horario"><option value="noche">Noche</option><option value="dia">Día</option></select></label>
+          <label class="t-campo" data-pro>Sopla hacia <select id="rg-viento-dir"><option value="0">Norte</option><option value="45">Noreste</option><option value="90">Este</option><option value="135">Sureste</option><option value="180">Sur</option><option value="225">Suroeste</option><option value="270">Oeste</option><option value="315">Noroeste</option></select></label>
+          <label class="t-campo" data-pro>Horario <select id="rg-horario"><option value="noche">Noche</option><option value="dia">Día</option></select></label>
         </fieldset>
 
         <fieldset id="rg-got" class="t-grupo-campos" hidden>
           <label class="t-campo t-ancho2">Gotero <select id="rg-gotero"></select></label>
           <label class="t-campo">Entre líneas (m) <input id="rg-sll" type="number" min="0.2" max="10" step="0.1" value="1.5"></label>
           <label class="t-campo"><span id="rg-sg-txt">Entre goteros (m)</span> <input id="rg-sg" type="number" min="0.1" max="10" step="0.05" value="0.5"></label>
-          <label class="t-campo">Tubo <select id="rg-tubo-got"></select></label>
-          <label class="t-check t-campo" title="Goteo subterráneo: el riego no moja la superficie"><input type="checkbox" id="rg-enterrado"> Goteo enterrado</label>
+          <label class="t-campo" data-pro>Tubo <select id="rg-tubo-got"></select></label>
+          <label class="t-check t-campo" title="Goteo subterráneo: el riego no moja la superficie" data-pro><input type="checkbox" id="rg-enterrado"> Goteo enterrado</label>
           <label class="t-campo"><span id="rg-porplanta-txt">Goteros por planta</span> <input id="rg-porplanta" type="number" min="1" max="12" step="1" value="1"></label>
         </fieldset>
 
         <fieldset id="rg-piv" class="t-grupo-campos" hidden>
           <label class="t-campo t-ancho2">Emisores <select id="rg-emisor-piv"></select></label>
           <label class="t-campo">Longitud del brazo (m) <input id="rg-long" type="number" min="50" max="900" step="1" value="300"></label>
-          <label class="t-campo">Tubería <select id="rg-tubo-piv"></select></label>
+          <label class="t-campo" data-pro>Tubería <select id="rg-tubo-piv"></select></label>
           <div class="t-ancho2 t-fila"><button type="button" class="sec" id="rg-ajustar">Ajustar al recinto</button><span class="nota">pone el pivot donde cabe el círculo más grande</span></div>
           <label class="t-check t-campo t-ancho2"><input type="checkbox" id="rg-canon"> Cañón final (+18 m de alcance)</label>
-          <label class="t-campo">Sector desde (°) <input id="rg-sec-a" type="number" min="0" max="359" step="1" value="0"></label>
-          <label class="t-campo">hasta (°) <input id="rg-sec-b" type="number" min="0" max="359" step="1" value="0"></label>
-          <p class="nota t-ancho2">Rumbos de brújula (0 = norte, 90 = este), en sentido horario. Iguales = círculo completo.</p>
-          <label class="t-campo">Salidas cada (m) <input id="rg-sepsal" type="number" min="1" max="6" step="0.1" value="3"></label>
-          <label class="t-campo">Caudal (l/s por ha) <input id="rg-qesp" type="number" min="0.3" max="2.5" step="0.05" value="1"></label>
-          <label class="t-campo">Velocidad última torre (m/min) <input id="rg-vel" type="number" min="0.5" max="5" step="0.1" value="2.7"></label>
-          <label class="t-campo">Temporizador (%) <input id="rg-temp" type="number" min="5" max="100" step="5" value="50"></label>
+          <label class="t-campo" data-pro>Sector desde (°) <input id="rg-sec-a" type="number" min="0" max="359" step="1" value="0"></label>
+          <label class="t-campo" data-pro>hasta (°) <input id="rg-sec-b" type="number" min="0" max="359" step="1" value="0"></label>
+          <p class="nota t-ancho2" data-pro>Rumbos de brújula (0 = norte, 90 = este), en sentido horario. Iguales = círculo completo.</p>
+          <label class="t-campo" data-pro>Salidas cada (m) <input id="rg-sepsal" type="number" min="1" max="6" step="0.1" value="3"></label>
+          <label class="t-campo" data-pro>Caudal (l/s por ha) <input id="rg-qesp" type="number" min="0.3" max="2.5" step="0.05" value="1"></label>
+          <label class="t-campo" data-pro>Velocidad última torre (m/min) <input id="rg-vel" type="number" min="0.5" max="5" step="0.1" value="2.7"></label>
+          <label class="t-campo" data-pro>Temporizador (%) <input id="rg-temp" type="number" min="5" max="100" step="5" value="50"></label>
           <label class="t-campo">Viento (m/s) <input id="rg-pviento" type="number" min="0" max="12" step="0.5" value="2"></label>
           <button type="button" class="t-campo" id="rg-pviento-zona">Viento de verano de esta zona</button>
           <p class="nota t-ancho2" id="rg-pviento-txt" hidden></p>
-          <label class="t-campo">Horario <select id="rg-phorario"><option value="noche">Noche</option><option value="dia">Día</option></select></label>
+          <label class="t-campo" data-pro>Horario <select id="rg-phorario"><option value="noche">Noche</option><option value="dia">Día</option></select></label>
         </fieldset>
 
         <fieldset class="t-grupo-campos">
           <label class="t-campo"><span id="rg-presion-txt">Presión en la toma (bar)</span> <input id="rg-presion" type="number" min="0.3" max="8" step="0.1" value="4.5"></label>
-          <label class="t-check t-campo"><input type="checkbox" id="rg-regulador"> <span id="rg-regulador-txt">Regulador en cada lateral</span></label>
-          <label class="t-campo solo-lineas" id="fila-regulada">Presión regulada (bar) <input id="rg-regulada" type="number" min="0.3" max="6" step="0.1" value="3.5"></label>
+          <label class="t-check t-campo" data-pro><input type="checkbox" id="rg-regulador"> <span id="rg-regulador-txt">Regulador en cada lateral</span></label>
+          <label class="t-campo solo-lineas" id="fila-regulada" data-pro>Presión regulada (bar) <input id="rg-regulada" type="number" min="0.3" max="6" step="0.1" value="3.5"></label>
           <label class="t-campo solo-lineas">Caudal disponible en la toma (m³/h) <input id="rg-qdisp" type="number" min="1" max="5000" step="1" value="150"></label>
-          <label class="t-campo solo-lineas" title="PVC enterrado, aluminio de enganche rápido (en superficie, movible) o comparar los dos y quedarse con el más barato que cumple">Material de la red <select id="rg-red-mat">
+          <label class="t-campo solo-lineas" title="PVC enterrado, aluminio de enganche rápido (en superficie, movible) o comparar los dos y quedarse con el más barato que cumple" data-pro>Material de la red <select id="rg-red-mat">
             <option value="auto">Comparar PVC y aluminio</option><option value="pvc">PVC enterrado</option><option value="aluminio">Aluminio de enganche rápido</option></select></label>
-          <label class="t-campo solo-lineas">Tubería principal <select id="rg-red"></select></label>
-          <label class="t-campo solo-lineas" title="Para el diámetro económico: horas que bombea la instalación en un año (todos los sectores). 0 = solo el más barato que cumple">Horas de bombeo al año <input id="rg-horas-ano" type="number" min="0" max="8760" step="50" value="1000"></label>
-          <label class="t-campo solo-lineas" title="Precio medio de la energía (con peajes y cargos o con gasóleo) para el diámetro económico">Energía media (€/kWh) <input id="rg-ekwh" type="number" min="0" max="1" step="0.005" value="0.12"></label>
-          <label class="t-campo solo-lineas" title="Filtros, contador, válvula y equipo de fertirrigación">Pérdidas en el cabezal (bar) <input id="rg-cabezal" type="number" min="0" max="2" step="0.05" value="0.3"></label>
-          <label class="t-campo solo-lineas" title="Tiempo en que se cierra la válvula de sector (golpe de ariete)">Cierre de válvulas (s) <input id="rg-cierre" type="number" min="0.5" max="120" step="0.5" value="5"></label>
-          <label class="t-campo solo-lineas">Lateral máx. (m) <input id="rg-lmax" type="number" min="10" max="400" step="1" value="108"></label>
-          <label class="t-campo solo-lineas">Entra el agua por <select id="rg-entrada"><option value="alto">el extremo alto</option><option value="bajo">el extremo bajo</option><option value="centro">el centro</option></select></label>
-          <label class="t-campo t-ancho2 solo-lineas">Orientación de las líneas (0° = este–oeste, 90° = norte–sur) <output id="rg-ang-o">0°</output><input id="rg-ang" type="range" min="0" max="179" step="1" value="0"></label>
+          <label class="t-campo solo-lineas" data-pro>Tubería principal <select id="rg-red"></select></label>
+          <label class="t-campo solo-lineas" title="Para el diámetro económico: horas que bombea la instalación en un año (todos los sectores). 0 = solo el más barato que cumple" data-pro>Horas de bombeo al año <input id="rg-horas-ano" type="number" min="0" max="8760" step="50" value="1000"></label>
+          <label class="t-campo solo-lineas" title="Precio medio de la energía (con peajes y cargos o con gasóleo) para el diámetro económico" data-pro>Energía media (€/kWh) <input id="rg-ekwh" type="number" min="0" max="1" step="0.005" value="0.12"></label>
+          <label class="t-campo solo-lineas" title="Filtros, contador, válvula y equipo de fertirrigación" data-pro>Pérdidas en el cabezal (bar) <input id="rg-cabezal" type="number" min="0" max="2" step="0.05" value="0.3"></label>
+          <label class="t-campo solo-lineas" title="Tiempo en que se cierra la válvula de sector (golpe de ariete)" data-pro>Cierre de válvulas (s) <input id="rg-cierre" type="number" min="0.5" max="120" step="0.5" value="5"></label>
+          <label class="t-campo solo-lineas" data-pro>Lateral máx. (m) <input id="rg-lmax" type="number" min="10" max="400" step="1" value="108"></label>
+          <label class="t-campo solo-lineas" data-pro>Entra el agua por <select id="rg-entrada"><option value="alto">el extremo alto</option><option value="bajo">el extremo bajo</option><option value="centro">el centro</option></select></label>
+          <label class="t-campo t-ancho2 solo-lineas" data-pro>Orientación de las líneas (0° = este–oeste, 90° = norte–sur) <output id="rg-ang-o">0°</output><input id="rg-ang" type="range" min="0" max="179" step="1" value="0"></label>
           <label class="t-campo">Suelo <select id="rg-suelo"></select></label>
           <label class="t-campo">Dosis neta (mm) <input id="rg-dosis" type="number" min="1" max="100" step="1" value="20"></label>
         </fieldset>
@@ -245,9 +258,9 @@
         <div class="tiles t-tiles" id="rg-metricas"></div>
         <div class="t-leyenda" id="rg-leyenda"><i id="rg-leyenda-barra"></i><span id="rg-leyenda-min"></span><span id="rg-leyenda-max"></span></div>
         <ul class="t-avisos" id="rg-avisos"></ul>
-        <details class="t-tabla" id="rg-red-det" hidden><summary>Sectores y red de tuberías</summary><div id="rg-red-tabla"></div></details>
-        <details class="t-tabla" id="rg-vri-det" hidden><summary>Dosis variable (VRI) por sectores</summary><div id="rg-vri"></div></details>
-        <details class="t-tabla" id="rg-carta-det" hidden><summary>Carta de boquillas del pivot</summary><div id="rg-carta"></div></details>
+        <details class="t-tabla" id="rg-red-det" data-pro hidden><summary>Sectores y red de tuberías</summary><div id="rg-red-tabla"></div></details>
+        <details class="t-tabla" id="rg-vri-det" data-pro hidden><summary>Dosis variable (VRI) por sectores</summary><div id="rg-vri"></div></details>
+        <details class="t-tabla" id="rg-carta-det" data-pro hidden><summary>Carta de boquillas del pivot</summary><div id="rg-carta"></div></details>
         <p class="nota" id="rg-nota"></p>
         <div class="t-fila"><button type="button" id="rg-3d">Ver el riego en 3D</button><button type="button" class="sec" id="rg-quitar">Quitar</button></div>
       </div>
@@ -260,16 +273,16 @@
       <form id="f-balance" class="t-form" novalidate>
         <label class="t-campo">Cultivo <select id="bl-cultivo"></select></label>
         <label class="t-campo">Siembra o brotación <input id="bl-siembra" type="date"></label>
-        <label class="t-campo t-ancho2">Cómo se riega <select id="bl-estrategia">
+        <label class="t-campo t-ancho2" data-pro>Cómo se riega <select id="bl-estrategia">
           <option value="rellenar">Al agotar el agua fácil, hasta capacidad de campo</option>
           <option value="fija">Al agotar el agua fácil, con la dosis neta del simulador</option>
           <option value="deficitario">Riego deficitario controlado (estrés buscado en algunas fases)</option>
           <option value="secano">Sin regar (secano, para comparar)</option>
           <option value="cuaderno">Los riegos apuntados en el cuaderno (paso 8)</option>
         </select></label>
-        <label class="t-campo">Horas de riego al día (máx.) <input id="bl-horas" type="number" min="1" max="24" step="1" value="20"></label>
-        <label class="t-campo">Coeficiente de cultivo <select id="bl-metodo"><option value="dual" selected>Dual (separa la evaporación del suelo)</option><option value="unico">Único (más sencillo)</option></select></label>
-        <label class="t-campo">Suelo al empezar <select id="bl-inicial"><option value="0">A capacidad de campo</option><option value="0.5">A media reserva</option><option value="1">Seco</option></select></label>
+        <label class="t-campo" data-pro>Horas de riego al día (máx.) <input id="bl-horas" type="number" min="1" max="24" step="1" value="20"></label>
+        <label class="t-campo" data-pro>Coeficiente de cultivo <select id="bl-metodo"><option value="dual" selected>Dual (separa la evaporación del suelo)</option><option value="unico">Único (más sencillo)</option></select></label>
+        <label class="t-campo" data-pro>Suelo al empezar <select id="bl-inicial"><option value="0">A capacidad de campo</option><option value="0.5">A media reserva</option><option value="1">Seco</option></select></label>
         <button type="submit" class="t-ancho" id="bl-calcular">Calcular balance</button>
         <div class="t-fila t-ancho"><button type="button" id="bl-semana">¿Cuánto regar esta semana?</button><button type="button" id="bl-anos">Comparar con años anteriores</button></div>
       </form>
@@ -296,8 +309,8 @@
         </div>
         <p class="nota" id="bl-grafico-txt"></p>
         <ul class="t-avisos" id="bl-avisos"></ul>
-        <details class="t-tabla" id="bl-inc-det"><summary>Rango probable (incertidumbre)</summary><div id="bl-inc"></div></details>
-        <details class="t-tabla"><summary>Tabla por meses</summary><div id="bl-tabla"></div></details>
+        <details class="t-tabla" id="bl-inc-det" data-pro><summary>Rango probable (incertidumbre)</summary><div id="bl-inc"></div></details>
+        <details class="t-tabla" data-pro><summary>Tabla por meses</summary><div id="bl-tabla"></div></details>
       </div>
     </section>
 
@@ -307,12 +320,12 @@
       <form id="f-bombeo" class="t-form" novalidate>
         <label class="t-campo">Motor de la bomba <select id="bm-motor"><option value="electrico">Eléctrico (red, tarifa 6.1TD)</option><option value="gasoleo">Gasóleo (grupo motobomba)</option></select></label>
         <label class="t-campo" title="Si lo dejas en blanco, la media de Castilla y León de la web (gasolineras, gasóleo B)">Gasóleo B (€/l) <input id="bm-gasoleo" type="number" min="0.3" max="3" step="0.005" placeholder="el de la web"></label>
-        <label class="t-campo" title="Aceite, filtros y revisiones del motor de gasóleo, por kWh en el eje">Mantenimiento del motor de gasóleo (€/kWh) <input id="bm-mant" type="number" min="0" max="0.2" step="0.001" value="0.015"></label>
+        <label class="t-campo" title="Aceite, filtros y revisiones del motor de gasóleo, por kWh en el eje" data-pro>Mantenimiento del motor de gasóleo (€/kWh) <input id="bm-mant" type="number" min="0" max="0.2" step="0.001" value="0.015"></label>
         <label class="t-campo" title="Nivel del agua bajo la bomba (pozo: nivel dinámico) más las pérdidas hasta la toma">Altura de aspiración y tubería (m) <input id="bm-hasp" type="number" min="0" max="300" step="1" value="15"></label>
-        <label class="t-check t-campo"><input type="checkbox" id="bm-variador" checked> Variador de frecuencia</label>
-        <label class="t-campo">Rendimiento máximo de la bomba (%) <input id="bm-eta" type="number" min="40" max="90" step="1" value="75"></label>
-        <label class="t-campo" title="Precio de la energía en el mercado más el margen de la comercializadora, sin peajes ni cargos">Energía de mercado (€/kWh) <input id="bm-precio" type="number" min="0" max="1" step="0.005" value="0.075"></label>
-        <label class="t-campo">Horario de bombeo <select id="bm-horario"><option value="barato">En las horas más baratas</option><option value="continuo">A cualquier hora</option></select></label>
+        <label class="t-check t-campo" data-pro><input type="checkbox" id="bm-variador" checked> Variador de frecuencia</label>
+        <label class="t-campo" data-pro>Rendimiento máximo de la bomba (%) <input id="bm-eta" type="number" min="40" max="90" step="1" value="75"></label>
+        <label class="t-campo" title="Precio de la energía en el mercado más el margen de la comercializadora, sin peajes ni cargos" data-pro>Energía de mercado (€/kWh) <input id="bm-precio" type="number" min="0" max="1" step="0.005" value="0.075"></label>
+        <label class="t-campo" data-pro>Horario de bombeo <select id="bm-horario"><option value="barato">En las horas más baratas</option><option value="continuo">A cualquier hora</option></select></label>
         <label class="t-campo">Fotovoltaica (kWp, 0 = sin) <input id="bm-kwp" type="number" min="0" max="5000" step="1" value="0"></label>
         <button type="submit" class="t-ancho" id="bm-calcular">Calcular bombeo y energía</button>
       </form>
@@ -320,11 +333,11 @@
         <p class="nota" id="bm-fuente"></p>
         <div class="tiles t-tiles" id="bm-metricas"></div>
         <ul class="t-avisos" id="bm-avisos"></ul>
-        <details class="t-tabla"><summary>Sectores, periodos y potencias</summary><div id="bm-tabla"></div></details>
+        <details class="t-tabla" data-pro><summary>Sectores, periodos y potencias</summary><div id="bm-tabla"></div></details>
       </div>
     </section>
 
-    <section class="caja" id="calidad" hidden>
+    <section class="caja" id="calidad" data-pro hidden>
       <div class="caja-cab"><h2>Agua, filtrado y abonado</h2><span class="t-chip">Paso 5</span></div>
       <p class="nota">Con el análisis del agua: riesgos de salinidad, sodio, toxicidad y obturación (FAO-29 y Nakayama-Bucks), lavado que necesita el cultivo, cabezal de filtrado, ácido y plan de fertirrigación. Deja en blanco lo que no tengas analizado.</p>
       <form id="f-calidad" class="t-form" novalidate>
@@ -361,7 +374,7 @@
       </div>
     </section>
 
-    <section class="caja" id="evaluacion" hidden>
+    <section class="caja" id="evaluacion" data-pro hidden>
       <div class="caja-cab"><h2>Evaluación en campo</h2><span class="t-chip">Paso 6</span></div>
       <p class="nota">Mete lo que midas en la parcela y se compara con lo simulado: pluviómetros, ensayo de goteros, contador, manómetros y sondas de humedad (estas ajustan el balance).</p>
       <form id="f-eval" class="t-form" novalidate>
@@ -413,21 +426,21 @@
       <div class="caja-cab"><h2>Economía</h2><span class="t-chip">Paso 7</span></div>
       <p class="nota">Inversión, coste anual por hectárea y por metro cúbico, comparación con otros sistemas y límites de la concesión. Usa el riego simulado, el balance y el bombeo si los has calculado; los precios son orientativos de 2026, sin IVA.</p>
       <form id="f-eco" class="t-form" novalidate>
-        <label class="t-campo">Interés (%) <input id="ec-interes" type="number" min="0" max="15" step="0.5" value="4"></label>
+        <label class="t-campo" data-pro>Interés (%) <input id="ec-interes" type="number" min="0" max="15" step="0.5" value="4"></label>
         <label class="t-campo" title="Tarifa por volumen de la comunidad de regantes o del suministro">Agua (€/m³) <input id="ec-agua" type="number" min="0" max="2" step="0.005" value="0.02"></label>
         <label class="t-campo" title="Cuota fija de la comunidad de regantes">Cuota fija (€/ha·año) <input id="ec-cuota" type="number" min="0" max="2000" step="5" value="60"></label>
-        <label class="t-campo">Mano de obra (€/h) <input id="ec-hora" type="number" min="0" max="100" step="0.5" value="16"></label>
-        <label class="t-campo" title="Si no has calculado el bombeo">Energía media (€/kWh) <input id="ec-kwh" type="number" min="0" max="1" step="0.005" value="0.15"></label>
+        <label class="t-campo" data-pro>Mano de obra (€/h) <input id="ec-hora" type="number" min="0" max="100" step="0.5" value="16"></label>
+        <label class="t-campo" title="Si no has calculado el bombeo" data-pro>Energía media (€/kWh) <input id="ec-kwh" type="number" min="0" max="1" step="0.005" value="0.15"></label>
         <label class="t-campo">Cosecha esperada (t/ha) <input id="ec-cosecha" type="number" min="0.5" max="150" step="0.5" value=""></label>
         <label class="t-campo"><span id="ec-precio-txt">Precio de la cosecha (€/t)</span> <input id="ec-precio" type="number" min="1" max="5000" step="1" value=""></label>
-        <label class="t-campo" title="Dotación de la concesión de aguas">Volumen concedido (m³/ha·año) <input id="ec-vol" type="number" min="0" max="20000" step="100" value=""></label>
-        <label class="t-campo">Caudal concedido (l/s) <input id="ec-caudal" type="number" min="0" max="5000" step="0.5" value=""></label>
+        <label class="t-campo" title="Dotación de la concesión de aguas" data-pro>Volumen concedido (m³/ha·año) <input id="ec-vol" type="number" min="0" max="20000" step="100" value=""></label>
+        <label class="t-campo" data-pro>Caudal concedido (l/s) <input id="ec-caudal" type="number" min="0" max="5000" step="0.5" value=""></label>
         <button type="submit" class="t-ancho" id="ec-calcular">Calcular la economía</button>
       </form>
       <div id="ec-res" hidden>
         <div class="tiles t-tiles" id="ec-metricas"></div>
         <ul class="t-avisos" id="ec-avisos"></ul>
-        <details class="t-tabla"><summary>Inversión y coste anual por partidas</summary><div id="ec-partidas"></div></details>
+        <details class="t-tabla" data-pro><summary>Inversión y coste anual por partidas</summary><div id="ec-partidas"></div></details>
         <details class="t-tabla" open><summary>Comparación de sistemas para esta parcela</summary><div id="ec-comparar"></div></details>
         <p class="nota" id="ec-nota"></p>
       </div>
@@ -439,16 +452,16 @@
       <div class="t-form">
         <div class="t-fila t-ancho">
           <button type="button" id="pr-guardar">Guardar proyecto</button>
-          <button type="button" class="sec" id="pr-exportar">Descargar proyecto (.json)</button>
-          <label class="sec t-boton-fichero">Abrir proyecto (.json) <input type="file" id="pr-importar" accept=".json,application/json"></label>
+          <button type="button" class="sec" id="pr-exportar" data-pro>Descargar proyecto (.json)</button>
+          <label class="sec t-boton-fichero" data-pro>Abrir proyecto (.json) <input type="file" id="pr-importar" accept=".json,application/json"></label>
         </div>
         <label class="t-campo t-ancho2">Proyectos guardados en este navegador <select id="pr-lista"></select></label>
         <div class="t-fila"><button type="button" class="sec" id="pr-cargar">Cargar</button><button type="button" class="sec" id="pr-borrar">Borrar</button></div>
         <div class="t-fila t-ancho">
           <button type="button" id="pr-memoria">Memoria (imprimir o PDF)</button>
-          <button type="button" class="sec" id="pr-geojson">GeoJSON</button>
-          <button type="button" class="sec" id="pr-kml">KML (Google Earth)</button>
-          <button type="button" class="sec" id="pr-dxf">DXF (CAD, UTM)</button>
+          <button type="button" class="sec" id="pr-geojson" data-pro>GeoJSON</button>
+          <button type="button" class="sec" id="pr-kml" data-pro>KML (Google Earth)</button>
+          <button type="button" class="sec" id="pr-dxf" data-pro>DXF (CAD, UTM)</button>
         </div>
         <p class="nota t-ancho" id="pr-estado"></p>
       </div>
@@ -467,7 +480,7 @@
     </section>
 
 
-    <section class="caja" id="otros" hidden>
+    <section class="caja" id="otros" data-pro hidden>
       <div class="caja-cab"><h2>Otros sistemas</h2><span class="t-chip">Comparar</span></div>
       <p class="nota">Cálculos rápidos para sistemas que no se dibujan en el mapa: cañón enrollador, lateral de avance, pivot con brazo de esquina y surcos o tablares. Usan el suelo elegido en el riego y la superficie de la parcela.</p>
       <form id="f-otros" class="t-form" novalidate>
@@ -510,7 +523,7 @@
       </div>
     </section>
 
-    <section class="caja" id="supuestos" hidden>
+    <section class="caja" id="supuestos" data-pro hidden>
       <details class="t-tabla"><summary>Supuestos, fuentes y validación</summary><div id="sp-tabla"></div></details>
     </section>
 
@@ -520,6 +533,30 @@
   </aside>
 </main>
 <div id="memoria" class="t-memoria" aria-hidden="true"></div>
+<dialog id="opinion" class="t-opinion" aria-labelledby="op-titulo">
+  <form id="f-opinion" method="dialog" novalidate>
+    <h2 id="op-titulo" class="t-h2">¿Qué te parece?</h2>
+    <p class="nota">Nos ayuda a mejorar la herramienta antes de abrirla a todos. Solo lo leemos nosotros.</p>
+    <fieldset class="t-op-estrellas"><legend>Valoración general</legend>
+      <label><input type="radio" name="op-val" value="1"> 1</label><label><input type="radio" name="op-val" value="2"> 2</label>
+      <label><input type="radio" name="op-val" value="3"> 3</label><label><input type="radio" name="op-val" value="4"> 4</label>
+      <label><input type="radio" name="op-val" value="5"> 5</label></fieldset>
+    <label class="t-campo">¿Qué te ha servido? <textarea id="op-util" maxlength="1500" rows="3"></textarea></label>
+    <label class="t-campo">¿Qué falta, sobra o no cuadra con tu finca? <textarea id="op-mejorar" maxlength="1500" rows="3"></textarea></label>
+    <div class="t-form">
+      <label class="t-campo">Cultivo principal <input id="op-cultivo" maxlength="60"></label>
+      <label class="t-campo">Cómo riegas <select id="op-sistema"><option value="">—</option><option value="aspersion">Aspersión / cobertura</option><option value="goteo">Goteo</option>
+        <option value="pivot">Pivot o lateral</option><option value="canon">Cañón / enrollador</option><option value="surcos">Surcos o a manta</option><option value="otro">Otro</option></select></label>
+      <label class="t-campo">Hectáreas de regadío <input id="op-ha" type="number" min="0" max="100000" step="1"></label>
+      <label class="t-campo">Comarca <input id="op-comarca" maxlength="60"></label>
+    </div>
+    <label class="t-check"><input type="checkbox" id="op-permite"> Podéis contactarme para preguntarme más</label>
+    <label class="t-campo" id="op-contacto-fila" hidden>Teléfono, correo o usuario <input id="op-contacto" maxlength="120" autocomplete="off"></label>
+    <p class="nota" id="op-estado" role="status"></p>
+    <textarea id="op-copia" class="t-op-copia" readonly rows="5" hidden aria-label="Tu opinión para copiar"></textarea>
+    <div class="t-fila"><button type="submit" id="op-enviar" value="enviar">Enviar</button><button type="button" class="sec" id="op-cerrar">Cerrar</button></div>
+  </form>
+</dialog>
 <button type="button" id="as-abrir" class="t-as-boton" aria-controls="asistente" aria-expanded="false" hidden>💬 Asistente</button>
 <aside id="asistente" class="t-asistente" aria-label="Asistente de riego" hidden>
   <div class="t-as-cab"><b>Asistente de riego</b><span class="t-as-paso" id="as-paso"></span>

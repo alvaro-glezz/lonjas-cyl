@@ -178,3 +178,28 @@ input[type=range]{width:100%;accent-color:var(--pino-medio)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{.t-as-boton,.t-asistente{display:none!important}}
 .t-as-ayuda{font-style:italic}
+
+/* vista sencilla / profesional */
+.t-sencillo [data-pro]{display:none!important}
+.t-modo button{font-size:12px;padding:4px 9px}
+.controles{flex-wrap:wrap}
+
+/* tu plan */
+.t-plan{border-left:4px solid var(--pino-medio)}
+.t-plan-lista{margin:6px 0;padding-left:18px;display:grid;gap:6px;font-size:15px;line-height:1.45}
+.t-plan-lista:empty::before{content:"Simula el riego para ver aquí tu plan.";color:var(--tenue);font-size:14px}
+.t-plan-rec-tit{margin:8px 0 0}
+
+/* opinión */
+.t-opinion{max-width:min(560px,calc(100vw - 24px));border:1px solid var(--linea);border-radius:14px;background:var(--hoja);color:var(--tinta);padding:16px}
+.t-opinion::backdrop{background:rgba(0,0,0,.45)}
+.t-opinion textarea{width:100%;box-sizing:border-box;font:inherit;padding:7px 9px}
+.t-op-estrellas{display:flex;gap:6px;flex-wrap:wrap;border:0;padding:0;margin:8px 0}
+.t-op-estrellas legend{font-weight:600;margin-bottom:4px}
+.t-op-estrellas label{border:1px solid var(--linea);border-radius:8px;padding:6px 12px;cursor:pointer}
+.t-op-estrellas label:has(input:checked){background:var(--pino);color:var(--hoja);border-color:var(--pino)}
+.t-op-copia{font-size:12px}
+@media print{.t-opinion,#op-abrir,.t-modo{display:none!important}}
+.t-op-estrellas label{display:inline-flex;flex-direction:row;align-items:center;min-width:44px;justify-content:center;font-weight:600;position:relative}
+.t-op-estrellas input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.t-op-estrellas label:has(input:focus-visible){outline:2px solid var(--pino-medio);outline-offset:2px}

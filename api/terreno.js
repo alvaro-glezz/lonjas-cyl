@@ -12,10 +12,13 @@
      GET ?accion=viento&lon=-4.72&lat=41.65                Viento de verano de día y de noche (3 últimos veranos)
      GET ?accion=prevision&lon=-4.72&lat=41.65             ET0, lluvia y viento: 10 días pasados y 7 de previsión
      GET ?accion=pvgis&lon=-4.72&lat=41.65                 Producción fotovoltaica media por kWp y mes (PVGIS, inclinación óptima)
+     POST ?accion=opinion  {valoracion, util, mejorar, perfil, contacto}   Opinión de quien prueba (Upstash, máx. 8 al día por clave)
+     GET ?accion=opiniones                                  Las opiniones recibidas (solo con PANEL_CLAVE)
      Clima e histórico usan el SiAR (estación a ≤ 30 km) si hay SIAR_USUARIO y SIAR_CONTRASENA en Vercel.
    Solo habla con los dominios de ORIGENES y nunca reenvía la contraseña. */
 const crypto = require("crypto");
 const T = require("./_terreno");
+const ALMACEN = require("./_almacen");
 
 const SIGPAC = "https://sigpac-hubcloud.es/servicioconsultassigpac/query";
 const WCS_MDT = "https://servicios.idee.es/wcs-inspire/mdt";
@@ -89,16 +92,60 @@ function igual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-/** "dueño" (PANEL_CLAVE), "invitado" (clave de INVITADOS) o null. */
-function quienEs(dada, invitados = INVITADOS) {
+/* Claves de invitado ya comprobadas mientras la función siga caliente: con 20 invitados, probar las 20 huellas scrypt
+   en cada petición costaría ≈ 1 s. Se guarda el sha-256 de la clave (no la clave) y solo los aciertos. */
+const aciertos = new Map();
+
+/** { rol: "dueño" | "invitado", nombre } o null. */
+function identificar(dada, invitados = INVITADOS) {
   const clave = process.env.PANEL_CLAVE || "";
-  if (clave.length >= 12 && igual(dada, clave)) return "dueño";
+  if (clave.length >= 12 && igual(dada, clave)) return { rol: "dueño", nombre: "dueño" };
   if (process.env.TERRENO_SIN_INVITADOS === "1" || !/^[a-z0-9-]{12,40}$/.test(dada)) return null;
+  const id = crypto.createHash("sha256").update(dada).digest("hex"), guardado = aciertos.get(id);
+  if (guardado && guardado.lista === invitados && invitados.includes(guardado.inv)) return { rol: "invitado", nombre: guardado.inv.nombre };
   for (const inv of invitados) {
     const h = crypto.scryptSync(dada, Buffer.from(inv.sal, "hex"), 32, { N: 16384, r: 8, p: 1 });
-    if (igual(h.toString("hex"), inv.huella)) return "invitado";
+    if (igual(h.toString("hex"), inv.huella)) {
+      if (aciertos.size > 200) aciertos.clear();
+      aciertos.set(id, { lista: invitados, inv });
+      return { rol: "invitado", nombre: inv.nombre };
+    }
   }
   return null;
+}
+
+/** Cuerpo JSON de un POST (Vercel lo trae ya leído; si no, se lee con un tope de 8 KB). */
+async function leerCuerpo(req) {
+  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
+  let texto = typeof req.body === "string" ? req.body : Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "";
+  if (!texto && typeof req.on === "function") {
+    texto = await new Promise((ok, mal) => {
+      let t = ""; req.on("data", c => { t += c; if (t.length > 8192) { mal(new Error("demasiado largo")); req.destroy && req.destroy(); } });
+      req.on("end", () => ok(t)); req.on("error", mal);
+    });
+  }
+  if (texto.length > 8192) throw new Error("demasiado largo");
+  return JSON.parse(texto || "{}");
+}
+
+/** Guarda una opinión (máx. 8 al día por clave) o devuelve las recibidas al dueño. */
+async function opiniones(req, res, quien) {
+  if (!ALMACEN.config()) return res.status(503).json({ error: "El buzón de opiniones no está configurado (falta Upstash en Vercel)" });
+  if (req.method === "GET") {
+    if (quien.rol !== "dueño") return res.status(403).json({ error: "Solo el dueño puede leer las opiniones" });
+    const [lista] = await ALMACEN.pipeline([["LRANGE", "terreno:opiniones", "0", "499"]]);
+    return res.status(200).json({ opiniones: (lista || []).map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean) });
+  }
+  let cuerpo;
+  try { cuerpo = await leerCuerpo(req); } catch { return res.status(400).json({ error: "Opinión ilegible" }); }
+  const op = T.limpiarOpinion(cuerpo);
+  if (op.error) return res.status(400).json({ error: op.error });
+  const hoy = ALMACEN.hoyMadrid(), cupo = `terreno:opinion:${quien.nombre}:${hoy}`;
+  const [n] = await ALMACEN.pipeline([["INCR", cupo], ["EXPIRE", cupo, "172800"]]);
+  if (Number(n) > 8) return res.status(429).json({ error: "Ya nos has mandado muchas opiniones hoy: ¡gracias! Mañana puedes enviar más." });
+  const registro = { ...op.opinion, quien: quien.nombre, fecha: new Date().toISOString() };
+  await ALMACEN.pipeline([["LPUSH", "terreno:opiniones", JSON.stringify(registro)], ["LTRIM", "terreno:opiniones", "0", "1999"]]);
+  return res.status(200).json({ ok: true });
 }
 
 async function traer(url, ms = 9000) {
@@ -159,17 +206,19 @@ async function mdt(caja, cols, rows) {
 async function manejador(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
-  if (req.method !== "GET") return res.status(405).json({ error: "solo GET" });
+  const q = req.query || Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  if (req.method !== "GET" && !(req.method === "POST" && q.accion === "opinion")) return res.status(405).json({ error: "solo GET" });
   const dada = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim().slice(0, 200);
-  const quien = quienEs(dada, module.exports._invitados || INVITADOS);
+  const quien = identificar(dada, module.exports._invitados || INVITADOS);
   if (!quien) {
     if ((process.env.PANEL_CLAVE || "").length < 12 && !dada) return res.status(503).json({ error: "Falta la variable PANEL_CLAVE en Vercel" });
     await new Promise(r => setTimeout(r, 600));
     return res.status(401).json({ error: "Contraseña incorrecta" });
   }
-  res.setHeader("X-Terreno-Acceso", quien === "dueño" ? "propietario" : "invitado");
-  const q = req.query || Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  res.setHeader("X-Terreno-Acceso", quien.rol === "dueño" ? "propietario" : "invitado");
   try {
+    if (q.accion === "opinion" || q.accion === "opiniones") return await opiniones(req, res, quien);
+    if (quien.rol === "invitado" && (q.accion === "recinto" || q.accion === "referencia")) console.log(`terreno: ${quien.nombre} busca parcela`);   // uso del piloto, sin la clave
     if (q.accion === "recinto") {
       const lon = Number(q.lon), lat = Number(q.lat);
       if (!T.puntoValido(lon, lat)) return res.status(400).json({ error: "Punto fuera de España" });

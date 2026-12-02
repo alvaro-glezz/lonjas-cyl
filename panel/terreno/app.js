@@ -69,7 +69,7 @@ async function entrar(clave, recordar) {
 function arrancar(proveedor, simulado) {
   E.proveedor = proveedor; E.simulado = simulado;
   $("acceso").hidden = true; $("app").hidden = false; $("salir").hidden = false; $("as-abrir").hidden = !$("asistente").hidden;
-  $("modo-datos").hidden = false;
+  $("modo-datos").hidden = false; $("op-abrir").hidden = false;
   const invitado = !simulado && proveedor.acceso === "invitado";
   $("modo-datos").textContent = simulado ? "Datos simulados" : invitado ? "Invitado · datos reales SIGPAC + IGN" : "Datos reales SIGPAC + IGN";
   $("enlace-panel").hidden = simulado || invitado;
@@ -599,7 +599,8 @@ function simularRiego() {
       E.riego.cfg = cfg;
       pintarRiego();
       E.balance = null; $("bl-res").hidden = true; $("balance").hidden = false; $("bl-semana-res").hidden = true; $("bl-anos-res").hidden = true;
-      $("bombeo").hidden = false; $("bm-res").hidden = true; E.bombeo = null;
+      $("bombeo").hidden = false; $("bm-res").hidden = true; E.bombeo = null; E.ultimaEconomia = null;
+      pintarPlan();
     } catch (e) {
       E.riego = null; capaRiego.clearLayers(); $("rg-res").hidden = true;
       error("No se pudo simular el riego: " + e.message);
@@ -613,6 +614,7 @@ function quitarRiego() {
   $("balance").hidden = true; $("bl-res").hidden = true;
   if (capaRiego) capaRiego.clearLayers();
   $("rg-res").hidden = true;
+  E.ultimaEconomia = null; pintarPlan();
 }
 
 const tileRed = (m, tile) => (m.red && m.red.principal ? [tile("Red de tuberías", m.red.principal.clave === "aluminio" ? `Aluminio ${m.red.principal.dn}` : `PVC ${m.red.principal.dn} + PE`, `≈ ${fmt(m.red.costeTuberias, 0)} € de tubo · ${m.red.sectores.filter(x => x.cumple).length}/${m.red.sectores.length} sectores en tolerancia`)] : []);
@@ -1029,7 +1031,9 @@ async function asComparar(eco = "Compara los tres sistemas") {
       `${i + 1}. ${NOMBRE_SISTEMA[x.sistema]}: ${n0(x.volumen)} m³/ha · ${n0(x.porHa)} €/ha al año · inversión ${n0(x.inversionHa)} €/ha · ` +
       `uniformidad ${n0(x.uniformidad)} % · merma ${n0(x.merma * 100)} %`).join("\n"));
     const mejor = orden[0];
-    asDecir(`Para ti, el mejor es ${NOMBRE_SISTEMA[mejor.sistema]}.`, "rec");
+    asDecir(`Para ti, el mejor es ${NOMBRE_SISTEMA[mejor.sistema]}. Lo dejo calculado en la página.`, "rec");
+    if (mejor.sistema !== sistemas[sistemas.length - 1] || fallos.length) await asEjecutar(mejor.sistema, false);   // la página muestra el recomendado
+    ASI.r = { ...ASI.r, sistema: mejor.sistema }; asGuardar();
     asOpciones([
       ...orden.map((x, i) => ({ etiqueta: `Quedarme con ${NOMBRE_SISTEMA[x.sistema]}`, principal: i === 0,
         accion: () => { ASI.r = { ...ASI.r, sistema: x.sistema }; asGuardar(); asCalcular(`Quedarme con ${NOMBRE_SISTEMA[x.sistema]}`); } })),
@@ -1310,6 +1314,7 @@ async function calcularEconomia() {
       `Precios unitarios orientativos (pivot ≈ ${fmt(EC.PRECIOS.pivotFijo, 0)} € + ${fmt(EC.PRECIOS.pivotM, 0)} €/m; aspersión ≈ ${fmt(EC.PRECIOS.aspersor, 0)} € por aspersor instalado): pide presupuesto para decidir. ${cultivo ? cultivo.nombre : ""}.`;
     $("ec-res").hidden = false;
   } catch (e) { $("ec-res").hidden = true; error(e.message); }
+  pintarPlan();
 }
 
 /* ───────── Evaluación en campo y calibración (bloque 9) ───────── */
@@ -1562,17 +1567,36 @@ async function calcularBombeo() {
   const diesel = BM.costeGasoleo(vol, { Q: Qmedio, kWhm3: anD.kWhm3, Pn, precioL, mantenimiento: mant, hMax });
   const electrico = fv ? coste.total - coste.energia.reduce((a, x) => a + x, 0) * fv.fraccion : coste.total;
   E.bombeo = { an, coste, otro, fv, pv, kWp, vol, sup, horario, variador, hAsp, precio, motor, anD, Pn, diesel, precioL, origenGasoleo, electrico };
-  pintarBombeo();
+  E.ultimaEconomia = null;
+  pintarBombeo(); pintarPlan();
 }
 
-/** Precio del gasóleo B de la propia web (media de Castilla y León de las gasolineras), una vez por sesión. */
+/** Precio del gasóleo B de la propia web: mediana de la provincia de la parcela (o media de CyL / España); el JSON se lee una vez por sesión. */
 let datosGasoleo;
 async function cargarGasoleo() {
   if (datosGasoleo === undefined) {
     try { const r = await fetch("/data/gasoleo.json", { cache: "no-store" }); datosGasoleo = r.ok ? await r.json() : null; } catch { datosGasoleo = null; }
   }
-  const d = datosGasoleo, m = d && (d.cyl && d.cyl.media > 0 ? d.cyl.media : d.espana && d.espana.media);
-  return m > 0 ? { precio: m, origen: `media de ${d.cyl && d.cyl.media > 0 ? "Castilla y León" : "España"} en gasolineras, ${fechaCorta(String(d.fecha).slice(0, 10))}` } : null;
+  const d = datosGasoleo;
+  if (!d) return null;
+  const cuando = fechaCorta(String(d.fecha).slice(0, 10));
+  // la provincia de la parcela: por su referencia SIGPAC o, si se dibujó a mano, la de las gasolineras más cercanas
+  const provs = (d.provincias || []).filter(p => p.mediana > 0 || p.media > 0);
+  let prov = E.sigpac && E.sigpac.ref ? provs.find(p => Number(p.id) === Number(E.sigpac.ref.provincia)) : null;
+  if (!prov && E.anillo && provs.length) {
+    const c = E.anillo.reduce((a, q) => [a[0] + q[0] / E.anillo.length, a[1] + q[1] / E.anillo.length], [0, 0]);
+    let mejor = Infinity;
+    for (const p of provs) {
+      const g = (p.baratas || []).filter(b => Number.isFinite(b.lat) && Number.isFinite(b.lon));
+      if (!g.length) continue;
+      const dist = Math.min(...g.map(b => (b.lat - c[1]) ** 2 + ((b.lon - c[0]) * Math.cos(c[1] * Math.PI / 180)) ** 2));
+      if (dist < mejor) { mejor = dist; prov = p; }
+    }
+    if (mejor > 0.5 ** 2) prov = null;                                         // a más de ~55 km de cualquier gasolinera conocida
+  }
+  if (prov) return { precio: prov.mediana || prov.media, origen: `mediana de ${prov.nombre} en gasolineras, ${cuando}` };
+  const m = d.cyl && d.cyl.media > 0 ? d.cyl.media : d.espana && d.espana.media;
+  return m > 0 ? { precio: m, origen: `media de ${d.cyl && d.cyl.media > 0 ? "Castilla y León" : "España"} en gasolineras, ${cuando}` } : null;
 }
 
 function pintarBombeo() {
@@ -2015,7 +2039,8 @@ async function calcularBalance() {
     const res = BL.simularBalance(cfg);
     E.balance = { res, clima, inst, cultivo: c, horas, avisoClima, estrategia, cfg };
     if (E.bombeo) { E.bombeo = null; $("bm-res").hidden = true; }            // el bombeo usaba los volúmenes del balance anterior
-    pintarBalance();
+    E.ultimaEconomia = null;
+    pintarBalance(); pintarPlan();
   } catch (e) { error("No se pudo calcular el balance: " + e.message); } finally { cargando(""); }
 }
 
@@ -2172,11 +2197,97 @@ function tipBalance(ev) {
   tip.style.left = `${Math.max(0, left)}px`;
 }
 
+/* ───────── Vista sencilla o profesional, «Tu plan» y opiniones ───────── */
+
+const CLAVE_VISTA = "terreno-vista";
+function leerVista() {
+  const url = new URLSearchParams(location.search).get("vista");
+  if (url === "pro" || url === "sencillo") return url;
+  try { return localStorage.getItem(CLAVE_VISTA) === "pro" ? "pro" : "sencillo"; } catch { return "sencillo"; }
+}
+/** Sencillo: solo lo que decide un agricultor (sistema, marco, presión, cultivo, motor, precios). Profesional: todo. */
+function ponerVista(v, guardar = true) {
+  v = v === "pro" ? "pro" : "sencillo";
+  document.body.classList.toggle("t-sencillo", v === "sencillo");
+  for (const b of document.querySelectorAll("#modo-vista [data-modo]")) b.setAttribute("aria-pressed", String(b.dataset.modo === v));
+  if (guardar) try { localStorage.setItem(CLAVE_VISTA, v); } catch { /* sin almacenamiento */ }
+}
+
+/** Resumen en lenguaje llano de todo lo calculado; se rehace tras cada cálculo. */
+function pintarPlan() {
+  const r = E.riego;
+  $("plan").hidden = !r;
+  if (!r) return;
+  const bal = E.balance, b = E.bombeo, eco = E.ultimaEconomia;
+  const c = AS.conclusiones(ASI.r || {}, { sistema: r.tipo, m: r.metricas, t: bal ? bal.res.totales : null, ha: bal ? bal.inst.superficie : G.area(E.anillo) / 1e4,
+    L: r.L, cultivo: bal ? bal.cultivo.nombre.toLowerCase() : "", bombeo: b ? { motor: b.motor, electrico: b.electrico, diesel: b.diesel } : null, eco });
+  const falta = [!bal && "cuánta agua pide la campaña", !b && (ASI.r || {}).origen !== "comunidad" && "el coste de bombear", !eco && "lo que cuesta al año"].filter(Boolean);
+  const li = (t, clase) => { const x = document.createElement("li"); x.textContent = t; if (clase) x.className = clase; return x; };
+  $("plan-lista").replaceChildren(...c.mensajes.map(t => li(t)), ...(falta.length ? [li(`Falta calcular ${falta.length > 1 ? falta.slice(0, -1).join(", ") + " y " + falta.at(-1) : falta[0]}.`)] : []));
+  $("plan-rec").replaceChildren(...c.recomendaciones.map(t => li(t)));
+  $("plan-rec-tit").hidden = !c.recomendaciones.length;
+  $("plan-estado").textContent = falta.length ? "A medias" : "Completo";
+  $("plan-todo").hidden = !falta.length;
+}
+
+/** «Calcular lo que falta»: balance, bombeo y economía con lo que haya en la página. */
+async function planTodo() {
+  if (!E.riego || $("plan-todo").disabled) return;
+  $("plan-todo").disabled = true;
+  try {
+    if (!E.balance) await calcularBalance();
+    if (E.balance && !E.bombeo && (ASI.r || {}).origen !== "comunidad") await calcularBombeo();
+    if (E.balance) await calcularEconomia();
+  } finally { $("plan-todo").disabled = false; pintarPlan(); }
+}
+
+function pasoActual() { return E.ultimaEconomia ? "economia" : E.bombeo ? "bombeo" : E.balance ? "balance" : E.riego ? "riego" : E.anillo ? "parcela" : "inicio"; }
+
+function abrirOpinion() {
+  $("op-estado").textContent = ""; $("op-copia").hidden = true; $("op-enviar").disabled = false;
+  if (!$("op-cultivo").value && ASI.r && ASI.r.cultivo && BL.CULTIVOS[ASI.r.cultivo]) $("op-cultivo").value = BL.CULTIVOS[ASI.r.cultivo].nombre;
+  if (!$("op-sistema").value && E.riego) $("op-sistema").value = E.riego.tipo;
+  if (!$("op-ha").value && E.anillo) $("op-ha").value = String(Math.round(G.area(E.anillo) / 1e4));
+  if (typeof $("opinion").showModal === "function") $("opinion").showModal(); else $("opinion").setAttribute("open", "");
+}
+function cerrarOpinion() { if (typeof $("opinion").close === "function") $("opinion").close(); else $("opinion").removeAttribute("open"); }
+
+async function enviarOpinion() {
+  const val = document.querySelector('input[name="op-val"]:checked');
+  const cuerpo = {
+    valoracion: val ? Number(val.value) : null, util: $("op-util").value.trim(), mejorar: $("op-mejorar").value.trim(),
+    perfil: { cultivo: $("op-cultivo").value.trim(), sistema: $("op-sistema").value, ha: $("op-ha").value === "" ? null : Number($("op-ha").value), comarca: $("op-comarca").value.trim() },
+    permiteContacto: $("op-permite").checked, contacto: $("op-permite").checked ? $("op-contacto").value.trim() : "",
+    vista: document.body.classList.contains("t-sencillo") ? "sencillo" : "pro", pantalla: `${innerWidth}×${innerHeight}`, paso: pasoActual(),
+  };
+  if (!cuerpo.valoracion && !cuerpo.util && !cuerpo.mejorar) { $("op-estado").textContent = "Pon una valoración o escribe algo."; return; }
+  const copiar = motivo => {
+    $("op-estado").textContent = `${motivo} Cópialo y mándanoslo por el mismo canal por el que te llegó la clave:`;
+    $("op-copia").value = [`Valoración: ${cuerpo.valoracion || "—"}/5`, `Me sirve: ${cuerpo.util || "—"}`, `Mejoraría: ${cuerpo.mejorar || "—"}`,
+      `Cultivo: ${cuerpo.perfil.cultivo || "—"} · riego: ${cuerpo.perfil.sistema || "—"} · ${cuerpo.perfil.ha ?? "—"} ha · ${cuerpo.perfil.comarca || "—"}`].join("\n");
+    $("op-copia").hidden = false; $("op-copia").select();
+  };
+  if (E.simulado || typeof E.proveedor.opinar !== "function") { copiar("En el modo de prueba sin clave no se puede enviar."); return; }
+  $("op-enviar").disabled = true; $("op-estado").textContent = "Enviando…";
+  try {
+    await E.proveedor.opinar(cuerpo);
+    $("op-estado").textContent = "¡Recibido, gracias! Lo leemos todo.";
+    for (const id of ["op-util", "op-mejorar"]) $(id).value = "";
+    if (val) val.checked = false;
+    setTimeout(cerrarOpinion, 1500);
+  } catch (e) {
+    $("op-enviar").disabled = false;
+    if (e instanceof ErrorClave) { cerrarOpinion(); volverAlAcceso(); return; }
+    if (e.estado === 400 || e.estado === 429) { $("op-estado").textContent = e.message; return; }
+    copiar(`No se ha podido enviar (${e.message}).`);
+  }
+}
+
 /* ───────── Sesión ───────── */
 
 function volverAlAcceso() {
   cerrar3d(); borrarClave();
-  $("app").hidden = true; $("acceso").hidden = false; $("salir").hidden = true; $("modo-datos").hidden = true; $("as-abrir").hidden = true; $("asistente").hidden = true;
+  $("app").hidden = true; $("acceso").hidden = false; $("salir").hidden = true; $("modo-datos").hidden = true; $("as-abrir").hidden = true; $("op-abrir").hidden = true; $("asistente").hidden = true;
   $("acceso-error").textContent = "La contraseña ya no es válida. Vuelve a escribirla.";
 }
 
@@ -2302,6 +2413,15 @@ function conectar() {
   $("rg-viento-zona").addEventListener("click", vientoZona);
   $("rg-pviento-zona").addEventListener("click", vientoZona);
   $("bl-semana").addEventListener("click", semanaRiego);
+  ponerVista(leerVista(), false);
+  $("modo-vista").addEventListener("click", ev => { const b = ev.target.closest("[data-modo]"); if (b) ponerVista(b.dataset.modo); });
+  $("plan-todo").addEventListener("click", planTodo);
+  $("plan-semana").addEventListener("click", async () => { await semanaRiego(); if (!$("bl-semana-res").hidden) $("bl-semana-res").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  $("plan-memoria").addEventListener("click", memoria);
+  $("op-abrir").addEventListener("click", abrirOpinion);
+  $("op-cerrar").addEventListener("click", cerrarOpinion);
+  $("op-permite").addEventListener("change", () => { $("op-contacto-fila").hidden = !$("op-permite").checked; });
+  $("f-opinion").addEventListener("submit", ev => { ev.preventDefault(); enviarOpinion(); });
   $("bl-anos").addEventListener("click", añosAnteriores);
   $("f-suelo").addEventListener("submit", ev => { ev.preventDefault(); calcularSuelo(); });
   $("dz-cultivo").addEventListener("change", camposDiseno);

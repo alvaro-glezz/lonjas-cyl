@@ -423,6 +423,30 @@ function normalizarClima(datos) {
   return { fechas, et0, lluvia, fuente: "Open-Meteo (reanálisis ERA5/ERA5-Land)", lat: datos.latitude, lon: datos.longitude };
 }
 
-module.exports = { leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia,
+/* ───────── Opiniones de quien prueba la herramienta ───────── */
+const SISTEMAS_OPINION = new Set(["aspersion", "goteo", "pivot", "canon", "surcos", "otro", ""]);
+const texto = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max);
+
+/** Valida y recorta una opinión. { opinion } o { error }. Nada de HTML: se guarda como texto y así se lee. */
+function limpiarOpinion(c) {
+  if (!c || typeof c !== "object" || Array.isArray(c)) return { error: "Opinión vacía" };
+  const v = c.valoracion == null || c.valoracion === "" ? null : Number(c.valoracion);
+  if (v !== null && !(Number.isInteger(v) && v >= 1 && v <= 5)) return { error: "La valoración va de 1 a 5" };
+  const util = texto(c.util, 1500), mejorar = texto(c.mejorar, 1500);
+  if (v === null && !util && !mejorar) return { error: "Escribe algo o pon una valoración" };
+  const p = c.perfil && typeof c.perfil === "object" ? c.perfil : {};
+  const ha = p.ha == null || p.ha === "" ? null : Number(p.ha);
+  const sistema = texto(p.sistema, 20);
+  const opinion = {
+    valoracion: v, util, mejorar,
+    perfil: { cultivo: texto(p.cultivo, 60), sistema: SISTEMAS_OPINION.has(sistema) ? sistema : "otro", ha: Number.isFinite(ha) && ha >= 0 && ha <= 100000 ? Math.round(ha * 100) / 100 : null,
+      comarca: texto(p.comarca, 60) },
+    contacto: c.permiteContacto === true ? texto(c.contacto, 120) : "",
+    pantalla: texto(c.pantalla, 40), vista: c.vista === "pro" ? "pro" : "sencillo", paso: texto(c.paso, 40),
+  };
+  return { opinion };
+}
+
+module.exports = { limpiarOpinion, leerCaja, ladosM, puntoValido, leerAsc, leerTiff, rejillaRespuesta, leerWkt, anilloPrincipal, normalizarSigpac, leerReferencia,
   leerFechas, normalizarClima, rangoAños, igh, urlSoilGrids, valorVentana, capasSoilGrids, SG_PROPIEDADES, SG_PROFUNDIDADES,
   dmsADecimal, distanciaKm, estacionCercana, normalizarSiar, resumenViento, normalizarPrevision, normalizarPvgis };

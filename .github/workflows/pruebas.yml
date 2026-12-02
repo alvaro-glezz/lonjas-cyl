@@ -40,4 +40,5 @@ jobs:
       - run: node scraper/pruebas/js/test_terreno_economia.mjs
       - run: node scraper/pruebas/js/test_terreno_entregables.mjs
       - run: node scraper/pruebas/js/test_terreno_validacion.mjs
+      - run: node scraper/pruebas/js/test_terreno_opinion.js
       - run: node scraper/pruebas/js/test_terreno_asistente.mjs

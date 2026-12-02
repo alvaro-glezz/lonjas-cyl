@@ -54,6 +54,15 @@ export class ProveedorReal {
     catch (e) { if (e.name === "AbortError" || e instanceof ErrorClave) throw e; return null; }
   }
 
+  /** Manda una opinión al buzón (solo la leen los dueños). Lanza un Error con .estado si no se guarda. */
+  async opinar(cuerpo) {
+    const r = await fetch(`${API}?accion=opinion`, { method: "POST", headers: { authorization: "Bearer " + this.clave, "content-type": "application/json" }, body: JSON.stringify(cuerpo), cache: "no-store" });
+    if (r.status === 401) throw new ErrorClave("Contraseña incorrecta");
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || `Error ${r.status}`), { estado: r.status });
+    return j;
+  }
+
   /** Comprueba la contraseña con una consulta barata (un punto en Valladolid). */
   async comprobar() {
     await this.recintoEnPunto(-4.7245, 41.6523).catch(e => {
