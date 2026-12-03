@@ -538,7 +538,7 @@ const TIPOS = {
       g.fillStyle = hex(C.tinta); g.font = '600 44px "Public Sans"';
       partir(g, e.texto || "Todos los precios de las lonjas de Castilla y León, gratis.", w).slice(0, 3).forEach((l, i) => g.fillText(l, 0, 150 + i * 56));
       g.fillStyle = hex(C.paja); g.font = '700 44px "Public Sans"'; g.fillText(e.web || "lonjas-cyl-khaki.vercel.app", 0, 340);
-      g.fillStyle = hex(C.gris); g.font = '600 30px "Public Sans"'; g.fillText("Precios orientativos · fuente: cada lonja", 0, 420);
+      g.fillStyle = hex(C.gris); g.font = '600 30px "Public Sans"'; g.fillText(e.pie || "Precios orientativos · fuente: cada lonja", 0, 420);
     })];
     return { grupo, placas,
       anim(p) { grupo.children.forEach((c, i) => fijarAlto(c, c.userData.h * ease(tramo(p, i * 0.06, 0.4 + i * 0.06)))); },

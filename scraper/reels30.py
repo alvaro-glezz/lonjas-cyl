@@ -411,7 +411,100 @@ def extra(nombre: str, hoy: date) -> tuple[dict, list[str], str] | None:
     return None
 
 
+# ---------- Captación de 20 regantes para probar el simulador de riego (orden del dueño, 3 dic 2026) ----------
+# Cuatro plantillas distintas (escenas y ambiente). Las dos historias son ficción y lo dicen («Imagina…»):
+# sin personas reales, sin testimonios y sin cifras inventadas (las plazas por sistema son el reparto previsto).
+
+FORM_RIEGO = "forms.gle/XpFvqszPUKThZmaq9"
+CIERRE_RIEGO = "domingo 6 de diciembre"
+
+
+def _cierre_riego(texto: str) -> dict:
+    return {"tipo": "cierre", "dur": 4.5, "texto": texto, "web": FORM_RIEGO, "pie": f"Prueba gratuita · inscripciones hasta el {CIERRE_RIEGO}"}
+
+
+def riego(nombre: str) -> tuple[dict, list[str]] | None:
+    """(spec, líneas del texto) de los reels de captación de probadores del simulador de riego."""
+    if nombre == "riego-plazas":            # plantilla 1: cuenta atrás (marcador + barras)
+        spec = {"ambiente": "dorado", "escenas": [
+            {"tipo": "portada", "dur": 3.5, "titulo": "Se buscan 20 regantes", "sub": "Prueba gratis el simulador de riego de Lonjas CyL"},
+            {"tipo": "marcador", "dur": 6, "titulo": "Plazas para probarlo", "sub": "4 semanas, con tu propia parcela",
+             "texto": "20", "unidad": "PLAZAS", "nota": f"Inscripciones abiertas hasta el {CIERRE_RIEGO}."},
+            {"tipo": "barras", "dur": 8, "forma": "gota", "color": "pino", "titulo": "Queremos que haya de todo",
+             "sub": "Plazas previstas por sistema de riego", "nota": "Otros: cañón, surcos o a manta. Elegimos a mano",
+             "items": [{"etiqueta": "Pivot", "valor": 6, "texto": "6", "destacar": True}, {"etiqueta": "Cobertura", "valor": 6, "texto": "6"},
+                       {"etiqueta": "Goteo", "valor": 5, "texto": "5"}, {"etiqueta": "Otros", "valor": 3, "texto": "3"}]},
+            _cierre_riego("Apúntate en 2 minutos. A los elegidos les mandamos su clave por privado.")]}
+        lineas = ["💧 Quedan 20 plazas para probar gratis nuestro simulador de riego.", "",
+                  "Queremos que haya de todo: pivot, cobertura, goteo, cañón y surcos. Elegimos a mano entre los inscritos.",
+                  f"Inscripciones hasta el {CIERRE_RIEGO}: {FORM_RIEGO}"]
+    elif nombre == "riego-pasos":           # plantilla 2: el móvil con los pasos + tarjetas
+        spec = {"ambiente": "menta", "espejo": True, "escenas": [
+            {"tipo": "portada", "dur": 3.5, "titulo": "Tu riego, en 4 pasos", "sub": "Así funciona el simulador que buscamos probar"},
+            {"tipo": "movil", "dur": 12, "titulo": "Cómo funciona", "sub": "Desde el móvil o el ordenador", "items": [
+                {"titulo": "Marca tu parcela", "texto": "Toca tu recinto del SIGPAC en el mapa o escribe su referencia."},
+                {"titulo": "Contesta 5 preguntas", "texto": "Cultivo, cómo riegas, de dónde sale el agua y con qué bombeas."},
+                {"titulo": "Tu plan de riego", "texto": "Cuánta agua pide tu cultivo, cuándo regar y cuánto cada vez."},
+                {"titulo": "Lo que cuesta", "texto": "Bombear con luz o con gasóleo, y qué sistema te sale más a cuenta."}]},
+            {"tipo": "tarjetas", "dur": 8, "titulo": "A cambio, solo tu opinión", "items": [
+                {"titulo": "Gratis", "texto": "Cuatro semanas de prueba, sin compromiso."},
+                {"titulo": "Con tu finca", "texto": "Lo pruebas con tu parcela y tus datos reales."},
+                {"titulo": "Tu voz cuenta", "texto": "Lo que nos digas cambia la herramienta antes de abrirla a todos."}]},
+            _cierre_riego("Buscamos 20 regantes. Apúntate en 2 minutos.")]}
+        lineas = ["📱 Así funciona el simulador de riego que estamos terminando:", "",
+                  "1. Marcas tu parcela del SIGPAC.", "2. Contestas 5 preguntas.", "3. Te da tu plan de riego.",
+                  "4. Ves lo que cuesta bombear (luz o gasóleo) y qué sistema te sale más a cuenta.", "",
+                  "Buscamos 20 regantes que lo prueben gratis durante 4 semanas y nos digan qué mejorar.",
+                  f"Apúntate hasta el {CIERRE_RIEGO}: {FORM_RIEGO}"]
+    elif nombre == "riego-agosto":          # plantilla 3: historia (viñetas + antes/después)
+        spec = {"ambiente": "atardecer", "escenas": [
+            {"tipo": "portada", "dur": 3.5, "titulo": "Imagina una tarde de agosto", "sub": "Una historia inventada, con dudas muy reales"},
+            {"tipo": "tarjetas", "dur": 13, "titulo": "Una tarde de agosto", "items": [
+                {"titulo": "El pivot no para", "texto": "El maíz aprieta y el sol también. ¿Le estás echando poca agua o te pasas?"},
+                {"titulo": "Llega la factura", "texto": "El gasóleo, por las nubes. ¿Cuánto te cuesta de verdad cada riego?"},
+                {"titulo": "Sacas el móvil", "texto": "Marcas tu parcela del SIGPAC y contestas cinco preguntas."},
+                {"titulo": "Dos minutos después", "texto": "Ves cuánta agua pide tu maíz, cada cuánto regar y lo que cuesta bombear."}]},
+            {"tipo": "flechas", "dur": 7, "titulo": "Lo que buscamos", "sub": "Del riego a ojo al riego con números", "items": [
+                {"dir": -1, "etiqueta": "Regar a ojo", "texto": "dudas cada semana"},
+                {"dir": 1, "etiqueta": "Agua a medida", "texto": "según tu cultivo y tu suelo"},
+                {"dir": -1, "etiqueta": "Sustos en la factura", "texto": "sin saber por qué"},
+                {"dir": 1, "etiqueta": "Cuentas claras", "texto": "luz o gasóleo, antes de regar"}]},
+            _cierre_riego("Ayúdanos a que esta historia sea verdad: buscamos 20 regantes que lo prueben gratis.")]}
+        lineas = ["🌅 Imagina una tarde de agosto (historia inventada, dudas muy reales).", "",
+                  "El pivot no para, el maíz aprieta y la factura del gasóleo también. ¿Poca agua o demasiada? ¿Cuánto cuesta cada riego?",
+                  "Para eso estamos haciendo el simulador de riego de Lonjas CyL: tu parcela del SIGPAC, cinco preguntas y tus números.", "",
+                  "Antes de abrirlo a todos buscamos 20 regantes que lo prueben gratis 4 semanas.",
+                  f"Apúntate hasta el {CIERRE_RIEGO}: {FORM_RIEGO}"]
+    elif nombre == "riego-debate":          # plantilla 4: historia (el bar del pueblo + podio de prioridades)
+        spec = {"ambiente": "noche", "escenas": [
+            {"tipo": "portada", "dur": 3.5, "titulo": "¿Pivot o cobertura?", "sub": "Una historia inventada de las que se oyen cada invierno"},
+            {"tipo": "mesa", "dur": 7, "titulo": "En el bar del pueblo", "sub": "Cada uno defiende lo suyo y nadie trae números",
+             "pizarra": "¿Pivot o cobertura?", "izquierda": "Pivot", "derecha": "Cobertura"},
+            {"tipo": "podio", "dur": 7, "titulo": "Depende de lo que te importe", "sub": "El simulador ordena los sistemas según tu prioridad",
+             "items": [{"etiqueta": "Agua", "texto": "m³/ha"}, {"etiqueta": "Dinero", "texto": "€/ha"},
+                       {"etiqueta": "Trabajo", "texto": "h/ha"}],
+             "nota": "Compara aspersión, goteo y pivot en tu parcela"},
+            {"tipo": "tarjetas", "dur": 7, "titulo": "Al día siguiente", "items": [
+                {"titulo": "Se acabó la discusión", "texto": "Compara los tres sistemas en su propia parcela: ya no hay opiniones, hay números."},
+                {"titulo": "Ahora te toca a ti", "texto": "Buscamos 20 regantes que lo prueben gratis y nos digan si los números cuadran."}]},
+            _cierre_riego("¿Te animas a probarlo con tu parcela? Apúntate en 2 minutos.")]}
+        lineas = ["🍷 «¿Pivot o cobertura?» La discusión de cada invierno en el bar (historia inventada).", "",
+                  "Nuestro simulador de riego compara aspersión, goteo y pivot en tu parcela y los ordena según lo que te importe: agua, dinero o trabajo.",
+                  "Antes de abrirlo a todos buscamos 20 regantes que lo prueben gratis y nos digan si los números cuadran con su finca.",
+                  f"Apúntate hasta el {CIERRE_RIEGO}: {FORM_RIEGO}"]
+    else:
+        return None
+    return spec, lineas
+
+
 def item_extra(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
+    r = riego(nombre)
+    if r:
+        spec, lineas = r
+        base = f"{hoy}-extra-{nombre}"
+        t = "\n".join([*lineas, "", etiquetas("#regadio", "#riego", "#agricultores", "#castillayleon")])[:2150]
+        return {"tipo": "tres", "n": 0, "id": base, "texto": t, "video": base + ".mp4", "spec": spec, "voz": False,
+                **({"hora_utc": hora_utc} if hora_utc else {})}
     e = extra(nombre, hoy)
     if not e:
         return None

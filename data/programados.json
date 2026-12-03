@@ -10,6 +10,21 @@
    "nombre": "seguros-bot",
    "fecha": "2026-11-24",
    "hora_utc": "15:00"
+  },
+  {
+   "nombre": "riego-agosto",
+   "fecha": "2026-12-04",
+   "hora_utc": "16:00"
+  },
+  {
+   "nombre": "riego-debate",
+   "fecha": "2026-12-05",
+   "hora_utc": "16:00"
+  },
+  {
+   "nombre": "riego-plazas",
+   "fecha": "2026-12-06",
+   "hora_utc": "16:00"
   }
  ]
 }

@@ -637,13 +637,22 @@ VENTANAS = (("manana", (6, 40), (11, 30), range(0, 7)),             # domingo: s
             ("tarde", (17, 40), (21, 30), range(0, 6)))
 
 
+def hay_programado(hoy: date) -> bool:
+    """¿Hay un reel extra programado para hoy en data/programados.json? (en diciembre es lo único que saca la franja «extra»)."""
+    try:
+        lista = json.loads((RAIZ / "data" / "programados.json").read_text(encoding="utf-8")).get("programados", [])
+    except (OSError, ValueError):
+        return False
+    return any(p.get("fecha") == hoy.isoformat() for p in lista)
+
+
 def franja_pendiente(ahora: datetime, estado: dict, hoy: date) -> str | None:
     """La primera franja de hoy que ya toca y aún no se ha publicado (None si no queda ninguna)."""
     import campana
     hm = (ahora.hour, ahora.minute)
     for franja, desde, hasta, dias in VENTANAS:
-        if campana.activa(hoy) and franja not in campana.FRANJAS:       # diciembre: solo post, reel 2D y reel 3D
-            continue
+        if campana.activa(hoy) and franja not in campana.FRANJAS and not (franja == "extra" and hay_programado(hoy)):
+            continue                                                     # diciembre: solo post, reel 2D, reel 3D y extras programados
         if hoy.weekday() in dias and desde <= hm <= hasta and not hecha(estado, franja, hoy):
             return franja
     return None
