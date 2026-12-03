@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:riego-bolsillo",
+ "franja": "diario",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -155,7 +155,8 @@
   "2026-12-03": [
    "manana",
    "reel",
-   "extra:riego-pasos"
+   "extra:riego-pasos",
+   "diario"
   ]
  },
  "historias": [
@@ -1306,6 +1307,12 @@
    "fecha": "2026-12-03T15:59",
    "id": "2026-12-03-extra-riego-pasos",
    "media": "18116769923131950"
+  },
+  {
+   "facebook": "2602184583615464",
+   "fecha": "2026-12-03T20:01",
+   "id": "2026-12-03-diario-12",
+   "media": "18118986020330877"
   }
  ],
  "token_renovado": "2026-11-07"
