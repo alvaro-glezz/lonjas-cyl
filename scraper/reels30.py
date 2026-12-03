@@ -492,6 +492,25 @@ def riego(nombre: str) -> tuple[dict, list[str]] | None:
                   "Nuestro simulador de riego compara aspersión, goteo y pivot en tu parcela y los ordena según lo que te importe: agua, dinero o trabajo.",
                   "Antes de abrirlo a todos buscamos 20 regantes que lo prueben gratis y nos digan si los números cuadran con su finca.",
                   f"Apúntate hasta el {CIERRE_RIEGO}: {FORM_RIEGO}"]
+    elif nombre == "riego-bolsillo":        # 15 s: un riego de más → euros. Cifras con el modelo de bombeo de la herramienta
+        # 40 ha de maíz con pivot, 25 mm = 10.000 m³; 200 m³/h a 80 m, bomba al 75 % → 58 kW en el eje, motor de 75 kW,
+        # 0,282 l/kWh (recta de Willans de bombeo.js) → 50 h, 2.907 kWh, 819 l; gasóleo B 1,543 €/l (media CyL, 3 dic) → 1.264 €
+        spec = {"ambiente": "campo", "espejo": True, "escenas": [
+            {"tipo": "portada", "dur": 2.5, "titulo": "¿Te sobra un riego?", "sub": "Esto es lo que cuesta regar de más"},
+            {"tipo": "flechas", "dur": 4, "titulo": "Regar a ojo sale caro", "sub": "Un riego de 25 mm en 40 ha de maíz", "items": [
+                {"dir": 0, "etiqueta": "Agua de más", "texto": "10.000 m³"},
+                {"dir": 0, "etiqueta": "Gasóleo", "texto": "819 litros"},
+                {"dir": -1, "etiqueta": "Tu bolsillo", "texto": "lo pagas tú"}]},
+            {"tipo": "marcador", "dur": 5, "titulo": "Un riego menos, en tu bolsillo", "sub": "Ejemplo orientativo", "texto": "1264", "unidad": "EUROS",
+             "nota": "40 ha de maíz con pivot, 80 m de altura total y gasóleo B a 1,54 €/l (media de CyL)."},
+            {"tipo": "cierre", "dur": 3.5, "texto": "El simulador te dice cuándo y cuánto regar. Pruébalo gratis: buscamos 20 regantes.",
+             "web": FORM_RIEGO, "pie": "Ejemplo orientativo · cálculo con el simulador de Lonjas CyL"}]}
+        lineas = ["💶 ¿Te sobra un riego? Esto es lo que cuesta.", "",
+                  "Ejemplo orientativo: 40 ha de maíz con pivot. Un riego de 25 mm son 10.000 m³. Con 80 m de altura total y motor de gasóleo, "
+                  "bombearlos gasta unos 819 litros: unos 1.264 € con el gasóleo B a 1,54 €/l (media de Castilla y León hoy).",
+                  "Regar lo que pide el cultivo, ni más ni menos, es dinero que se queda en tu bolsillo.", "",
+                  "Nuestro simulador de riego te dice cuándo y cuánto regar en tu parcela. Buscamos 20 regantes que lo prueben gratis.",
+                  f"Apúntate hasta el {CIERRE_RIEGO}: {FORM_RIEGO}"]
     else:
         return None
     return spec, lineas
