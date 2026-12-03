@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:riego-debate",
+ "franja": "extra:riego-bolsillo",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -623,6 +623,65 @@
    "texto": "🍷 «¿Pivot o cobertura?» La discusión de cada invierno en el bar (historia inventada).\n\nNuestro simulador de riego compara aspersión, goteo y pivot en tu parcela y los ordena según lo que te importe: agua, dinero o trabajo.\nAntes de abrirlo a todos buscamos 20 regantes que lo prueben gratis y nos digan si los números cuadran con su finca.\nApúntate hasta el domingo 6 de diciembre: forms.gle/XpFvqszPUKThZmaq9\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-03-extra-riego-debate.mp4",
+   "voz": false
+  },
+  {
+   "id": "2026-12-03-extra-riego-bolsillo",
+   "n": 0,
+   "spec": {
+    "ambiente": "campo",
+    "escenas": [
+     {
+      "dur": 2.5,
+      "sub": "Esto es lo que cuesta regar de más",
+      "tipo": "portada",
+      "titulo": "¿Te sobra un riego?"
+     },
+     {
+      "dur": 4,
+      "items": [
+       {
+        "dir": 0,
+        "etiqueta": "Agua de más",
+        "texto": "10.000 m³"
+       },
+       {
+        "dir": 0,
+        "etiqueta": "Gasóleo",
+        "texto": "819 litros"
+       },
+       {
+        "dir": -1,
+        "etiqueta": "Tu bolsillo",
+        "texto": "lo pagas tú"
+       }
+      ],
+      "sub": "Un riego de 25 mm en 40 ha de maíz",
+      "tipo": "flechas",
+      "titulo": "Regar a ojo sale caro"
+     },
+     {
+      "dur": 5,
+      "nota": "40 ha de maíz con pivot, 80 m de altura total y gasóleo B a 1,54 €/l (media de CyL).",
+      "sub": "Ejemplo orientativo",
+      "texto": "1264",
+      "tipo": "marcador",
+      "titulo": "Un riego menos, en tu bolsillo",
+      "unidad": "EUROS"
+     },
+     {
+      "dur": 3.5,
+      "pie": "Ejemplo orientativo · cálculo con el simulador de Lonjas CyL",
+      "texto": "El simulador te dice cuándo y cuánto regar. Pruébalo gratis: buscamos 20 regantes.",
+      "tipo": "cierre",
+      "web": "forms.gle/XpFvqszPUKThZmaq9"
+     }
+    ],
+    "espejo": true
+   },
+   "texto": "💶 ¿Te sobra un riego? Esto es lo que cuesta.\n\nEjemplo orientativo: 40 ha de maíz con pivot. Un riego de 25 mm son 10.000 m³. Con 80 m de altura total y motor de gasóleo, bombearlos gasta unos 819 litros: unos 1.264 € con el gasóleo B a 1,54 €/l (media de Castilla y León hoy).\nRegar lo que pide el cultivo, ni más ni menos, es dinero que se queda en tu bolsillo.\n\nNuestro simulador de riego te dice cuándo y cuánto regar en tu parcela. Buscamos 20 regantes que lo prueben gratis.\nApúntate hasta el domingo 6 de diciembre: forms.gle/XpFvqszPUKThZmaq9\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-03-extra-riego-bolsillo.mp4",
    "voz": false
   }
  ],
