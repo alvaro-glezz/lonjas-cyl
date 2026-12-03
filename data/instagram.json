@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:riego-agosto",
+ "franja": "extra:riego-debate",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -552,6 +552,77 @@
    "texto": "🌅 Imagina una tarde de agosto (historia inventada, dudas muy reales).\n\nEl pivot no para, el maíz aprieta y la factura del gasóleo también. ¿Poca agua o demasiada? ¿Cuánto cuesta cada riego?\nPara eso estamos haciendo el simulador de riego de Lonjas CyL: tu parcela del SIGPAC, cinco preguntas y tus números.\n\nAntes de abrirlo a todos buscamos 20 regantes que lo prueben gratis 4 semanas.\nApúntate hasta el domingo 6 de diciembre: forms.gle/XpFvqszPUKThZmaq9\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-03-extra-riego-agosto.mp4",
+   "voz": false
+  },
+  {
+   "id": "2026-12-03-extra-riego-debate",
+   "n": 0,
+   "spec": {
+    "ambiente": "noche",
+    "escenas": [
+     {
+      "dur": 3.5,
+      "sub": "Una historia inventada de las que se oyen cada invierno",
+      "tipo": "portada",
+      "titulo": "¿Pivot o cobertura?"
+     },
+     {
+      "derecha": "Cobertura",
+      "dur": 7,
+      "izquierda": "Pivot",
+      "pizarra": "¿Pivot o cobertura?",
+      "sub": "Cada uno defiende lo suyo y nadie trae números",
+      "tipo": "mesa",
+      "titulo": "En el bar del pueblo"
+     },
+     {
+      "dur": 7,
+      "items": [
+       {
+        "etiqueta": "Agua",
+        "texto": "m³/ha"
+       },
+       {
+        "etiqueta": "Dinero",
+        "texto": "€/ha"
+       },
+       {
+        "etiqueta": "Trabajo",
+        "texto": "h/ha"
+       }
+      ],
+      "nota": "Compara aspersión, goteo y pivot en tu parcela",
+      "sub": "El simulador ordena los sistemas según tu prioridad",
+      "tipo": "podio",
+      "titulo": "Depende de lo que te importe"
+     },
+     {
+      "dur": 7,
+      "items": [
+       {
+        "texto": "Compara los tres sistemas en su propia parcela: ya no hay opiniones, hay números.",
+        "titulo": "Se acabó la discusión"
+       },
+       {
+        "texto": "Buscamos 20 regantes que lo prueben gratis y nos digan si los números cuadran.",
+        "titulo": "Ahora te toca a ti"
+       }
+      ],
+      "tipo": "tarjetas",
+      "titulo": "Al día siguiente"
+     },
+     {
+      "dur": 4.5,
+      "pie": "Prueba gratuita · inscripciones hasta el domingo 6 de diciembre",
+      "texto": "¿Te animas a probarlo con tu parcela? Apúntate en 2 minutos.",
+      "tipo": "cierre",
+      "web": "forms.gle/XpFvqszPUKThZmaq9"
+     }
+    ]
+   },
+   "texto": "🍷 «¿Pivot o cobertura?» La discusión de cada invierno en el bar (historia inventada).\n\nNuestro simulador de riego compara aspersión, goteo y pivot en tu parcela y los ordena según lo que te importe: agua, dinero o trabajo.\nAntes de abrirlo a todos buscamos 20 regantes que lo prueben gratis y nos digan si los números cuadran con su finca.\nApúntate hasta el domingo 6 de diciembre: forms.gle/XpFvqszPUKThZmaq9\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-03-extra-riego-debate.mp4",
    "voz": false
   }
  ],
