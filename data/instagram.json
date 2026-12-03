@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:riego-plazas",
+ "franja": "extra:riego-agosto",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -475,6 +475,83 @@
    "texto": "💧 Quedan 20 plazas para probar gratis nuestro simulador de riego.\n\nQueremos que haya de todo: pivot, cobertura, goteo, cañón y surcos. Elegimos a mano entre los inscritos.\nInscripciones hasta el domingo 6 de diciembre: forms.gle/XpFvqszPUKThZmaq9\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-03-extra-riego-plazas.mp4",
+   "voz": false
+  },
+  {
+   "id": "2026-12-03-extra-riego-agosto",
+   "n": 0,
+   "spec": {
+    "ambiente": "atardecer",
+    "escenas": [
+     {
+      "dur": 3.5,
+      "sub": "Una historia inventada, con dudas muy reales",
+      "tipo": "portada",
+      "titulo": "Imagina una tarde de agosto"
+     },
+     {
+      "dur": 13,
+      "items": [
+       {
+        "texto": "El maíz aprieta y el sol también. ¿Le estás echando poca agua o te pasas?",
+        "titulo": "El pivot no para"
+       },
+       {
+        "texto": "El gasóleo, por las nubes. ¿Cuánto te cuesta de verdad cada riego?",
+        "titulo": "Llega la factura"
+       },
+       {
+        "texto": "Marcas tu parcela del SIGPAC y contestas cinco preguntas.",
+        "titulo": "Sacas el móvil"
+       },
+       {
+        "texto": "Ves cuánta agua pide tu maíz, cada cuánto regar y lo que cuesta bombear.",
+        "titulo": "Dos minutos después"
+       }
+      ],
+      "tipo": "tarjetas",
+      "titulo": "Una tarde de agosto"
+     },
+     {
+      "dur": 7,
+      "items": [
+       {
+        "dir": -1,
+        "etiqueta": "Regar a ojo",
+        "texto": "dudas cada semana"
+       },
+       {
+        "dir": 1,
+        "etiqueta": "Agua a medida",
+        "texto": "según tu cultivo y tu suelo"
+       },
+       {
+        "dir": -1,
+        "etiqueta": "Sustos en la factura",
+        "texto": "sin saber por qué"
+       },
+       {
+        "dir": 1,
+        "etiqueta": "Cuentas claras",
+        "texto": "luz o gasóleo, antes de regar"
+       }
+      ],
+      "sub": "Del riego a ojo al riego con números",
+      "tipo": "flechas",
+      "titulo": "Lo que buscamos"
+     },
+     {
+      "dur": 4.5,
+      "pie": "Prueba gratuita · inscripciones hasta el domingo 6 de diciembre",
+      "texto": "Ayúdanos a que esta historia sea verdad: buscamos 20 regantes que lo prueben gratis.",
+      "tipo": "cierre",
+      "web": "forms.gle/XpFvqszPUKThZmaq9"
+     }
+    ]
+   },
+   "texto": "🌅 Imagina una tarde de agosto (historia inventada, dudas muy reales).\n\nEl pivot no para, el maíz aprieta y la factura del gasóleo también. ¿Poca agua o demasiada? ¿Cuánto cuesta cada riego?\nPara eso estamos haciendo el simulador de riego de Lonjas CyL: tu parcela del SIGPAC, cinco preguntas y tus números.\n\nAntes de abrirlo a todos buscamos 20 regantes que lo prueben gratis 4 semanas.\nApúntate hasta el domingo 6 de diciembre: forms.gle/XpFvqszPUKThZmaq9\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-03-extra-riego-agosto.mp4",
    "voz": false
   }
  ],
