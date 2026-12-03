@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "reel",
+ "franja": "extra:riego-pasos",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -154,7 +154,8 @@
   ],
   "2026-12-03": [
    "manana",
-   "reel"
+   "reel",
+   "extra:riego-pasos"
   ]
  },
  "historias": [
@@ -1025,6 +1026,12 @@
    "fecha": "2026-12-03T13:06",
    "id": "2026-12-03-dibujo-ranking-trigo",
    "media": "17995129460859403"
+  },
+  {
+   "facebook": "1025449459915342",
+   "fecha": "2026-12-03T15:59",
+   "id": "2026-12-03-extra-riego-pasos",
+   "media": "18116769923131950"
   }
  ],
  "token_renovado": "2026-11-07"
