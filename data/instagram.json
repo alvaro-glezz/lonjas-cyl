@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:riego-pasos",
+ "franja": "extra:riego-plazas",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -409,6 +409,73 @@
    "texto": "📅 Gasóleo B en Castilla y León\n\n1. Palencia: 1,472 €/l de media (mín. 1,380)\n2. Burgos: 1,508 €/l de media (mín. 1,289)\n3. Zamora: 1,527 €/l de media (mín. 1,359)\n4. León: 1,529 €/l de media (mín. 1,369)\n5. Salamanca: 1,559 €/l de media (mín. 1,379)\n6. Valladolid: 1,561 €/l de media (mín. 1,368)\n7. Segovia: 1,602 €/l de media (mín. 1,372)\n8. Ávila: 1,607 €/l de media (mín. 1,359)\n9. Soria: 1,627 €/l de media (mín. 1,539)\n\nPrecios del Ministerio para la Transición Ecológica (2026-11-30).\n#gasoleoagricola\n\n📍 Todos los precios y la comparativa entre lonjas, en el enlace de la bio (lonjas-cyl-khaki.vercel.app).\nAvisos gratis en Telegram: t.me/lonjas_cyl\nPrecios orientativos.\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#reels #lonjas #precios #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "semana",
    "video": "2026-11-30-semana-1-gasoleo.mp4"
+  },
+  {
+   "id": "2026-12-03-extra-riego-plazas",
+   "n": 0,
+   "spec": {
+    "ambiente": "dorado",
+    "escenas": [
+     {
+      "dur": 3.5,
+      "sub": "Prueba gratis el simulador de riego de Lonjas CyL",
+      "tipo": "portada",
+      "titulo": "Se buscan 20 regantes"
+     },
+     {
+      "dur": 6,
+      "nota": "Inscripciones abiertas hasta el domingo 6 de diciembre.",
+      "sub": "4 semanas, con tu propia parcela",
+      "texto": "20",
+      "tipo": "marcador",
+      "titulo": "Plazas para probarlo",
+      "unidad": "PLAZAS"
+     },
+     {
+      "color": "pino",
+      "dur": 8,
+      "forma": "gota",
+      "items": [
+       {
+        "destacar": true,
+        "etiqueta": "Pivot",
+        "texto": "6",
+        "valor": 6
+       },
+       {
+        "etiqueta": "Cobertura",
+        "texto": "6",
+        "valor": 6
+       },
+       {
+        "etiqueta": "Goteo",
+        "texto": "5",
+        "valor": 5
+       },
+       {
+        "etiqueta": "Otros",
+        "texto": "3",
+        "valor": 3
+       }
+      ],
+      "nota": "Otros: cañón, surcos o a manta. Elegimos a mano",
+      "sub": "Plazas previstas por sistema de riego",
+      "tipo": "barras",
+      "titulo": "Queremos que haya de todo"
+     },
+     {
+      "dur": 4.5,
+      "pie": "Prueba gratuita · inscripciones hasta el domingo 6 de diciembre",
+      "texto": "Apúntate en 2 minutos. A los elegidos les mandamos su clave por privado.",
+      "tipo": "cierre",
+      "web": "forms.gle/XpFvqszPUKThZmaq9"
+     }
+    ]
+   },
+   "texto": "💧 Quedan 20 plazas para probar gratis nuestro simulador de riego.\n\nQueremos que haya de todo: pivot, cobertura, goteo, cañón y surcos. Elegimos a mano entre los inscritos.\nInscripciones hasta el domingo 6 de diciembre: forms.gle/XpFvqszPUKThZmaq9\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-03-extra-riego-plazas.mp4",
+   "voz": false
   }
  ],
  "publicado": {
