@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-04T09:00+00:00",
+ "generado": "2026-12-04T21:12+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -972,15 +972,15 @@
    "fuente": "https://www.fessegovia.es/lonja-agropecuaria-de-segovia",
    "estado": "activa",
    "nota": null,
-   "fecha": "2026-11-26",
+   "fecha": "2026-12-03",
    "precios": [
     {
      "id": "segovia-cebada-62-kg-hl",
      "cat": "Cereales",
      "producto": "Cebada 62 kg/hl",
      "unidad": "€/t",
-     "ant": 223.0,
-     "act": 226.0,
+     "ant": 226.0,
+     "act": 229.0,
      "clave": "cebada"
     },
     {
@@ -988,8 +988,8 @@
      "cat": "Cereales",
      "producto": "Trigo pienso 72 kg/hl",
      "unidad": "€/t",
-     "ant": 228.0,
-     "act": 231.0,
+     "ant": 231.0,
+     "act": 234.0,
      "clave": "trigo"
     },
     {
@@ -1005,8 +1005,8 @@
      "cat": "Cereales",
      "producto": "Avena",
      "unidad": "€/t",
-     "ant": 198.0,
-     "act": 200.0,
+     "ant": 200.0,
+     "act": 203.0,
      "clave": "avena"
     },
     {
@@ -1027,8 +1027,8 @@
      "cat": "Cereales",
      "producto": "Centeno",
      "unidad": "€/t",
-     "ant": 207.0,
-     "act": 210.0,
+     "ant": 210.0,
+     "act": 213.0,
      "clave": "centeno"
     },
     {
@@ -1070,7 +1070,7 @@
      "cat": "Ovino",
      "producto": "Cordero Extra IGP",
      "unidad": "€/kg vivo",
-     "ant": 10.6,
+     "ant": 10.7,
      "act": 10.7
     },
     {
@@ -1078,7 +1078,7 @@
      "cat": "Ovino",
      "producto": "Cordero Segolechal",
      "unidad": "€/kg vivo",
-     "ant": 9.94,
+     "ant": 10.04,
      "act": 10.04
     },
     {
@@ -1086,7 +1086,7 @@
      "cat": "Ovino",
      "producto": "Lechazo 10-12 kg",
      "unidad": "€/kg vivo",
-     "ant": 9.5,
+     "ant": 9.6,
      "act": 9.6,
      "clave": "lechazo"
     },
@@ -1103,7 +1103,7 @@
      "cat": "Ovino",
      "producto": "Lechal 12,1-15 kg",
      "unidad": "€/kg vivo",
-     "ant": 8.72,
+     "ant": 8.77,
      "act": 8.77
     },
     {
@@ -1111,7 +1111,7 @@
      "cat": "Ovino",
      "producto": "Recental 15,1-19 kg",
      "unidad": "€/kg vivo",
-     "ant": 7.72,
+     "ant": 7.82,
      "act": 7.82
     },
     {
@@ -1119,7 +1119,7 @@
      "cat": "Ovino",
      "producto": "Pascual 19,1-23 kg",
      "unidad": "€/kg vivo",
-     "ant": 6.78,
+     "ant": 6.88,
      "act": 6.88
     },
     {
@@ -1127,7 +1127,7 @@
      "cat": "Ovino",
      "producto": "Pascual 23,1-25,5 kg",
      "unidad": "€/kg vivo",
-     "ant": 6.44,
+     "ant": 6.54,
      "act": 6.54
     },
     {
@@ -1135,7 +1135,7 @@
      "cat": "Ovino",
      "producto": "Pascual 25,5-28 kg",
      "unidad": "€/kg vivo",
-     "ant": 6.07,
+     "ant": 6.17,
      "act": 6.17
     },
     {
@@ -1143,7 +1143,7 @@
      "cat": "Ovino",
      "producto": "Cordero 28,1-34 kg",
      "unidad": "€/kg vivo",
-     "ant": 5.59,
+     "ant": 5.69,
      "act": 5.69
     },
     {
@@ -1167,7 +1167,7 @@
      "cat": "Porcino",
      "producto": "Cerdo selecto",
      "unidad": "€/kg vivo",
-     "ant": 1.097,
+     "ant": 1.067,
      "act": 1.067,
      "clave": "cerdo-selecto"
     },
@@ -1176,7 +1176,7 @@
      "cat": "Porcino",
      "producto": "Cerdo normal",
      "unidad": "€/kg vivo",
-     "ant": 1.085,
+     "ant": 1.055,
      "act": 1.055,
      "clave": "cerdo-normal"
     },
@@ -1185,7 +1185,7 @@
      "cat": "Porcino",
      "producto": "Cerdo graso",
      "unidad": "€/kg vivo",
-     "ant": 1.605,
+     "ant": 1.595,
      "act": 1.595,
      "clave": "cerdo-graso"
     },
@@ -1195,7 +1195,7 @@
      "producto": "Cerda desvieje extra",
      "unidad": "€/kg vivo",
      "ant": 0.23,
-     "act": 0.23,
+     "act": 0.26,
      "clave": "cerda-extra"
     },
     {
@@ -1204,15 +1204,15 @@
      "producto": "Cerda desvieje primera",
      "unidad": "€/kg vivo",
      "ant": 0.14,
-     "act": 0.14
+     "act": 0.17
     },
     {
      "id": "segovia-lechones-20-kg",
      "cat": "Porcino",
      "producto": "Lechones 20 kg",
      "unidad": "€/ud",
-     "ant": 36.0,
-     "act": 37.0,
+     "ant": 37.0,
+     "act": 40.0,
      "clave": "lechones"
     },
     {
@@ -1228,13 +1228,13 @@
      "cat": "Porcino",
      "producto": "Cochinillos sin hierro",
      "unidad": "€/ud",
-     "ant": 34.0,
-     "act": 37.0,
+     "ant": 37.0,
+     "act": 40.0,
      "clave": "cochinillo"
     }
    ],
    "comprobado": "2026-11-03T23:45:00+01:00",
-   "origen": "https://www.fessegovia.es/wp-content/uploads/2026/11/LONJA-CEREALES-OVINO-Y-PORCINO-26.11.2026.pdf",
+   "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-03.12.2026.pdf",
    "error": null,
    "ultima_lectura": "2026-12-04T09:00+00:00",
    "fallos": 0,
@@ -1966,6 +1966,10 @@
    [
     "2026-11-26",
     1.067
+   ],
+   [
+    "2026-12-03",
+    1.067
    ]
   ],
   "segovia-cerdo-normal": [
@@ -2008,6 +2012,10 @@
    [
     "2026-11-26",
     1.055
+   ],
+   [
+    "2026-12-03",
+    1.055
    ]
   ],
   "segovia-trigo-pienso-72-kg-hl": [
@@ -2042,6 +2050,10 @@
    [
     "2026-11-26",
     231.0
+   ],
+   [
+    "2026-12-03",
+    234.0
    ]
   ],
   "segovia-cebada-62-kg-hl": [
@@ -2076,6 +2088,10 @@
    [
     "2026-11-26",
     226.0
+   ],
+   [
+    "2026-12-03",
+    229.0
    ]
   ],
   "lerma-cerdo-normal": [
@@ -3364,6 +3380,10 @@
    [
     "2026-11-26",
     200.0
+   ],
+   [
+    "2026-12-03",
+    203.0
    ]
   ],
   "segovia-centeno": [
@@ -3386,6 +3406,10 @@
    [
     "2026-11-26",
     210.0
+   ],
+   [
+    "2026-12-03",
+    213.0
    ]
   ],
   "segovia-girasol-9-2-44": [
@@ -3422,6 +3446,10 @@
    [
     "2026-11-26",
     220.0
+   ],
+   [
+    "2026-12-03",
+    220.0
    ]
   ],
   "segovia-paja-empacada": [
@@ -3443,6 +3471,10 @@
    ],
    [
     "2026-11-26",
+    68.0
+   ],
+   [
+    "2026-12-03",
     68.0
    ]
   ],
@@ -3466,6 +3498,10 @@
    [
     "2026-11-26",
     165.0
+   ],
+   [
+    "2026-12-03",
+    165.0
    ]
   ],
   "segovia-forraje": [
@@ -3487,6 +3523,10 @@
    ],
    [
     "2026-11-26",
+    140.0
+   ],
+   [
+    "2026-12-03",
     140.0
    ]
   ],
@@ -3510,6 +3550,10 @@
    [
     "2026-11-26",
     1.595
+   ],
+   [
+    "2026-12-03",
+    1.595
    ]
   ],
   "segovia-cerda-desvieje-extra": [
@@ -3532,6 +3576,10 @@
    [
     "2026-11-26",
     0.23
+   ],
+   [
+    "2026-12-03",
+    0.26
    ]
   ],
   "segovia-cerda-desvieje-primera": [
@@ -3554,6 +3602,10 @@
    [
     "2026-11-26",
     0.14
+   ],
+   [
+    "2026-12-03",
+    0.17
    ]
   ],
   "segovia-lechones-20-kg": [
@@ -3576,6 +3628,10 @@
    [
     "2026-11-26",
     37.0
+   ],
+   [
+    "2026-12-03",
+    40.0
    ]
   ],
   "segovia-cochinillos-sin-hierro": [
@@ -3598,6 +3654,10 @@
    [
     "2026-11-26",
     37.0
+   ],
+   [
+    "2026-12-03",
+    40.0
    ]
   ],
   "segovia-cordero-extra-igp": [
@@ -3619,6 +3679,10 @@
    ],
    [
     "2026-11-26",
+    10.7
+   ],
+   [
+    "2026-12-03",
     10.7
    ]
   ],
@@ -3642,6 +3706,10 @@
    [
     "2026-11-26",
     10.04
+   ],
+   [
+    "2026-12-03",
+    10.04
    ]
   ],
   "segovia-lechazo-10-12-kg": [
@@ -3663,6 +3731,10 @@
    ],
    [
     "2026-11-26",
+    9.6
+   ],
+   [
+    "2026-12-03",
     9.6
    ]
   ],
@@ -3686,6 +3758,10 @@
    [
     "2026-11-26",
     8.77
+   ],
+   [
+    "2026-12-03",
+    8.77
    ]
   ],
   "segovia-recental-15-1-19-kg": [
@@ -3707,6 +3783,10 @@
    ],
    [
     "2026-11-26",
+    7.82
+   ],
+   [
+    "2026-12-03",
     7.82
    ]
   ],
@@ -3730,6 +3810,10 @@
    [
     "2026-11-26",
     6.88
+   ],
+   [
+    "2026-12-03",
+    6.88
    ]
   ],
   "segovia-pascual-23-1-25-5-kg": [
@@ -3751,6 +3835,10 @@
    ],
    [
     "2026-11-26",
+    6.54
+   ],
+   [
+    "2026-12-03",
     6.54
    ]
   ],
@@ -3774,6 +3862,10 @@
    [
     "2026-11-26",
     6.17
+   ],
+   [
+    "2026-12-03",
+    6.17
    ]
   ],
   "segovia-cordero-28-1-34-kg": [
@@ -3795,6 +3887,10 @@
    ],
    [
     "2026-11-26",
+    5.69
+   ],
+   [
+    "2026-12-03",
     5.69
    ]
   ],
@@ -3818,6 +3914,10 @@
    [
     "2026-11-26",
     1.8
+   ],
+   [
+    "2026-12-03",
+    1.8
    ]
   ],
   "segovia-oveja-desvieje-2a": [
@@ -3839,6 +3939,10 @@
    ],
    [
     "2026-11-26",
+    1.2
+   ],
+   [
+    "2026-12-03",
     1.2
    ]
   ],
