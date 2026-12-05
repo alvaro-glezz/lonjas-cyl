@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-04",
+ "generado": "2026-12-05",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,33 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-12-05",
+   "boletin": "BOE",
+   "titulo": "Decreto-ley 6/2026, de 27 de octubre, por el que se regula la concesión de ayuda extraordinaria a explotaciones de cereza afectadas por adversidades climáticas y la concesión de ayuda de emergencia a explotaciones de cereal y apícolas por el incremento de costes provocado por la crisis en oriente próximo y se modifica la Ley 6/2015, de 24 de marzo, agraria de Extremadura.",
+   "organismo": "Comunidad Autónoma De Extremadura",
+   "rango": "",
+   "tema": "Industria y mercados agrarios",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25581"
+  },
+  {
+   "fecha": "2026-12-05",
+   "boletin": "BOE",
+   "titulo": "Resolución de 25 de noviembre de 2026, de la Subsecretaría, por la que se publica el Acuerdo de Consejo de Ministros de 24 de noviembre de 2026, por el que se aprueba el Cuadragésimo Octavo Plan de Seguros Agrarios Combinados.",
+   "organismo": "Ministerio De Agricultura, Pesca Y Alimentación",
+   "rango": "",
+   "tema": "Seguros agrarios",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25616"
+  },
+  {
+   "fecha": "2026-12-05",
+   "boletin": "BOE",
+   "titulo": "Orden APA/1334/2026, de 1 de diciembre, por la que se dispone la inclusión de diversas variedades de distintas especies en el Registro de Variedades Comerciales.",
+   "organismo": "Ministerio De Agricultura, Pesca Y Alimentación",
+   "rango": "",
+   "tema": "Otros asuntos agrarios",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25617"
+  },
   {
    "fecha": "2026-12-04",
    "boletin": "BOE",
