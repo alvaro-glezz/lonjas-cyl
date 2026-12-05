@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-04T21:12+00:00",
+ "generado": "2026-12-05T20:54+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -405,7 +405,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
    "error": null,
-   "ultima_lectura": "2026-12-04T09:00+00:00"
+   "ultima_lectura": "2026-12-05T20:54+00:00"
   },
   {
    "id": "leon",
@@ -962,7 +962,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.lonjadeleon.es/lonja-patata-02-12-2026/",
    "error": null,
-   "ultima_lectura": "2026-12-04T09:00+00:00"
+   "ultima_lectura": "2026-12-05T20:54+00:00"
   },
   {
    "id": "segovia",
@@ -1236,7 +1236,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-03.12.2026.pdf",
    "error": null,
-   "ultima_lectura": "2026-12-04T09:00+00:00",
+   "ultima_lectura": "2026-12-05T20:54+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1369,7 +1369,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "carga manual",
    "error": null,
-   "ultima_lectura": "2026-12-04T09:00+00:00",
+   "ultima_lectura": "2026-12-05T20:54+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1476,7 +1476,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-04T09:00+00:00"
+   "ultima_lectura": "2026-12-05T20:54+00:00"
   },
   {
    "id": "mercado-ganados-salamanca",
@@ -1486,15 +1486,15 @@
    "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "estado": "activa",
    "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mercado Regional de Ganados de Salamanca). Llegan con unos días de retraso respecto a la sesión.",
-   "fecha": "2026-11-16",
+   "fecha": "2026-11-23",
    "precios": [
     {
      "id": "mercado-ganados-salamanca-vacuno-de-carne-anojos",
      "cat": "Vacuno",
      "producto": "Vacuno de carne Añojos",
      "unidad": "€/kg vivo",
-     "ant": 3.68,
-     "act": 3.7
+     "ant": 3.7,
+     "act": 3.72
     },
     {
      "id": "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados",
@@ -1502,7 +1502,7 @@
      "producto": "Vacuno de carne Terneros/as cruzados",
      "unidad": "€/kg vivo",
      "ant": 4.19,
-     "act": 4.19
+     "act": 4.2
     },
     {
      "id": "mercado-ganados-salamanca-vacuno-de-carne-toros",
@@ -1547,7 +1547,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-04T09:00+00:00"
+   "ultima_lectura": "2026-12-05T20:54+00:00"
   },
   {
    "id": "mesa-lechazo",
@@ -1586,7 +1586,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-04T09:00+00:00"
+   "ultima_lectura": "2026-12-05T20:54+00:00"
   },
   {
    "id": "zamora",
@@ -5540,17 +5540,29 @@
    [
     "2026-11-16",
     3.7
+   ],
+   [
+    "2026-11-23",
+    3.72
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados": [
    [
     "2026-11-16",
     4.19
+   ],
+   [
+    "2026-11-23",
+    4.2
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-carne-toros": [
    [
     "2026-11-16",
+    2.77
+   ],
+   [
+    "2026-11-23",
     2.77
    ]
   ],
@@ -5558,11 +5570,19 @@
    [
     "2026-11-16",
     3.17
+   ],
+   [
+    "2026-11-23",
+    3.17
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-vida-hembras-cruzadas-destetadas-cebadero": [
    [
     "2026-11-16",
+    936.0
+   ],
+   [
+    "2026-11-23",
     936.0
    ]
   ],
@@ -5570,11 +5590,19 @@
    [
     "2026-11-16",
     982.0
+   ],
+   [
+    "2026-11-23",
+    982.0
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-vida-machos-morucha-para-cebadero": [
    [
     "2026-11-16",
+    798.0
+   ],
+   [
+    "2026-11-23",
     798.0
    ]
   ],
