@@ -191,7 +191,7 @@
   ],
   "campana": {
     "desde": "2026-12-02",
-    "hasta": "2026-12-31",
-    "nota": "Cada día: post (7:43), reel 2D de dibujo (13:13) y reel 3D (21:00). El resto de franjas descansa. Plan en scraper/campana.py."
+    "hasta": "2027-01-08",
+    "nota": "Cada día: post (7:43), reel 2D de dibujo (13:13) y reel 3D (21:00). El resto de franjas descansa. Del 10 dic al 8 ene sigue el plan de crecimiento (hooks, historias del paisano, plantilla distinta en cada vídeo). Plan en scraper/campana.py."
   }
 }
