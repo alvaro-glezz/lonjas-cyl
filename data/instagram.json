@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:trigo-papel",
+ "franja": "dibujo:2026-12-10",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -706,6 +706,88 @@
    "tipo": "tres",
    "video": "2026-12-03-extra-riego-bolsillo.mp4",
    "voz": false
+  },
+  {
+   "guion": "Tu comprador ya sabe este dato. ¿Y tú? Una historia inventada, con precios de verdad. La llamada del comprador. El comprador: Te pago el trigo a lo que marca la lonja de aquí. ¿Cerramos? El paisano: Dame cinco minutos. Y abre la app en el móvil. El paisano: Otra lonja paga más esta semana. Con ese dato hablamos. No es vender más tarde. Es vender sabiendo. Salamanca, 242 euros la tonelada. Después, Segovia, 234 y León, 233. Todos los precios, gratis, en Lonjas Castilla y León.",
+   "id": "2026-12-10-dibujo-historia-comprador-ensayo",
+   "spec": {
+    "escenas": [
+     {
+      "dur": 3,
+      "sello": "HISTORIA",
+      "sub": "Jueves 10 dic",
+      "tipo": "portada",
+      "titulo": "Tu comprador ya sabe este dato. ¿Y tú?"
+     },
+     {
+      "dur": 16,
+      "items": [
+       {
+        "texto": "«Te pago el trigo a lo que marca la lonja de aquí. ¿Cerramos?»",
+        "titulo": "El comprador"
+       },
+       {
+        "texto": "«Dame cinco minutos.» Y abre la app en el móvil.",
+        "titulo": "El paisano"
+       },
+       {
+        "texto": "«Otra lonja paga más esta semana. Con ese dato hablamos.»",
+        "titulo": "El paisano"
+       },
+       {
+        "texto": "No es vender más tarde. Es vender sabiendo.",
+        "titulo": "La moraleja"
+       }
+      ],
+      "tipo": "consejo",
+      "titulo": "La llamada del comprador"
+     },
+     {
+      "dur": 8,
+      "items": [
+       {
+        "destacar": true,
+        "etiqueta": "Salamanca",
+        "texto": "242",
+        "valor": 242.0
+       },
+       {
+        "destacar": false,
+        "etiqueta": "Segovia",
+        "texto": "234",
+        "valor": 234.0
+       },
+       {
+        "destacar": false,
+        "etiqueta": "León",
+        "texto": "233",
+        "valor": 233.0
+       },
+       {
+        "destacar": false,
+        "etiqueta": "Lerma",
+        "texto": "231",
+        "valor": 231.0
+       }
+      ],
+      "nota": "De la que más paga a la que menos: 11 €/t",
+      "sub": "€/t · sesiones del 27 nov al 9 dic",
+      "tipo": "barras",
+      "titulo": "Trigo: ¿dónde se paga más?"
+     },
+     {
+      "dur": 3.5,
+      "tipo": "cierre",
+      "web": "lonjas-cyl-khaki.vercel.app"
+     }
+    ],
+    "estilo": "papel"
+   },
+   "tema": "historia:comprador",
+   "texto": "✏️ Tu comprador ya sabe este dato. ¿Y tú?\nLa llamada del comprador\n\n• El comprador: «Te pago el trigo a lo que marca la lonja de aquí. ¿Cerramos?»\n• El paisano: «Dame cinco minutos.» Y abre la app en el móvil.\n• El paisano: «Otra lonja paga más esta semana. Con ese dato hablamos.»\n• La moraleja: No es vender más tarde. Es vender sabiendo.\n\n• Salamanca: 242 €/t (+5 €/t, 30 nov)\n• Segovia: 234 €/t (+3 €/t, 3 dic)\n• León: 233 €/t (repite, 9 dic)\n• Lerma: 231 €/t (+3 €/t, 27 nov)\n\nHistoria inventada: las personas no existen. Los precios son los reales de las lonjas.\n\nSi conoces a alguien que vaya a vender, mándaselo.\n\n📍 Todos los precios y la comparativa entre lonjas, en el enlace de la bio (lonjas-cyl-khaki.vercel.app).\nAvisos gratis en Telegram: t.me/lonjas_cyl\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\nPrecios orientativos.\n\n#reels #agricultura #campo #lonjas #CastillayLeón #preciosagrarios #ganadería",
+   "tipo": "dibujo",
+   "video": "2026-12-10-dibujo-historia-comprador.mp4",
+   "voz": true
   }
  ],
  "publicado": {
