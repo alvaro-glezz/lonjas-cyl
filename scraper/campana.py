@@ -271,9 +271,12 @@ def reel_2d(datos: dict, hoy: date, estado: dict | None = None) -> dict | None:
     spec = {"estilo": p["estilo_2d"], "escenas": [portada_2d(gancho or titulo, hoy, sello), *escenas, {"tipo": "cierre", "dur": 3.5, "web": WEB.replace("https://", "").rstrip("/")}]}
     base = f"{hoy}-dibujo-{tema.replace(':', '-')}"
     cabeza = [f"✏️ {gancho}", titulo] if gancho and gancho != titulo else [f"✏️ {titulo}"]
-    texto = "\n".join([*cabeza, "", *lineas, "", "Si conoces a alguien que vaya a vender, mándaselo.", "", pie_texto(WEB), "Precios orientativos.", "",
-                       etiquetas("#reels", "#agricultura", "#campo")])[:2150]
-    return {"tipo": "dibujo", "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "tema": tema}
+    import locucion
+    import redes
+    texto = "\n".join([*cabeza, "", *lineas, "", "Si conoces a alguien que vaya a vender, mándaselo.", "", pie_texto(WEB), redes.aviso_voz(),
+                       "Precios orientativos.", "", etiquetas("#reels", "#agricultura", "#campo")])[:2150]
+    guion = locucion.guion(escenas, gancho or titulo, ficcion=tema.startswith("historia:"))
+    return {"tipo": "dibujo", "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "tema": tema, "voz": True, "guion": guion}
 
 
 # ---------- reel 3D del plan de crecimiento ----------
@@ -335,9 +338,12 @@ def reel_3d(datos: dict, hoy: date) -> dict | None:
     spec = {"escenas": [portada, *escenas, cierre], "ambiente": p3["ambiente"], "espejo": p3["espejo"]}
     base = f"{hoy}-diario-{tema.replace(':', '-')}"
     cabeza = [f"🎬 {gancho}", titulo] if gancho and titulo and gancho != titulo else [f"🎬 {gancho or titulo}"]
-    texto = "\n".join([*cabeza, "", *lineas, "", "Mándaselo a quien le pueda servir.", "", pie_texto(WEB), "Precios orientativos.", "",
-                       etiquetas("#reels", "#lonjas", "#agricultura")])[:2150]
-    return {"tipo": "tres", "n": 0, "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "voz": False, "tema": tema}
+    import locucion
+    import redes
+    texto = "\n".join([*cabeza, "", *lineas, "", "Mándaselo a quien le pueda servir.", "", pie_texto(WEB), redes.aviso_voz(),
+                       "Precios orientativos.", "", etiquetas("#reels", "#lonjas", "#agricultura")])[:2150]
+    guion = locucion.guion(escenas, gancho or titulo, ficcion=tema.startswith("historia:"))
+    return {"tipo": "tres", "n": 0, "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "voz": True, "guion": guion, "tema": tema}
 
 
 def post(datos: dict, estado: dict, hoy: date) -> dict | None:

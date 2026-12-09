@@ -753,6 +753,8 @@ def reel(it: dict, destino: Path) -> Path:
         habla = redes.voz(texto_voz, destino.with_name(destino.stem + "-voz.wav")) if texto_voz else None
         if habla:
             spec = ajustar(spec, redes.duracion_wav(habla) + 0.6 + 1.5)       # 0,6 s de entrada y 1,5 s de margen
+        elif it.get("texto"):
+            it["texto"] = redes.quitar_aviso(it["texto"])                     # sin voz, el texto no la anuncia
     try:
         if it.get("pagina"):                                                    # otra plantilla (p. ej. papel/escena.html)
             return tres3d.render(spec, destino, voz=habla, pagina=(Path(__file__).parent / it["pagina"]).resolve())

@@ -57,6 +57,11 @@ def aviso_voz() -> str:
     return AVISO_KOKORO.replace("em_santa", os.environ.get("KOKORO_VOZ", "em_santa") or "em_santa")
 
 
+def quitar_aviso(texto: str) -> str:
+    """Si al final no hubo voz, el texto no debe decir que la hay."""
+    return texto.replace("\n" + aviso_voz(), "").replace(aviso_voz(), "").replace("\n" + AVISO_VOZ, "")
+
+
 def corregir_aviso(texto: str) -> str:
     """Si Kokoro falló y leyó Piper, el crédito del texto tiene que decir Piper (su licencia pide citarla)."""
     return texto.replace(aviso_voz(), AVISO_VOZ) if VOZ_USADA == "piper" else texto
@@ -780,7 +785,19 @@ def crear_archivos(item: dict, datos: dict, hoy: date, carpeta: Path) -> None:
         posts.render(item, carpeta)
     elif item["tipo"] == "dibujo":
         import dos2d
-        dos2d.render(item["spec"], carpeta / item["video"])
+        import reels30
+        spec, habla, destino = item["spec"], None, carpeta / item["video"]
+        if item.get("voz") and item.get("guion"):          # campaña: el reel 2D lleva locución (locucion.py)
+            habla = voz(item["guion"], destino.with_name(destino.stem + "-voz.wav"))
+            if habla:
+                spec = reels30.ajustar(spec, duracion_wav(habla) + 0.6 + 1.5)
+            else:
+                item["texto"] = quitar_aviso(item["texto"])
+        try:
+            dos2d.render(spec, destino, voz=habla)
+        finally:
+            if habla:
+                habla.unlink(missing_ok=True)
     elif item["tipo"] == "tres":
         import reels30
         reels30.reel(item, carpeta / item["video"])
