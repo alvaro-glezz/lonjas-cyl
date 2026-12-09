@@ -17,6 +17,12 @@ const ESTILOS = {
   navidad:  { fondo: "#8f1d22", tinta: "#fff8ec", a1: "#ffd166", a2: "#7cc38f", nota: "#fff4d6", sube: "#9fe3a6", baja: "#ffc2b0", suave: "#a83a3e", titulo: "#ffffff" },
   kraft:    { fondo: "#c9a77a", tinta: "#2a2117", a1: "#fff6e3", a2: "#2f5d46", nota: "#fff6c7", sube: "#245f3a", baja: "#9e2f20", suave: "#b8935f", titulo: "#2a2117" },
   menta:    { fondo: "#dff1e7", tinta: "#173b2e", a1: "#ff7a59", a2: "#2a9d8f", nota: "#fffbe0", sube: "#1f8a4c", baja: "#d1452f", suave: "#bfe3cf", titulo: "#173b2e" },
+  trigal:   { fondo: "#f3dc94", tinta: "#3a2a12", a1: "#b5522b", a2: "#3f6b2a", nota: "#fff7cf", sube: "#2f7a3c", baja: "#b23a26", suave: "#e6c46f", titulo: "#3a2a12" },
+  cielo:    { fondo: "#dcebf7", tinta: "#1d2e44", a1: "#f08a24", a2: "#2f6fa6", nota: "#fff4c2", sube: "#2c8a4f", baja: "#cf3f33", suave: "#bcd6ec", titulo: "#1d2e44" },
+  terracota:{ fondo: "#ecbea6", tinta: "#3b1f14", a1: "#8e2c14", a2: "#2f5f4f", nota: "#fff0d2", sube: "#235f3c", baja: "#8f2416", suave: "#dca587", titulo: "#3b1f14" },
+  lavanda:  { fondo: "#e8e2f4", tinta: "#2a2340", a1: "#e0702f", a2: "#5b4b9a", nota: "#fff6cc", sube: "#2d8a52", baja: "#c93d36", suave: "#d3c9ea", titulo: "#2a2340" },
+  periodico:{ fondo: "#ecebe6", tinta: "#161616", a1: "#c0392b", a2: "#1f4e79", nota: "#fff8c4", sube: "#1e7a3e", baja: "#b52a1f", suave: "#d6d4cc", titulo: "#111111" },
+  invierno: { fondo: "#20333f", tinta: "#eef6fb", a1: "#ffd27a", a2: "#8fd3f0", nota: "#f4f0c8", sube: "#9be3ad", baja: "#ff9b8a", suave: "#2f4a5a", titulo: "#ffffff" },
 };
 let E = ESTILOS.papel, ESTILO = "papel";
 
@@ -165,6 +171,34 @@ function fondo(t) {
   } else if (ESTILO === "menta") {
     g.fillStyle = "rgba(42,157,143,.10)";
     for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(rnd() * W, rnd() * H, 90 + rnd() * 160, 0, Math.PI * 2); g.fill(); }
+  } else if (ESTILO === "trigal") {                // espigas al fondo
+    g.strokeStyle = "rgba(150,105,30,.22)"; g.lineWidth = 5;
+    for (let i = 0; i < 40; i++) {
+      const x = rnd() * W, y = H - rnd() * 520, h = 90 + rnd() * 120, b = Math.sin(t * 1.2 + i) * 8;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + b, y - h / 2, x + b * 2, y - h); g.stroke();
+      g.fillStyle = "rgba(170,120,35,.25)"; g.beginPath(); g.ellipse(x + b * 2, y - h - 18, 9, 26, 0, 0, Math.PI * 2); g.fill();
+    }
+  } else if (ESTILO === "cielo") {                 // nubes que pasan
+    g.fillStyle = "rgba(255,255,255,.75)";
+    for (let i = 0; i < 6; i++) {
+      const x = ((rnd() * W + t * (14 + rnd() * 20)) % (W + 400)) - 200, y = 120 + rnd() * (H - 300);
+      [[0, 0, 70], [60, -20, 60], [120, 0, 65], [60, 18, 60]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(x + dx, y + dy, r, 0, Math.PI * 2); g.fill(); });
+    }
+  } else if (ESTILO === "terracota") {             // baldosas
+    g.strokeStyle = "rgba(120,50,25,.16)"; g.lineWidth = 3;
+    for (let y = 0; y < H; y += 120) for (let x = (y / 120) % 2 ? -60 : 0; x < W; x += 120) g.strokeRect(x + 6, y + 6, 108, 108);
+  } else if (ESTILO === "lavanda") {               // rayas en diagonal
+    g.strokeStyle = "rgba(91,75,154,.10)"; g.lineWidth = 22;
+    for (let k = -H; k < W; k += 90) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + H, H); g.stroke(); }
+  } else if (ESTILO === "periodico") {             // columnas de periódico
+    g.fillStyle = "rgba(0,0,0,.05)";
+    for (let c = 0; c < 3; c++) for (let y = 80; y < H; y += 28) g.fillRect(60 + c * 330, y, 290 - (rnd() < 0.15 ? 120 : 0), 10);
+  } else if (ESTILO === "invierno") {              // escarcha y estrellas quietas
+    for (let i = 0; i < 60; i++) {
+      const x = rnd() * W, y = rnd() * H, r = 6 + rnd() * 10;
+      g.strokeStyle = "rgba(200,230,250,.35)"; g.lineWidth = 2;
+      for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + t * 0.2; g.beginPath(); g.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.stroke(); }
+    }
   } else {
     for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(120,90,40,${rnd() * 0.08})`; g.fillRect(rnd() * W, rnd() * H, 3, 3); }
   }
@@ -172,7 +206,7 @@ function fondo(t) {
 function marca(p) {
   const k = ease(tramo(p, 0, 0.15));
   g.globalAlpha = k;
-  rotulo("LONJAS CyL", 70, 190, { tam: 54, fuente: F_TIT, color: E.a2 === "#7fd1c7" || ESTILO === "pizarra" || ESTILO === "navidad" ? E.a1 : E.a2, id: "marca" });
+  rotulo("LONJAS CyL", 70, 190, { tam: 54, fuente: F_TIT, color: E.a2 === "#7fd1c7" || ESTILO === "pizarra" || ESTILO === "navidad" || ESTILO === "invierno" ? E.a1 : E.a2, id: "marca" });
   trazo([[70, 205], [300, 200]], { color: E.a1, ancho: 5, id: "marca-l" });
   g.globalAlpha = 1;
 }
@@ -315,7 +349,7 @@ function confeti(t, id, n = 40) {
 const TIPOS = {
   portada(e) {
     return { dibujar(p, t) {
-      if (ESTILO === "noche") estrella(860, 400, 80, "#ffd166", "est", Math.sin(t) * 0.2); else sol(860, 380, 85, t, "sol");
+      if (ESTILO === "noche" || ESTILO === "invierno") estrella(860, 400, 80, "#ffd166", "est", Math.sin(t) * 0.2); else sol(860, 380, 85, t, "sol");
       const y0 = 860;
       partir(e.titulo, 900, `700 140px ${F_TIT}`).slice(0, 3).forEach((l, i, a) => {
         const tam = ajustarTam(l, 940, 140, F_TIT, 80);

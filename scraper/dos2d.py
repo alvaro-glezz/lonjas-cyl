@@ -1,6 +1,6 @@
 """Renderiza un reel 2D con estética de dibujo animado (scraper/dos/escena.html, canvas) en Chromium sin pantalla.
 
-  render(spec, destino, voz=None)   spec = {"estilo": "papel"|"cuaderno"|"pizarra"|"noche"|"navidad"|"kraft"|"menta",
+  render(spec, destino, voz=None)   spec = {"estilo": uno de ESTILOS (13 paletas, ver dos/escena.js),
                                             "escenas": [{"tipo": "portada"|"barras"|"pizarra"|"notas"|"consejo"|"camino"|"dato"|"curva"|"cierre", "dur": s, ...}]}
 Mismo motor de vídeo que los reels 3D (tres3d.render), con otra página.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 PAGINA = Path(__file__).resolve().parent / "dos" / "escena.html"
-ESTILOS = ["papel", "cuaderno", "pizarra", "noche", "navidad", "kraft", "menta"]
+ESTILOS = ["papel", "cuaderno", "pizarra", "noche", "navidad", "kraft", "menta", "trigal", "cielo", "terracota", "lavanda", "periodico", "invierno"]
 
 
 def render(spec: dict, destino: Path, voz: Path | None = None, fps: int = 30) -> Path:

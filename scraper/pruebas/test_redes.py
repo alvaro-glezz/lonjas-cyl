@@ -247,6 +247,6 @@ def test_reel_3d_diario(redes, monkeypatch):
     monkeypatch.setattr(reels30, "spec", lambda n, d, h, web=None, **k: ({"escenas": [{"tipo": "portada", "dur": 3}]}, ["• dato real"], "¿Qué es una lonja?"))
     it = redes.elegir("diario", {}, {}, dom)
     assert it["tipo"] == "tres" and it["id"] == "2026-11-22-diario-01" and "¿Qué es una lonja?" in it["texto"]
-    assert redes.elegir("diario", {}, {}, date(2027, 1, 1)) is None                # después de la serie
+    assert redes.elegir("diario", {}, {}, date(2027, 1, 9)) is None                # después de la campaña (8 ene)
     monkeypatch.setattr(reels30, "spec", lambda *a, **k: None)
     assert redes.elegir("diario", {}, {}, dom) is None                             # sin datos: nada

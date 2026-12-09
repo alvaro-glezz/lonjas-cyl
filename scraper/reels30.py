@@ -705,6 +705,10 @@ def texto(n: int, lineas: list[str], web: str = WEB, titulo: str = "") -> str:
 
 
 def item(datos: dict, hoy: date, n: int | None = None, con_voz: bool = False) -> dict | None:
+    if n is None and not con_voz:
+        import campana                                   # 10 dic – 8 ene: el reel 3D sale del plan de crecimiento
+        if campana.plan_3d(hoy):
+            return campana.reel_3d(datos, hoy)
     g = de_hoy(hoy) if n is None else next((r for r in guiones() if r["n"] == n), None)
     if not g:
         return None

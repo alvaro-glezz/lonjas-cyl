@@ -1,11 +1,16 @@
-"""Campaña de diciembre de 2026 en Instagram y Facebook: del 2 al 31 de diciembre, cada día
+"""Campaña de diciembre de 2026 en Instagram y Facebook: del 2 de diciembre al 8 de enero, cada día
 
   ~7:43 Madrid   franja «manana»  → 1 POST (carrusel). «Hoy en las lonjas» si hay sesiones nuevas; si no, el tema del día.
   ~13:13 Madrid  franja «reel»    → 1 REEL 2D con estética de dibujo animado (scraper/dos/, dos2d.py).
   21:00 Madrid   franja «diario»  → 1 REEL 3D (reels30.py, motor scraper/tres/), con un ambiente distinto cada día.
 
-Mientras dura, el resto de franjas (historia, tarde, hortalizas, legumbres, extra) no publica. El 1 de enero vuelve sola
-la programación de siempre. Para que el feed no se repita:
+Mientras dura, el resto de franjas (historia, tarde, hortalizas, legumbres, extra) no publica. El 9 de enero vuelve sola
+la programación de siempre.
+
+Del 10 dic al 8 ene sigue el «Plan de crecimiento de @lonjas.cyl» (Claude Doc, 9 dic): reels con hook en la portada,
+historias del paisano (ficción, con el dato real al final), adivina el precio, la peor semana para vender… Cada vídeo
+lleva una plantilla distinta: el 2D, una combinación (estilo, escena) que no se repite en los 30 días (13 estilos); el
+3D, una (ambiente, cámara, escena principal) que tampoco se repite (13 ambientes). Lo comprueba test_campana. Para que el feed no se repita:
   · el post cambia de diseño cada día (6 diseños, posts.py) y de tema;
   · el reel 2D cambia de estilo (7 estilos), de tipo de escena principal y de tema;
   · el reel 3D cambia de ambiente (7) y de lado de cámara;
@@ -16,12 +21,12 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-INICIO, FIN = date(2026, 12, 2), date(2026, 12, 31)
+INICIO, FIN = date(2026, 12, 2), date(2027, 1, 8)
 FRANJAS = ("manana", "reel", "diario")
 
 # Tema principal del reel 3D de cada día (para que el 2D y el post no lo repitan). n → tema
@@ -42,29 +47,124 @@ PLAN = {
     "2026-12-07": ("consejo:seguros", "consejo", "menta", "ranking:trigo", "oscuro"),
     "2026-12-08": ("ranking:cebada", "barras", "navidad", "consejo:unidades", "kraft"),
     "2026-12-09": ("gasoleo", "camino", "cuaderno", "ranking:maiz", "editorial"),
-    "2026-12-10": ("semana", "notas", "pizarra", "europa:cebada-pienso", "bloques"),
-    "2026-12-11": ("mundo:trigo", "dato", "noche", "consejo:siex", "suave"),
-    "2026-12-12": ("consejo:unidades", "consejo", "kraft", "ranking:trigo", "periodico"),
-    "2026-12-13": ("ranking:maiz", "camino", "papel", "semana", "oscuro"),
-    "2026-12-14": ("plazos", "pizarra", "menta", "consejo:negociar", "kraft"),
-    "2026-12-15": ("evolucion:cebada", "curva", "cuaderno", "ranking:lechazo", "editorial"),
-    "2026-12-16": ("consejo:siex", "consejo", "navidad", "gasoleo", "bloques"),
-    "2026-12-17": ("europa:cebada-pienso", "barras", "noche", "consejo:leer", "suave"),
-    "2026-12-18": ("camion", "dato", "papel", "ranking:cebada", "periodico"),
-    "2026-12-19": ("ranking:trigo", "pizarra", "kraft", "europa:maiz", "oscuro"),
-    "2026-12-20": ("consejo:tratar", "consejo", "menta", "semana", "kraft"),
-    "2026-12-21": ("semana", "notas", "cuaderno", "consejo:avisos", "editorial"),
-    "2026-12-22": ("gasoleo", "pizarra", "navidad", "ranking:maiz", "bloques"),
-    "2026-12-23": ("ranking:lechazo", "camino", "papel", "consejo:cuaderno", "suave"),
-    "2026-12-24": ("consejo:leer", "consejo", "navidad", "ranking:trigo", "periodico"),
-    "2026-12-25": ("semana", "notas", "noche", "consejo:negociar", "oscuro"),
-    "2026-12-26": ("ranking:cebada", "barras", "kraft", "europa:trigo-panificable", "kraft"),
-    "2026-12-27": ("consejo:avisos", "consejo", "menta", "ranking:lechazo", "editorial"),
-    "2026-12-28": ("ranking:maiz", "pizarra", "cuaderno", "semana", "bloques"),
-    "2026-12-29": ("europa:maiz", "barras", "noche", "consejo:seguros", "suave"),
-    "2026-12-30": ("camion", "dato", "papel", "ranking:trigo", "periodico"),
-    "2026-12-31": ("plazos", "pizarra", "navidad", "consejo:cuaderno", "oscuro"),
 }
+# ---------- 10 dic – 8 ene: plan de crecimiento (un elemento por día, en orden) ----------
+INICIO_PLAN = date(2026, 12, 10)
+ESTILOS_2D = ["papel", "trigal", "noche", "cuaderno", "terracota", "cielo", "kraft", "lavanda", "pizarra", "periodico", "menta", "invierno"]   # «navidad», solo en Nochebuena
+AMBIENTES_3D = ["dorado", "niebla", "amanecer", "cielo", "noche", "trigal", "lluvia", "atardecer", "menta", "invierno", "campo", "nieve"]   # + navidad en Nochevieja
+DISENOS = ["editorial", "bloques", "suave", "periodico", "oscuro", "kraft"]
+# (tema del reel 2D, escena principal, hook de la portada)
+PLAN_2D = [
+    ("historia:comprador", "consejo", "Tu comprador ya sabe este dato. ¿Y tú?"),
+    ("ranking:cebada", "camino", "¿Dónde se paga más la cebada esta semana?"),
+    ("adivina:trigo", "dato", "Tres segundos: ¿a cuánto se pagó el trigo?"),
+    ("consejo:precios9", "consejo", "El mismo trigo, un precio en cada lonja. ¿Por qué?"),
+    ("evolucion:trigo", "curva", "Así se ha movido el trigo en ocho semanas"),
+    ("historia:whatsapp", "consejo", "Mándaselo al que siempre vende el primero"),
+    ("gasoleo", "pizarra", "Gasóleo B: ¿dónde está más barato?"),
+    ("consejo:errores", "consejo", "El error que más dinero cuesta al vender el grano"),
+    ("ranking:lechazo", "barras", "¿Cuánto vale hoy un lechazo? Depende de dónde lo vendas"),
+    ("consejo:tratar", "consejo", "No trates mañana sin mirar esto"),
+    ("tarde:cebada", "dato", "Si vendiste la cebada en la peor semana, mira esto"),
+    ("historia:vuelve", "consejo", "El comprador vuelve a llamar. Esta vez, con números"),
+    ("ranking:trigo", "camino", "Antes de Nochebuena: ¿dónde se paga más el trigo?"),
+    ("semana", "notas", "Lo que se movió de verdad esta semana"),
+    ("historia:navidad", "consejo", "¿Cuánto ha costado el lechazo de esta noche?"),
+    ("camion", "dato", "Navidad en euros: un camión de trigo, lonja a lonja"),
+    ("europa:trigo-pienso", "barras", "En Europa el trigo se paga distinto. ¿Dónde está España?"),
+    ("consejo:negociar", "consejo", "La lonja no es lo que cobras"),
+    ("mundo:trigo", "dato", "Todos dicen que va a subir. Esto dice el USDA"),
+    ("consejo:seguros", "consejo", "Si te cae una piedra, tienes 7 días"),
+    ("agosto:trigo", "curva", "El trigo desde agosto, de un vistazo"),
+    ("ranking:cebada", "pizarra", "Último precio del año: la cebada, lonja a lonja"),
+    ("consejo:avisos", "consejo", "Que el móvil te avise cuando llegue tu precio"),
+    ("adivina:cebada", "dato", "Tres segundos: ¿a cuánto se pagó la cebada?"),
+    ("consejo:cuaderno", "consejo", "En 2027 cambia cómo apuntas los tratamientos"),
+    ("calendario", "pizarra", "¿Qué lonja cotiza cada día?"),
+    ("historia:2027", "consejo", "Propósito de año nuevo: no vender sin mirar esto"),
+    ("ranking:maiz", "camino", "¿Dónde se paga más el maíz?"),
+    ("ranking:trigo", "pizarra", "Primera semana del año: ¿dónde se paga más el trigo?"),
+    ("europa:cebada-pienso", "barras", "La cebada en Europa: ¿cómo está España?"),
+]
+# (tema del reel 3D, escena principal, hook de la portada)
+PLAN_3D = [
+    ("semana", "flechas", "La semana en las lonjas, en 20 segundos"),
+    ("consejo:tratar", "tarjetas", "No trates el fin de semana sin mirar esto"),
+    ("ranking:maiz", "podio", "El podio del maíz"),
+    ("camion", "marcador", "Este camión de trigo vale más en otra lonja"),
+    ("ranking:cebada", "barras", "La cebada, lonja a lonja"),
+    ("mundo:maiz", "marcador", "El maíz del mundo: lo que dice el USDA"),
+    ("ranking:trigo", "podio", "El podio del trigo"),
+    ("tarde:trigo", "curva", "Lo que cuesta vender el trigo en la peor semana"),
+    ("consejo:leer", "tarjetas", "Cómo leer una tablilla en 20 segundos"),
+    ("adivina:maiz", "marcador", "¿Adivinas a cuánto se pagó el maíz?"),
+    ("europa:maiz", "barras", "El maíz: España frente a Europa"),
+    ("ranking:lechazo", "podio", "Lechazo para Navidad: ¿quién paga más?"),
+    ("evolucion:cebada", "curva", "La cebada en ocho semanas"),
+    ("gasoleo-marcador", "marcador", "El gasóleo B, antes de las fiestas"),
+    ("fijo:feliz-navidad", "navidad", "Feliz Navidad"),
+    ("ranking:trigo", "barras", "Navidad: ¿quién paga más el trigo?"),
+    ("consejo:siex", "tarjetas", "SIEX: qué es y qué cambia para ti"),
+    ("semana", "flechas", "La semana en las lonjas"),
+    ("tarde:maiz", "curva", "Lo que cuesta vender el maíz en la peor semana"),
+    ("ranking:cebada", "podio", "El podio de la cebada"),
+    ("camion", "marcador", "El último camión del año: ¿dónde vale más?"),
+    ("fijo:adios", "adios", "Adiós 2026, hola 2027"),
+    ("gasoleo-marcador", "marcador", "Año nuevo: el gasóleo B, hoy"),
+    ("ranking:trigo", "podio", "El primer podio del trigo de 2027"),
+    ("europa:trigo-pienso", "barras", "El trigo: España frente a Europa"),
+    ("agosto:cebada", "curva", "La cebada desde agosto, de un vistazo"),
+    ("ranking:lechazo", "barras", "El lechazo, pasadas las fiestas"),
+    ("mundo:trigo", "marcador", "Lo que dice el mundo del trigo"),
+    ("semana", "flechas", "La semana en las lonjas"),
+    ("consejo:tratar", "tarjetas", "¿Se puede tratar con helada? Míralo antes"),
+]
+POST_PLAN = ["consejo:siex", "europa:trigo-pienso", "semana", "ranking:cebada", "consejo:leer", "ranking:trigo", "consejo:negociar",
+             "ranking:maiz", "consejo:seguros", "semana", "ranking:trigo", "consejo:cuaderno", "ranking:maiz", "consejo:avisos",
+             "ranking:cebada", "semana", "consejo:tratar", "ranking:lechazo", "gasoleo", "europa:cebada-pienso", "consejo:siex",
+             "semana", "ranking:maiz", "consejo:seguros", "ranking:lechazo", "gasoleo", "ranking:trigo", "consejo:negociar",
+             "ranking:cebada", "consejo:avisos"]
+FIESTAS_2D = {"2026-12-24": "navidad", "2026-12-31": "noche"}        # Nochebuena y Nochevieja
+FIESTAS_3D = {"2026-12-24": "nieve", "2026-12-31": "navidad"}
+
+
+def _repartir() -> tuple[list[str], list[str]]:
+    """Estilo 2D y ambiente 3D de cada día: ninguna plantilla (estilo + escena; ambiente + cámara + escena) se repite en
+    los 30 días, ningún estilo ni ambiente se repite en 3 días seguidos y el 2D y el 3D del mismo día no comparten nombre."""
+    estilos, ambientes, usados2, usados3 = [], [], set(), set()
+    for i, ((_, esc2, _), (_, esc3, _)) in enumerate(zip(PLAN_2D, PLAN_3D)):
+        dia = (INICIO_PLAN + timedelta(days=i)).isoformat()
+        recientes2, recientes3 = estilos[-2:], ambientes[-2:]
+        e = FIESTAS_2D.get(dia) or next(x for k in range(len(ESTILOS_2D)) for x in [ESTILOS_2D[(i + k) % len(ESTILOS_2D)]]
+                                        if (x, esc2) not in usados2 and x not in recientes2)
+        espejo = i % 2 == 1
+        a = FIESTAS_3D.get(dia) or next(x for k in range(len(AMBIENTES_3D)) for x in [AMBIENTES_3D[(i + k) % len(AMBIENTES_3D)]]
+                                     if (x, espejo, esc3) not in usados3 and x not in recientes3 and x != e)
+        estilos.append(e); ambientes.append(a); usados2.add((e, esc2)); usados3.add((a, espejo, esc3))
+    return estilos, ambientes
+
+
+def _i(hoy: date) -> int | None:
+    i = (hoy - INICIO_PLAN).days
+    return i if 0 <= i < len(PLAN_2D) else None
+
+
+def estilo_2d(hoy: date) -> str:
+    return _REPARTO[0][_i(hoy)]
+
+
+def plan_3d(hoy: date) -> dict | None:
+    """Reel 3D del plan de crecimiento: tema, escena principal, hook, ambiente y cámara."""
+    i = _i(hoy)
+    if i is None:
+        return None
+    tema, tipo, gancho = PLAN_3D[i]
+    amb = _REPARTO[1][i]
+    return {"tema": tema, "tipo": tipo, "gancho": gancho, "ambiente": amb, "espejo": i % 2 == 1}
+
+
+_REPARTO = _repartir()
+
 RESERVA_2D = [("semana", "notas"), ("ranking:trigo", "barras"), ("ranking:cebada", "pizarra"), ("calendario", "pizarra"),
               ("consejo:leer", "consejo"), ("consejo:negociar", "consejo")]
 
@@ -77,11 +177,19 @@ def ambiente_3d(hoy: date) -> tuple[str, bool] | None:
     """(ambiente, cámara en espejo) del reel 3D de hoy, o None fuera de la campaña."""
     if not activa(hoy):
         return None
+    p3 = plan_3d(hoy)
+    if p3:
+        return p3["ambiente"], p3["espejo"]
     i = (hoy - INICIO).days
     return FIESTAS.get(hoy.isoformat(), AMBIENTES[i % len(AMBIENTES)]), i % 2 == 1
 
 
 def plan(hoy: date) -> dict | None:
+    i = _i(hoy)
+    if i is not None:
+        t2, esc, gancho = PLAN_2D[i]
+        return {"tema_2d": t2, "escena_2d": esc, "estilo_2d": estilo_2d(hoy), "post_tema": POST_PLAN[i], "diseno": DISENOS[(i + 1) % len(DISENOS)],
+                "post_reserva": ["semana", "ranking:trigo", "consejo:leer", "consejo:negociar"], "gancho": gancho}
     p = PLAN.get(hoy.isoformat())
     if not p:
         return None
@@ -91,6 +199,9 @@ def plan(hoy: date) -> dict | None:
 
 
 def tema_3d(hoy: date) -> str:
+    p3 = plan_3d(hoy)
+    if p3:
+        return p3["tema"]
     import reels30
     g = reels30.de_hoy(hoy)
     return TEMA_3D.get(g["n"], "") if g else ""
@@ -155,11 +266,78 @@ def reel_2d(datos: dict, hoy: date, estado: dict | None = None) -> dict | None:
     escenas, lineas, titulo = c
     from paginas import WEB
     from instagram import etiquetas, pie_texto
-    spec = {"estilo": p["estilo_2d"], "escenas": [portada_2d(titulo, hoy, "CONSEJO" if tema.startswith("consejo") else "HOY"), *escenas, {"tipo": "cierre", "dur": 3.5, "web": WEB.replace("https://", "").rstrip("/")}]}
+    gancho = p.get("gancho") if tema == p["tema_2d"] else None        # el hook solo si sale el tema previsto
+    sello = "HISTORIA" if tema.startswith("historia") else "JUEGO" if tema.startswith("adivina") else "CONSEJO" if tema.startswith("consejo") else "HOY"
+    spec = {"estilo": p["estilo_2d"], "escenas": [portada_2d(gancho or titulo, hoy, sello), *escenas, {"tipo": "cierre", "dur": 3.5, "web": WEB.replace("https://", "").rstrip("/")}]}
     base = f"{hoy}-dibujo-{tema.replace(':', '-')}"
-    texto = "\n".join([f"✏️ {titulo}", "", *lineas, "", pie_texto(WEB), "Precios orientativos.", "",
+    cabeza = [f"✏️ {gancho}", titulo] if gancho and gancho != titulo else [f"✏️ {titulo}"]
+    texto = "\n".join([*cabeza, "", *lineas, "", "Si conoces a alguien que vaya a vender, mándaselo.", "", pie_texto(WEB), "Precios orientativos.", "",
                        etiquetas("#reels", "#agricultura", "#campo")])[:2150]
     return {"tipo": "dibujo", "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "tema": tema}
+
+
+# ---------- reel 3D del plan de crecimiento ----------
+RESERVA_3D = [("semana", "flechas"), ("consejo:leer", "tarjetas"), ("consejo:negociar", "tarjetas")]
+
+
+def escenas_3d(tema: str, tipo: str, datos: dict, hoy: date):
+    """(escenas, líneas, título) del reel 3D, o None si faltan datos."""
+    import reels30
+    import temas
+    if tema == "fijo:feliz-navidad":
+        return reels30.NAVIDAD, ["Feliz Navidad de parte de Lonjas CyL: precios de todas las lonjas de Castilla y León, comparador, "
+                                 "Europa y mundo y avisos por Telegram. Gratis."], "Feliz Navidad"
+    if tema == "fijo:adios":
+        return reels30.ADIOS, ["Gracias por seguirnos en 2026. Desde el 1 de enero de 2027 los tratamientos fitosanitarios se apuntan en "
+                               "cuaderno digital. Feliz año nuevo."], "Adiós 2026, hola 2027"
+    if tema == "gasoleo-marcador":
+        c = temas.gasoleo_marcador()
+    elif tema.startswith("consejo:"):
+        c = temas.consejo(tema.split(":", 1)[1], tipo="tarjetas")
+        if c:
+            c = ([{**c[0][0], "dur": 4.5 * len(c[0][0]["items"])}], c[1])
+    elif tema.startswith("evolucion:") or tema.startswith("agosto:"):
+        c = temas.generar(tema, datos, hoy)
+    elif tema.startswith(("tarde:", "adivina:")):
+        c = temas.generar(tema, datos, hoy, tipo="marcador")          # versión 3D: fichas que giran, no cifra dibujada
+    elif tema.startswith("historia:"):
+        c = temas.generar(tema, datos, hoy, tipo="tarjetas")
+    else:
+        c = temas.generar(tema, datos, hoy, tipo=tipo)
+    if not c:
+        return None
+    return list(c[0]), list(c[1]), c[0][0].get("titulo", "")
+
+
+def reel_3d(datos: dict, hoy: date) -> dict | None:
+    """El reel 3D de hoy según el plan de crecimiento (10 dic – 8 ene), o None si hoy no hay plan."""
+    p3 = plan_3d(hoy)
+    if not p3:
+        return None
+    import reels30
+    from instagram import corto, etiquetas, pie_texto
+    from paginas import WEB
+    tema, gancho = p3["tema"], p3["gancho"]
+    c = escenas_3d(tema, p3["tipo"], datos, hoy)
+    if not c:
+        for t, tp in RESERVA_3D:
+            if t != tema and not _choca(t, (plan(hoy) or {}).get("tema_2d", "")):
+                c = escenas_3d(t, tp, datos, hoy)
+                if c:
+                    print(f"[campana] Reel 3D «{tema}»: faltan datos; sale el de reserva «{t}».")
+                    tema, gancho = t, None
+                    break
+    if not c:
+        return None
+    escenas, lineas, titulo = c
+    portada = {"tipo": "portada", "dur": 3, "titulo": gancho or titulo, "sub": f"Lonjas CyL · {reels30.DIAS[hoy.weekday()].lower()} {corto(hoy.isoformat())}"}
+    cierre = {"tipo": "cierre", "dur": 3.5, "web": WEB.replace("https://", "").rstrip("/")}
+    spec = {"escenas": [portada, *escenas, cierre], "ambiente": p3["ambiente"], "espejo": p3["espejo"]}
+    base = f"{hoy}-diario-{tema.replace(':', '-')}"
+    cabeza = [f"🎬 {gancho}", titulo] if gancho and titulo and gancho != titulo else [f"🎬 {gancho or titulo}"]
+    texto = "\n".join([*cabeza, "", *lineas, "", "Mándaselo a quien le pueda servir.", "", pie_texto(WEB), "Precios orientativos.", "",
+                       etiquetas("#reels", "#lonjas", "#agricultura")])[:2150]
+    return {"tipo": "tres", "n": 0, "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "voz": False, "tema": tema}
 
 
 def post(datos: dict, estado: dict, hoy: date) -> dict | None:

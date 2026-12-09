@@ -241,7 +241,121 @@ CONSEJOS = {
         {"titulo": "O que te avise", "texto": "Escribe al bot «avísame para tratar en» y el nombre de tu pueblo."},
         {"titulo": "Siempre la etiqueta", "texto": "Manda lo que diga la etiqueta del producto y tu asesor."}],
         ""),
+    "errores": ("Tres errores al vender el cereal", [
+        {"titulo": "Mirar una sola lonja", "texto": "Cada lonja cotiza su día y su zona. Mira varias antes de cerrar el trato."},
+        {"titulo": "Olvidar los portes", "texto": "Un precio más alto lejos de casa puede quedarse en nada con el transporte."},
+        {"titulo": "Comparar cosas distintas", "texto": "Trigo pienso no es trigo panificable. Y la tonelada no es el quintal."}],
+        ""),
+    "precios9": ("Mismo trigo, distinto precio", [
+        {"titulo": "Cada lonja, su día", "texto": "Unas cotizan el lunes y otras a mitad de semana. El mercado se mueve entre medias."},
+        {"titulo": "Cada lonja, su zona", "texto": "El precio recoge lo que se compra y se vende en esa comarca."},
+        {"titulo": "Dónde se entrega", "texto": "No es lo mismo en almacén que en origen o puesto en destino."}],
+        ""),
 }
+
+
+# ---------- historias del paisano (ficción, con el dato real de las lonjas al final) ----------
+# Las personas son inventadas y se dice. Nunca llevan cifras: el precio sale de los datos del día en la escena siguiente.
+HISTORIAS = {
+    "comprador": ("La llamada del comprador", "ranking:trigo", [
+        {"titulo": "El comprador", "texto": "«Te pago el trigo a lo que marca la lonja de aquí. ¿Cerramos?»"},
+        {"titulo": "El paisano", "texto": "«Dame cinco minutos.» Y abre la app en el móvil."},
+        {"titulo": "El paisano", "texto": "«Otra lonja paga más esta semana. Con ese dato hablamos.»"},
+        {"titulo": "La moraleja", "texto": "No es vender más tarde. Es vender sabiendo."}]),
+    "whatsapp": ("El grupo de WhatsApp del pueblo", "semana", [
+        {"titulo": "El primo", "texto": "«En el grupo dicen que la cebada ha subido un montón.»"},
+        {"titulo": "El vecino", "texto": "«Pues a mí me han dicho que ha bajado.»"},
+        {"titulo": "El paisano", "texto": "«Yo miro lo que publica cada lonja. Y lo mando al grupo.»"},
+        {"titulo": "Tu turno", "texto": "Manda esto al grupo de tu pueblo."}]),
+    "vuelve": ("El comprador vuelve a llamar", "camion", [
+        {"titulo": "El comprador", "texto": "«¿Lo has pensado?»"},
+        {"titulo": "El paisano", "texto": "«Sí. Y lo he hecho en euros: un camión entero.»"},
+        {"titulo": "El paisano", "texto": "«La diferencia entre lonjas, por 25 toneladas.»"}]),
+    "navidad": ("La cena de Nochebuena", "ranking:lechazo", [
+        {"titulo": "El cuñado", "texto": "«¿Y el lechazo de esta noche a cuánto ha salido?»"},
+        {"titulo": "El paisano", "texto": "«Depende de la lonja. Te lo enseño.»"},
+        {"titulo": "Feliz Navidad", "texto": "Y que nadie se pelee por los precios."}]),
+    "2027": ("Propósito de año nuevo", "ranking:cebada", [
+        {"titulo": "El paisano", "texto": "«Este año no vendo sin mirar dos lonjas.»"},
+        {"titulo": "El vecino", "texto": "«¿Y lo del cuaderno digital?»"},
+        {"titulo": "El paisano", "texto": "«Desde el 1 de enero, los tratamientos en digital. Hay uno gratis del Ministerio.»"}]),
+}
+AVISO_FICCION = "Historia inventada: las personas no existen. Los precios son los reales de las lonjas."
+
+
+def historia(clave: str, datos, hoy, tres: bool = False):
+    if clave not in HISTORIAS:
+        return None
+    titulo, tema_dato, items = HISTORIAS[clave]
+    escena = {"tipo": "tarjetas" if tres else "consejo", "dur": 4 * len(items), "titulo": titulo, "items": items}
+    if tres:
+        escena["sub"] = "Historia inventada"
+    tipo_dato = ("flechas" if tres else "notas") if tema_dato == "semana" else ("marcador" if tres else "dato") if tema_dato == "camion" else "barras"
+    d = generar(tema_dato, datos, hoy, tipo=tipo_dato)
+    if not d:
+        return None                                   # sin el dato real, la historia no se cuenta
+    lineas = [f"• {it['titulo']}: {it['texto']}" for it in items] + ["", *d[1], "", AVISO_FICCION]
+    return [escena, *d[0]], lineas
+
+
+# ---------- juegos y miradas atrás (siempre con los datos de la app) ----------
+
+def adivina(datos, hoy, clave, tres: bool = False):
+    """Pregunta por el precio de la lonja que más paga y lo descubre (cifra que cuenta o fichas que giran)."""
+    x = ranking_items(datos, hoy, clave)
+    if not x:
+        return None
+    (l, p) = x["r"]["filas"][0]
+    dec = 0 if p["act"] >= 100 else 2
+    art = "la" if clave in ("cebada", "avena", "colza") else "el"
+    titulo = f"¿A cuánto se pagó {art} {NOMBRES.get(clave, clave).lower()} en {nombre_corto(l)}?"
+    if tres:
+        esc = {"tipo": "marcador", "dur": 7, "titulo": titulo, "sub": f"Sesión del {corto(l['fecha'])}", "texto": num(p["act"], dec),
+               "unidad": p["unidad"], "nota": "¿Acertaste? Dilo en los comentarios."}
+    else:
+        esc = {"tipo": "dato", "dur": 7, "titulo": titulo, "valor": p["act"], "decimales": dec, "unidad": p["unidad"],
+               "texto": f"Sesión del {corto(l['fecha'])}. ¿Acertaste? Dilo en los comentarios."}
+    resto = ranking(datos, hoy, clave, tipo="barras", titulo=f"{n_(clave)}: el resto de lonjas")
+    return [esc, *(resto[0] if resto else [])], [f"{n_(clave)} en {nombre_corto(l)}: {num(p['act'], dec)} {p['unidad']} ({corto(l['fecha'])}).", "", *x["lineas"]]
+
+
+def tarde(datos, hoy, clave, tres: bool = False):
+    """Diferencia entre la mejor y la peor semana de las últimas 8 en una lonja, en euros por un camión de 25 t."""
+    import reels30
+    s = reels30.serie(datos, clave, hoy)
+    if not s or len(s[2]) < 4 or s[1] != "€/t":
+        return None
+    nombre, u, pts = s
+    (fa, va), (fb, vb) = max(pts, key=lambda x: x[1]), min(pts, key=lambda x: x[1])
+    if va - vb < 1:
+        return None
+    dif = (va - vb) * 25
+    curva = {"tipo": "curva", "dur": 7, "titulo": f"{n_(clave)} en {nombre}", "sub": f"Últimas 8 semanas · {u}",
+             "series": [{"nombre": n_(clave), "valores": [v for _, v in pts], "inicio": num(pts[0][1]), "fin": f"{num(pts[-1][1])} {u}", "color": "paja"}]}
+    t = f"Vender en la peor semana ({corto(fb)}, {num(vb)} €/t) y no en la mejor ({corto(fa)}, {num(va)} €/t)"
+    if tres:
+        dato = {"tipo": "marcador", "dur": 7, "titulo": "Lo que cuesta elegir mal la semana", "sub": f"Un camión de 25 t en {nombre}",
+                "texto": num(dif, 0), "unidad": "euros", "nota": f"{num(vb)} frente a {num(va)} €/t. Sin portes ni calidad."}
+    else:
+        dato = {"tipo": "dato", "dur": 7, "titulo": "Lo que cuesta elegir mal la semana", "valor": round(dif), "unidad": "€ en un camión de 25 t",
+                "texto": t + ". Sin portes ni calidad."}
+    return [curva, dato], [f"{n_(clave)} en {nombre}, últimas 8 semanas:", f"• Mejor semana: {corto(fa)}, {num(va)} €/t.",
+                           f"• Peor semana: {corto(fb)}, {num(vb)} €/t.", f"• En un camión de 25 t: {num(dif, 0)} € de diferencia.", "",
+                           "Cálculo con los precios publicados por la lonja; no incluye portes ni calidad."]
+
+
+def desde_agosto(datos, hoy, clave):
+    """La campaña desde el final de agosto (todo el historial de la app) en una curva."""
+    import reels30
+    s = reels30.serie(datos, clave, hoy, semanas=26)
+    if not s or len(s[2]) < 6:
+        return None
+    nombre, u, pts = s
+    (fa, va), (fb, vb) = max(pts, key=lambda x: x[1]), min(pts, key=lambda x: x[1])
+    esc = [{"tipo": "curva", "dur": 9, "titulo": f"{n_(clave)} en {nombre}, desde {corto(pts[0][0])}", "sub": f"{u} · máximo {num(va)} ({corto(fa)}), mínimo {num(vb)} ({corto(fb)})",
+            "series": [{"nombre": n_(clave), "valores": [v for _, v in pts], "inicio": num(pts[0][1]), "fin": f"{num(pts[-1][1])} {u}", "color": "paja"}]}]
+    return esc, [f"{n_(clave)} en {nombre}, del {corto(pts[0][0])} al {corto(pts[-1][0])}: {num(pts[0][1])} → {num(pts[-1][1])} {u}.",
+                 f"• Máximo: {num(va)} {u} ({corto(fa)}).", f"• Mínimo: {num(vb)} {u} ({corto(fb)})."]
 
 
 def consejo(clave: str, tipo="consejo"):
@@ -277,4 +391,13 @@ def generar(tema: str, datos: dict, hoy: date, tipo: str | None = None):
         return plazos(hoy, **kw)
     if clase == "consejo":
         return consejo(arg, **kw) if arg in CONSEJOS else None
+    tres = tipo in ("tarjetas", "marcador", "flechas", "podio")
+    if clase == "historia":
+        return historia(arg, datos, hoy, tres=tres)
+    if clase == "adivina":
+        return adivina(datos, hoy, arg, tres=tres)
+    if clase == "tarde":
+        return tarde(datos, hoy, arg, tres=tres)
+    if clase == "agosto":
+        return desde_agosto(datos, hoy, arg)
     raise ValueError(f"Tema desconocido: {tema}")

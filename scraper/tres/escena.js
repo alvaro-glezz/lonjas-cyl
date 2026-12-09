@@ -48,6 +48,12 @@ const AMBIENTES = {
   navidad:   { cielo: 0x5f161c, suelo: 0x7d2328, hemi: [0xffe6cc, 0x3a1416, 1.05], sol: [0xffd59a, 2.5], oscuro: true, part: "nieve" },
   menta:     { cielo: 0xd3eee3, suelo: 0xc0e2d2, hemi: [0xffffff, 0x8fb7a3, 1.3], sol: [0xfff8e6, 2.3], oscuro: false, part: "polvo" },
   dorado:    { cielo: 0xf6e7bf, suelo: 0xead39a, hemi: [0xfff6dc, 0x9c8150, 1.2], sol: [0xffd27a, 2.6], oscuro: false, part: "grano" },
+  amanecer:  { cielo: 0xf7d6c4, suelo: 0xe9d2b8, hemi: [0xfff0e6, 0x9a7f73, 1.2], sol: [0xffb38a, 2.5], oscuro: false, part: "polvo" },
+  niebla:    { cielo: 0xcfd5d3, suelo: 0xc4cbc6, hemi: [0xf2f4f2, 0x8d958f, 1.35], sol: [0xf0f0e8, 1.8], oscuro: false, part: "polvo" },
+  lluvia:    { cielo: 0xa9bac6, suelo: 0x8fa393, hemi: [0xe6eef4, 0x55626b, 1.3], sol: [0xdfe8f0, 1.8], oscuro: false, part: "lluvia" },
+  invierno:  { cielo: 0x2a3d4f, suelo: 0x3a5064, hemi: [0xbfd6ea, 0x1f2c38, 1.0], sol: [0xdbeaff, 2.0], oscuro: true, part: "nieve" },
+  trigal:    { cielo: 0xcfe3f0, suelo: 0xd9b65c, hemi: [0xfff4d0, 0x8a6f2e, 1.2], sol: [0xffe0a0, 2.6], oscuro: false, part: "grano" },
+  cielo:     { cielo: 0xbfdcf2, suelo: 0xa9cf9a, hemi: [0xffffff, 0x7f9f8a, 1.3], sol: [0xfff6e0, 2.4], oscuro: false, part: null },
 };
 let AMB = AMBIENTES.campo, ESPEJO = false;
 const particulas = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 0.09, transparent: true, opacity: 0.9, depthWrite: false }));
@@ -66,8 +72,8 @@ function ponerAmbiente(nombre) {
   sol.color = new THREE.Color(AMB.sol[0]); sol.intensity = AMB.sol[1];
   fundido.material.color = new THREE.Color(AMB.cielo);
   particulas.visible = !!AMB.part;
-  particulas.material.color = new THREE.Color({ nieve: 0xffffff, luces: 0xffe08a, polvo: 0xfff1d6, grano: 0xc89a3c }[AMB.part] || 0xffffff);
-  particulas.material.size = { nieve: 0.11, luces: 0.13, polvo: 0.05, grano: 0.08 }[AMB.part] || 0.08;
+  particulas.material.color = new THREE.Color({ nieve: 0xffffff, luces: 0xffe08a, polvo: 0xfff1d6, grano: 0xc89a3c, lluvia: 0x6f8aa6 }[AMB.part] || 0xffffff);
+  particulas.material.size = { nieve: 0.11, luces: 0.13, polvo: 0.05, grano: 0.08, lluvia: 0.06 }[AMB.part] || 0.08;
 }
 function moverParticulas(t) {
   if (!AMB.part) return;
@@ -75,6 +81,7 @@ function moverParticulas(t) {
   BASE_P.forEach(([x, y, z, v], i) => {
     let px = x, py = y, pz = z;
     if (AMB.part === "nieve") { py = ((y - t * 0.9 * v) % 14 + 14) % 14; px = x + Math.sin(t * 0.7 + i) * 0.4; }
+    else if (AMB.part === "lluvia") { py = ((y - t * 6 * v) % 14 + 14) % 14; px = x + 0.15 * Math.sin(i); }
     else if (AMB.part === "luces") { py = 0.4 + (y % 5) + Math.sin(t * v + i) * 0.4; px = x + Math.cos(t * 0.5 * v + i) * 0.5; }
     else { py = ((y + t * 0.25 * v) % 14); px = x + Math.sin(t * 0.3 + i) * 0.6; }
     a.setXYZ(i, px, py, pz);
