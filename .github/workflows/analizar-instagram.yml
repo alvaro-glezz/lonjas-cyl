@@ -1,0 +1,24 @@
+# Solo lectura: imprime seguidores y reacciones (me gusta, comentarios) de las últimas 100 publicaciones de @lonjas.cyl.
+# No publica ni guarda nada. Sirve para revisar qué funciona antes de planificar contenido.
+name: Analizar Instagram (solo lectura)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r scraper/requirements.txt
+      - name: Analizar
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: python scraper/instagram.py --analizar

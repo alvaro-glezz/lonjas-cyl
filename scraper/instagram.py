@@ -482,6 +482,16 @@ def main(argv: list[str]) -> int:
         print("[instagram] Sin configurar (falta el secreto INSTAGRAM_TOKEN): no se prepara ni se publica nada.")
         return 0
     estado = json.loads(ESTADO.read_text(encoding="utf-8")) if ESTADO.is_file() else {}
+    if "--analizar" in argv:       # solo lectura: seguidores y reacciones de las últimas publicaciones (sin permiso de estadísticas)
+        ig, tk, tipo = cuenta(token)
+        info = llamar("GET", ig, tk, fields="username,followers_count,follows_count,media_count,biography,website,name")
+        print("[analizar] PERFIL " + json.dumps(info, ensure_ascii=False))
+        campos = "id,caption,media_type,media_product_type,timestamp,like_count,comments_count,permalink"
+        r = llamar("GET", f"{ig}/media", tk, fields=campos, limit="100")
+        for m in r.get("data", []):
+            m["caption"] = (m.get("caption") or "").split("\n")[0][:120]
+            print("[analizar] MEDIA " + json.dumps(m, ensure_ascii=False))
+        return 0
     if "--comprobar" in argv:      # prueba la conexión sin publicar nada
         ig, tk, tipo = cuenta(token)
         info = llamar("GET", ig, tk, fields="username,followers_count,media_count")
