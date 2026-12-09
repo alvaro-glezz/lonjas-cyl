@@ -516,7 +516,42 @@ def riego(nombre: str) -> tuple[dict, list[str]] | None:
     return spec, lineas
 
 
+MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def trigo_papel(hoy: date) -> dict | None:
+    """Reel «papel»: un grano de trigo de la siembra a la lonja, con el último precio real de trigo blando."""
+    try:
+        datos = json.loads((Path(__file__).resolve().parent.parent / "data" / "precios.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    mejor = None
+    for l in datos.get("lonjas", []):
+        for p in l.get("precios", []):
+            if p.get("clave") == "trigo" and "blando" in str(p.get("producto", "")).lower() and p.get("act") and l.get("fecha"):
+                if not mejor or l["fecha"] > mejor[0]:
+                    mejor = (l["fecha"], l["nombre"], float(p["act"]), p.get("unidad", "€/t"))
+    if not mejor:
+        return None
+    f, lonja, precio, unidad = mejor
+    d = date.fromisoformat(f)
+    cifra = f"{precio:.0f}" if precio == int(precio) else f"{precio:.1f}".replace(".", ",")
+    base = f"{hoy}-extra-trigo-papel"
+    spec = {"vueltas": 2, "cartel": {"arriba": "TRIGO BLANDO", "grande": f"{cifra} {unidad}", "abajo": lonja,
+                                      "fecha": f"Sesión del {d.day} de {MESES_ES[d.month - 1]}"}}
+    texto = "\n".join([
+        "🌾 Un grano de trigo: 8 meses en 6 segundos.", "",
+        "Se siembra en octubre, nace en noviembre, aguanta la helada de enero, espiga en abril y se dora en junio. "
+        "Y después de todo eso… llega a la lonja.", "",
+        f"Último precio del trigo blando en Lonjas CyL: {cifra} {unidad} ({lonja}, sesión del {d.day} de {MESES_ES[d.month - 1]}).",
+        "Sigue cada semana los precios de las lonjas de Castilla y León en Lonjas CyL.", "",
+        etiquetas("#trigo", "#cereal", "#agricultura", "#castillayleon", "#lonjas")])[:2150]
+    return {"tipo": "tres", "n": 0, "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "voz": False, "pagina": "papel/escena.html"}
+
+
 def item_extra(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
+    if nombre == "trigo-papel":
+        return trigo_papel(hoy)
     r = riego(nombre)
     if r:
         spec, lineas = r
@@ -715,6 +750,8 @@ def reel(it: dict, destino: Path) -> Path:
         if habla:
             spec = ajustar(spec, redes.duracion_wav(habla) + 0.6 + 1.5)       # 0,6 s de entrada y 1,5 s de margen
     try:
+        if it.get("pagina"):                                                    # otra plantilla (p. ej. papel/escena.html)
+            return tres3d.render(spec, destino, voz=habla, pagina=(Path(__file__).parent / it["pagina"]).resolve())
         return tres3d.render(spec, destino, voz=habla)
     finally:
         if habla:
