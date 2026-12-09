@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-09T12:14+00:00",
+ "generado": "2026-12-09T15:42+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -404,8 +404,10 @@
    ],
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
-   "error": null,
-   "ultima_lectura": "2026-12-09T12:14+00:00"
+   "error": "Falló la lectura automática (RuntimeError)",
+   "ultima_lectura": "2026-12-09T12:14+00:00",
+   "fallos": 1,
+   "fallo_desde": "2026-12-09T15:42+00:00"
   },
   {
    "id": "leon",
