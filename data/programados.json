@@ -25,6 +25,26 @@
    "nombre": "riego-plazas",
    "fecha": "2026-12-06",
    "hora_utc": "16:00"
+  },
+  {
+   "nombre": "video-plastilina",
+   "fecha": "2026-12-10",
+   "hora_utc": "16:00"
+  },
+  {
+   "nombre": "video-domino",
+   "fecha": "2026-12-11",
+   "hora_utc": "16:00"
+  },
+  {
+   "nombre": "video-corte",
+   "fecha": "2026-12-12",
+   "hora_utc": "16:00"
+  },
+  {
+   "nombre": "video-papel",
+   "fecha": "2026-12-13",
+   "hora_utc": "16:00"
   }
  ]
 }
