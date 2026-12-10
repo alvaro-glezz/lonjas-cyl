@@ -1,0 +1,324 @@
+{
+ "lonja": "salamanca",
+ "fecha": "2026-12-09",
+ "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
+ "material": {
+  "csv": "\"ID\";\"FECHA\";\"MESA\";\"PRODUCTO\";\"CATEGORIA\";\"VALOR1\";\"VALOR2\";\n\"148541\";\"2026-12-09\";\"CEREALES\";\"Cereales\";\"Trigo Blando p.e. > 72 kg/Hl\";\"244\";\"0\";\n\"148542\";\"2026-12-09\";\"CEREALES\";\"Cereales\";\"Cebada\";\"239\";\"0\";\n\"148543\";\"2026-12-09\";\"CEREALES\";\"Cereales\";\"Avena\";\"210\";\"0\";\n\"148544\";\"2026-12-09\";\"CEREALES\";\"Cereales\";\"Centeno\";\"229\";\"0\";\n\"148545\";\"2026-12-09\";\"CEREALES\";\"Cereales\";\"Triticale\";\"234\";\"0\";\n\"148546\";\"2026-12-09\";\"CEREALES\";\"Cereales\";\"Maíz\";\"244\";\"0\";\n\"148547\";\"2026-12-09\";\"CEREALES\";\"Leguminosas\";\"Guisantes\";\"0\";\"0\";\n\"148548\";\"2026-12-09\";\"CEREALES\";\"Leguminosas\";\"Garbanzo pedrosillano\";\"750\";\"0\";\n\"148549\";\"2026-12-09\";\"CEREALES\";\"Leguminosas\";\"Lenteja armuña D.O.\";\"1100\";\"0\";\n\"148550\";\"2026-12-09\";\"CEREALES\";\"Oleaginosas\";\"Girasol\";\"0\";\"0\";\n\"148551\";\"2026-12-09\";\"CEREALES\";\"Oleaginosas\";\"Girasol A.O.\";\"0\";\"0\";\n\"148552\";\"2026-12-09\";\"CEREALES\";\"Oleaginosas\";\"Colza\";\"0\";\"0\";\n\"148553\";\"2026-12-09\";\"CEREALES\";\"Forrajes\";\"Forraje Extra\";\"0\";\"0\";\n\"148554\";\"2026-12-09\";\"CEREALES\";\"Forrajes\";\"Forraje de Primera\";\"0\";\"0\";\n\"148555\";\"2026-12-09\";\"CEREALES\";\"Forrajes\";\"Alfalfa empacada\";\"0\";\"0\";\n\"148556\";\"2026-12-09\";\"CEREALES\";\"Forrajes\";\"Veza henificada\";\"0\";\"0\";\n\"148557\";\"2026-12-09\";\"CEREALES\";\"Forrajes\";\"Paja paquete pequeño\";\"0\";\"0\";\n\"148558\";\"2026-12-09\";\"CEREALES\";\"Forrajes\";\"Paja paquete grande\";\"81\";\"0\";\n\"148561\";\"2026-12-09\";\"OVINO\";\"Lechazo\";\"Extra\";\"10,55\";\"0\";\n\"148562\";\"2026-12-09\";\"OVINO\";\"Lechazo\";\"Hasta 11 Kg\";\"10,15\";\"0\";\n\"148563\";\"2026-12-09\";\"OVINO\";\"Lechazo\";\"11,01 a 13 KG.\";\"9,35\";\"0\";\n\"148564\";\"2026-12-09\";\"OVINO\";\"Lechazo\";\"13,01 a 15 KG.\";\"7,85\";\"0\";\n\"148565\";\"2026-12-09\";\"OVINO\";\"Cordero\";\"15,01 a 19 KG.\";\"7,4\";\"0\";\n\"148566\";\"2026-12-09\";\"OVINO\";\"Cordero\";\"19,01 a 23 KG.\";\"6,8\";\"0\";\n\"148567\";\"2026-12-09\";\"OVINO\";\"Cordero\";\"23,01 a 25,49 KG.\";\"6,5\";\"0\";\n\"148568\";\"2026-12-09\";\"OVINO\";\"Cordero\";\"25,5 a 28 KG.\";\"6,1\";\"0\";\n\"148569\";\"2026-12-09\";\"OVINO\";\"Cordero\";\"28,01 a 34 KG.\";\"5,35\";\"0\";\n\"148570\";\"2026-12-09\";\"OVINO\";\"Cordero\";\"+ de 34 KG.\";\"5,1\";\"0\";\n\"148571\";\"2026-12-09\";\"OVINO\";\"Oveja\";\"Sacrificio\";\"1,15\";\"1,65\";\n\"148572\";\"2026-12-09\";\"OVINO\";\"Oveja\";\"Vida\";\"150\";\"175\";\n\"148611\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Selecto\";\"1,05\";\"1,06\";\n\"148612\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Normal\";\"1,04\";\"1,05\";\n\"148613\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Graso\";\"1,59\";\"1,63\";\n\"148614\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Cerdas\";\",36\";\",39\";\n\"148615\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Lechón\";\"Selecto\";\"36\";\"0\";\n\"148616\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Tostón\";\" 4 a 6 Kg\";\"36\";\"0\";\n\"148617\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Tostón\";\"6,01 a 8 Kg\";\"36\";\"0\";\n\"148618\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Bellota 100% IB\";\"4,03\";\"4,23\";\n\"148619\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Bellota 75% IB\";\"4\";\"4,2\";\n\"148620\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Bellota 50% IB\";\"3,95\";\"4,15\";\n\"148641\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Cebo de campo\";\"3,16\";\"3,26\";\n\"148642\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Cebo\";\"3,03\";\"3,13\";\n\"148643\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Lechón ibérico puro\";\"0\";\"0\";\n\"148644\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Lechones hasta 23 Kg (Gran partida)\";\"6,07\";\"6,57\";\n\"148645\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Lechones hasta 23 kg (Recogida)\";\"6,07\";\"6,57\";\n\"148646\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Marranos ibéricos puros\";\"4,9\";\"5,4\";\n\"148647\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Marranos ibéricos cruzados\";\"4,6\";\"5,1\";\n\"148648\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Primales ibérico puro\";\"0\";\"0\";\n\"148649\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Primales ibérico cruzado\";\"0\";\"0\";\n\"148650\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Tostones (5 - 8 Kg)\";\"36\";\"36\";\n\"148651\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Tostones (9 - 12 Kg)\";\"78\";\"80\";\n\"148652\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Reproductoras < de 6 meses\";\"400\";\"500\";\n\"148653\";\"2026-12-09\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Reproductoras > de 6 meses\";\"500\";\"600\";\n\"148559\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero\";\"Extra macho\";\"5,82\";\"0\";\n\"148560\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero\";\"Primera macho\";\"5,43\";\"0\";\n\"148621\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero\";\"Segunda macho\";\"4,39\";\"0\";\n\"148622\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero\";\"Extra hembra\";\"5,36\";\"0\";\n\"148623\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero\";\"Primera hembra\";\"4,98\";\"0\";\n\"148624\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero\";\"Segunda hembra\";\"4,38\";\"0\";\n\"148625\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero del país\";\"Macho\";\"3,99\";\"0\";\n\"148626\";\"2026-12-09\";\"BOVINO DE VIDA\";\"Ternero del país\";\"Hembra\";\"0\";\"0\";\n\"148573\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Especial macho\";\"0\";\"0\";\n\"148574\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Extra macho\";\"0\";\"0\";\n\"148575\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Primera macho \";\"0\";\"0\";\n\"148576\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Segunda macho\";\"0\";\"0\";\n\"148577\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Especial hembra  de 180 a 220 Kg.\";\"0\";\"0\";\n\"148578\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Extra hembra   de 180 a 220 Kg.\";\"0\";\"0\";\n\"148579\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Primera hembra   de 180 a 220 Kg.\";\"0\";\"0\";\n\"148580\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Segunda hembra  de 180 a 220 Kg.\";\"0\";\"0\";\n\"148581\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Especial menor 270 Kg\";\"7,4\";\"0\";\n\"148582\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Extra menor  270 Kg\";\"7,37\";\"0\";\n\"148583\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Primera menor 270 Kg\";\"7,25\";\"0\";\n\"148584\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Segunda menor 270 Kg\";\"7,07\";\"0\";\n\"148585\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Especial mayor 270 Kg\";\"7,14\";\"0\";\n\"148586\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Extra mayor 270 Kg\";\"7,11\";\"0\";\n\"148587\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Primera mayor  270 Kg\";\"6,99\";\"0\";\n\"148588\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"segunda mayor  270 Kg\";\"6,81\";\"0\";\n\"148589\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Especial menor 350 Kg\";\"6,58\";\"0\";\n\"148590\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Extra menor 350 Kg\";\"6,52\";\"0\";\n\"148591\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Primera menor 350 Kg\";\"6,37\";\"0\";\n\"148592\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Segunda menor 350 Kg\";\"6,12\";\"0\";\n\"148593\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Especial mayor 350 Kg\";\"6,52\";\"0\";\n\"148594\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Extra mayor 350 Kg\";\"6,46\";\"0\";\n\"148595\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Primera mayor 350 Kg\";\"6,27\";\"0\";\n\"148596\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Añojos\";\"Segunda mayor 350 Kg\";\"6,09\";\"0\";\n\"148597\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Erales\";\"Extra\";\"5,24\";\"0\";\n\"148598\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Erales\";\"Primera\";\"4,69\";\"0\";\n\"148599\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Erales\";\"Segunda\";\"4,21\";\"0\";\n\"148600\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Toros\";\"Extra\";\"5,26\";\"0\";\n\"148601\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Toros\";\"Primera\";\"4,77\";\"0\";\n\"148602\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Toros\";\"Segunda\";\"4,49\";\"0\";\n\"148603\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Novillos\";\"Extra\";\"5,13\";\"0\";\n\"148604\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Novillos\";\"Primera\";\"4,71\";\"0\";\n\"148605\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Novillos\";\"Segunda\";\"4,43\";\"0\";\n\"148606\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Vacas\";\"Extra\";\"6,06\";\"0\";\n\"148607\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Vacas\";\"Primera\";\"5,46\";\"0\";\n\"148608\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Vacas\";\"Segunda\";\"4,81\";\"0\";\n\"148609\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Vacas\";\"Tercera\";\"4,58\";\"0\";\n\"148610\";\"2026-12-09\";\"BOVINO DE CARNE\";\"Vacas\";\"Fábrica\";\"4,34\";\"0\";\n\"148627\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Bellota 100% IB\";\"0\";\"0\";\n\"148628\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Bellota 75% IB\";\"0\";\"0\";\n\"148629\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Bellota 50% IB\";\"0\";\"0\";\n\"148630\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Cebo de campo\";\"7,66\";\"8,16\";\n\"148631\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Cebo\";\"7,07\";\"7,27\";\n\"148632\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Bellota 100 % IB\";\"0\";\"0\";\n\"148633\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Bellota 75 % IB\";\"0\";\"0\";\n\"148634\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Bellota 50 % IB\";\"0\";\"0\";\n\"148635\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Cebo de campo\";\"6,18\";\"6,38\";\n\"148636\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Cebo\";\"6,17\";\"6,37\";\n\"148637\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Magro de Bellota\";\"0\";\"0\";\n\"148638\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Extra\";\"2,72\";\"2,82\";\n\"148639\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Presa Bellota\";\"0\";\"0\";\n\"148640\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Presa\";\"17,35\";\"17,85\";\n\"148661\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Secreto\";\"15,05\";\"15,5\";\n\"148662\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Barriguera\";\"4,14\";\"4,24\";\n\"148663\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Solomillo\";\"10,65\";\"11,15\";\n\"148664\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Pluma de lomo\";\"16,6\";\"16,9\";\n\"148665\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Carrillera\";\"8,9\";\"9,1\";\n\"148666\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Abanico\";\"9,35\";\"9,45\";\n\"148667\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Lagarto\";\"9,7\";\"9,8\";\n\"148668\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Tapilla\";\"7,45\";\"7,55\";\n\"148669\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Lomo Bellota\";\"0\";\"0\";\n\"148670\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Lomo Cebo de Campo\";\"14,5\";\"14,75\";\n\"148671\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Lomo Cebo\";\"14,3\";\"14,5\";\n\"148672\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Panceta a cuadro\";\"2,15\";\"2,25\";\n\"148673\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Tocino de lomo < 4cm\";\"1,1\";\"1,2\";\n\"148674\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Tocino de lomo > 4cm\";\"1,44\";\"1,6\";\n\"148675\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Costillas (Peladas)\";\"1,65\";\"1,75\";\n\"148676\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Grasas Industriales\";\",67\";\",76\";\n\"148677\";\"2026-12-09\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Cabeza\";\",54\";\",56\";\n\"148401\";\"2026-11-30\";\"CEREALES\";\"Cereales\";\"Trigo Blando p.e. > 72 kg/Hl\";\"242\";\"0\";\n\"148402\";\"2026-11-30\";\"CEREALES\";\"Cereales\";\"Cebada\";\"237\";\"0\";\n\"148403\";\"2026-11-30\";\"CEREALES\";\"Cereales\";\"Avena\";\"208\";\"0\";\n\"148404\";\"2026-11-30\";\"CEREALES\";\"Cereales\";\"Centeno\";\"227\";\"0\";\n\"148405\";\"2026-11-30\";\"CEREALES\";\"Cereales\";\"Triticale\";\"232\";\"0\";\n\"148406\";\"2026-11-30\";\"CEREALES\";\"Cereales\";\"Maíz\";\"244\";\"0\";\n\"148407\";\"2026-11-30\";\"CEREALES\";\"Leguminosas\";\"Guisantes\";\"0\";\"0\";\n\"148408\";\"2026-11-30\";\"CEREALES\";\"Leguminosas\";\"Garbanzo pedrosillano\";\"750\";\"0\";\n\"148409\";\"2026-11-30\";\"CEREALES\";\"Leguminosas\";\"Lenteja armuña D.O.\";\"1100\";\"0\";\n\"148410\";\"2026-11-30\";\"CEREALES\";\"Oleaginosas\";\"Girasol\";\"0\";\"0\";\n\"148411\";\"2026-11-30\";\"CEREALES\";\"Oleaginosas\";\"Girasol A.O.\";\"0\";\"0\";\n\"148412\";\"2026-11-30\";\"CEREALES\";\"Oleaginosas\";\"Colza\";\"0\";\"0\";\n\"148413\";\"2026-11-30\";\"CEREALES\";\"Forrajes\";\"Forraje Extra\";\"0\";\"0\";\n\"148414\";\"2026-11-30\";\"CEREALES\";\"Forrajes\";\"Forraje de Primera\";\"0\";\"0\";\n\"148415\";\"2026-11-30\";\"CEREALES\";\"Forrajes\";\"Alfalfa empacada\";\"0\";\"0\";\n\"148416\";\"2026-11-30\";\"CEREALES\";\"Forrajes\";\"Veza henificada\";\"0\";\"0\";\n\"148417\";\"2026-11-30\";\"CEREALES\";\"Forrajes\";\"Paja paquete pequeño\";\"0\";\"0\";\n\"148418\";\"2026-11-30\";\"CEREALES\";\"Forrajes\";\"Paja paquete grande\";\"80\";\"0\";\n\"148421\";\"2026-11-30\";\"OVINO\";\"Lechazo\";\"Extra\";\"10,55\";\"0\";\n\"148422\";\"2026-11-30\";\"OVINO\";\"Lechazo\";\"Hasta 11 Kg\";\"10,15\";\"0\";\n\"148423\";\"2026-11-30\";\"OVINO\";\"Lechazo\";\"11,01 a 13 KG.\";\"9,35\";\"0\";\n\"148424\";\"2026-11-30\";\"OVINO\";\"Lechazo\";\"13,01 a 15 KG.\";\"7,85\";\"0\";\n\"148425\";\"2026-11-30\";\"OVINO\";\"Cordero\";\"15,01 a 19 KG.\";\"7,4\";\"0\";\n\"148426\";\"2026-11-30\";\"OVINO\";\"Cordero\";\"19,01 a 23 KG.\";\"6,8\";\"0\";\n\"148427\";\"2026-11-30\";\"OVINO\";\"Cordero\";\"23,01 a 25,49 KG.\";\"6,5\";\"0\";\n\"148428\";\"2026-11-30\";\"OVINO\";\"Cordero\";\"25,5 a 28 KG.\";\"6,1\";\"0\";\n\"148429\";\"2026-11-30\";\"OVINO\";\"Cordero\";\"28,01 a 34 KG.\";\"5,35\";\"0\";\n\"148430\";\"2026-11-30\";\"OVINO\";\"Cordero\";\"+ de 34 KG.\";\"5,1\";\"0\";\n\"148431\";\"2026-11-30\";\"OVINO\";\"Oveja\";\"Sacrificio\";\"1\";\"1,5\";\n\"148432\";\"2026-11-30\";\"OVINO\";\"Oveja\";\"Vida\";\"150\";\"175\";\n\"148481\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Selecto\";\"1,05\";\"1,06\";\n\"148482\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Normal\";\"1,04\";\"1,05\";\n\"148483\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Graso\";\"1,59\";\"1,63\";\n\"148484\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino blanco\";\"Cerdas\";\",33\";\",36\";\n\"148485\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Lechón\";\"Selecto\";\"33\";\"0\";\n\"148486\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Tostón\";\" 4 a 6 Kg\";\"32\";\"0\";\n\"148487\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Tostón\";\"6,01 a 8 Kg\";\"32\";\"0\";\n\"148488\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Bellota 100% IB\";\"4,03\";\"4,23\";\n\"148489\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Bellota 75% IB\";\"4\";\"4,2\";\n\"148490\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Bellota 50% IB\";\"3,95\";\"4,15\";\n\"148491\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Cebo de campo\";\"3,16\";\"3,26\";\n\"148492\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Cebo\";\"3,03\";\"3,13\";\n\"148493\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Lechón ibérico puro\";\"0\";\"0\";\n\"148494\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Lechones hasta 23 Kg (Gran partida)\";\"6,17\";\"6,67\";\n\"148495\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Lechones hasta 23 kg (Recogida)\";\"6,17\";\"6,67\";\n\"148496\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Marranos ibéricos puros\";\"4,9\";\"5,4\";\n\"148497\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Marranos ibéricos cruzados\";\"4,6\";\"5,1\";\n\"148498\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Primales ibérico puro\";\"0\";\"0\";\n\"148499\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Primales ibérico cruzado\";\"0\";\"0\";\n\"148500\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Tostones (5 - 8 Kg)\";\"0\";\"0\";\n\"148501\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Tostones (9 - 12 Kg)\";\"80\";\"82\";\n\"148502\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Reproductoras < de 6 meses\";\"400\";\"500\";\n\"148503\";\"2026-11-30\";\"PORCINO BLANCO E IBÉRICO\";\"Porcino Ibérico\";\"Reproductoras > de 6 meses\";\"500\";\"600\";\n\"148433\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero\";\"Extra macho\";\"5,82\";\"0\";\n\"148434\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero\";\"Primera macho\";\"5,43\";\"0\";\n\"148435\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero\";\"Segunda macho\";\"4,39\";\"0\";\n\"148436\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero\";\"Extra hembra\";\"5,36\";\"0\";\n\"148437\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero\";\"Primera hembra\";\"4,98\";\"0\";\n\"148438\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero\";\"Segunda hembra\";\"4,38\";\"0\";\n\"148439\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero del país\";\"Macho\";\"3,99\";\"0\";\n\"148440\";\"2026-11-30\";\"BOVINO DE VIDA\";\"Ternero del país\";\"Hembra\";\"0\";\"0\";\n\"148419\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Especial macho\";\"0\";\"0\";\n\"148420\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Extra macho\";\"0\";\"0\";\n\"148441\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Primera macho \";\"0\";\"0\";\n\"148442\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Segunda macho\";\"0\";\"0\";\n\"148443\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Especial hembra  de 180 a 220 Kg.\";\"0\";\"0\";\n\"148444\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Extra hembra   de 180 a 220 Kg.\";\"0\";\"0\";\n\"148445\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Primera hembra   de 180 a 220 Kg.\";\"0\";\"0\";\n\"148446\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Bovino menor 12 meses\";\"Segunda hembra  de 180 a 220 Kg.\";\"0\";\"0\";\n\"148447\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Especial menor 270 Kg\";\"7,4\";\"0\";\n\"148448\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Extra menor  270 Kg\";\"7,37\";\"0\";\n\"148449\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Primera menor 270 Kg\";\"7,25\";\"0\";\n\"148450\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Segunda menor 270 Kg\";\"7,07\";\"0\";\n\"148451\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Especial mayor 270 Kg\";\"7,14\";\"0\";\n\"148452\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Extra mayor 270 Kg\";\"7,11\";\"0\";\n\"148453\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"Primera mayor  270 Kg\";\"6,99\";\"0\";\n\"148454\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Ternera mayor 12 meses\";\"segunda mayor  270 Kg\";\"6,81\";\"0\";\n\"148455\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Especial menor 350 Kg\";\"6,54\";\"0\";\n\"148456\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Extra menor 350 Kg\";\"6,48\";\"0\";\n\"148457\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Primera menor 350 Kg\";\"6,33\";\"0\";\n\"148458\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Segunda menor 350 Kg\";\"6,08\";\"0\";\n\"148459\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Especial mayor 350 Kg\";\"6,48\";\"0\";\n\"148460\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Extra mayor 350 Kg\";\"6,42\";\"0\";\n\"148461\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Primera mayor 350 Kg\";\"6,23\";\"0\";\n\"148462\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Añojos\";\"Segunda mayor 350 Kg\";\"6,05\";\"0\";\n\"148463\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Erales\";\"Extra\";\"5,24\";\"0\";\n\"148464\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Erales\";\"Primera\";\"4,69\";\"0\";\n\"148465\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Erales\";\"Segunda\";\"4,21\";\"0\";\n\"148466\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Toros\";\"Extra\";\"5,26\";\"0\";\n\"148467\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Toros\";\"Primera\";\"4,77\";\"0\";\n\"148468\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Toros\";\"Segunda\";\"4,49\";\"0\";\n\"148469\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Novillos\";\"Extra\";\"5,13\";\"0\";\n\"148470\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Novillos\";\"Primera\";\"4,71\";\"0\";\n\"148471\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Novillos\";\"Segunda\";\"4,43\";\"0\";\n\"148472\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Vacas\";\"Extra\";\"6,06\";\"0\";\n\"148473\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Vacas\";\"Primera\";\"5,46\";\"0\";\n\"148474\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Vacas\";\"Segunda\";\"4,81\";\"0\";\n\"148475\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Vacas\";\"Tercera\";\"4,58\";\"0\";\n\"148476\";\"2026-11-30\";\"BOVINO DE CARNE\";\"Vacas\";\"Fábrica\";\"4,34\";\"0\";\n\"148504\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Bellota 100% IB\";\"0\";\"0\";\n\"148505\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Bellota 75% IB\";\"0\";\"0\";\n\"148506\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Bellota 50% IB\";\"0\";\"0\";\n\"148507\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Cebo de campo\";\"7,64\";\"8,14\";\n\"148508\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Jamón Ibérico en Sangre\";\"Cebo\";\"7,05\";\"7,25\";\n\"148509\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Bellota 100 % IB\";\"0\";\"0\";\n\"148510\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Bellota 75 % IB\";\"0\";\"0\";\n\"148511\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Bellota 50 % IB\";\"0\";\"0\";\n\"148512\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Cebo de campo\";\"6,18\";\"6,38\";\n\"148513\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Paleta Ibérica en Sangre\";\"Cebo\";\"6,17\";\"6,37\";\n\"148514\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Magro de Bellota\";\"0\";\"0\";\n\"148515\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Extra\";\"2,75\";\"2,85\";\n\"148516\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Presa Bellota\";\"0\";\"0\";\n\"148517\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Presa\";\"17,35\";\"17,85\";\n\"148518\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Secreto\";\"15,05\";\"15,5\";\n\"148519\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Barriguera\";\"4,17\";\"4,27\";\n\"148520\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Solomillo\";\"10,65\";\"11,15\";\n\"148521\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Pluma de lomo\";\"16,6\";\"16,9\";\n\"148522\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Carrillera\";\"8,9\";\"9,1\";\n\"148523\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Abanico\";\"9,35\";\"9,45\";\n\"148524\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Lagarto\";\"9,7\";\"9,8\";\n\"148525\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Magros\";\"Tapilla\";\"7,45\";\"7,55\";\n\"148526\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Lomo Bellota\";\"0\";\"0\";\n\"148527\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Lomo Cebo de Campo\";\"14,5\";\"14,75\";\n\"148528\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Lomo Cebo\";\"14,3\";\"14,5\";\n\"148529\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Panceta a cuadro\";\"2,15\";\"2,25\";\n\"148530\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Tocino de lomo < 4cm\";\"1,1\";\"1,2\";\n\"148531\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Tocino de lomo > 4cm\";\"1,44\";\"1,6\";\n\"148532\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Costillas (Peladas)\";\"1,65\";\"1,75\";\n\"148533\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Grasas Industriales\";\",67\";\",76\";\n\"148534\";\"2026-11-30\";\"DESPIECE DE IBÉRICO\";\"Despiece\";\"Cabeza\";\",54\";\",56\";"
+ },
+ "esperado": {
+  "fecha": "2026-12-09",
+  "filas": [
+   {
+    "producto": "Trigo blando",
+    "cat": "Cereales",
+    "unidad": "€/t",
+    "ant": 242.0,
+    "act": 244.0
+   },
+   {
+    "producto": "Cebada",
+    "cat": "Cereales",
+    "unidad": "€/t",
+    "ant": 237.0,
+    "act": 239.0
+   },
+   {
+    "producto": "Avena",
+    "cat": "Cereales",
+    "unidad": "€/t",
+    "ant": 208.0,
+    "act": 210.0
+   },
+   {
+    "producto": "Centeno",
+    "cat": "Cereales",
+    "unidad": "€/t",
+    "ant": 227.0,
+    "act": 229.0
+   },
+   {
+    "producto": "Triticale",
+    "cat": "Cereales",
+    "unidad": "€/t",
+    "ant": 232.0,
+    "act": 234.0
+   },
+   {
+    "producto": "Maíz",
+    "cat": "Cereales",
+    "unidad": "€/t",
+    "ant": 244.0,
+    "act": 244.0
+   },
+   {
+    "producto": "Garbanzo pedrosillano",
+    "cat": "Leguminosas",
+    "unidad": "€/t",
+    "ant": 750.0,
+    "act": 750.0
+   },
+   {
+    "producto": "Lenteja de La Armuña IGP",
+    "cat": "Leguminosas",
+    "unidad": "€/t",
+    "ant": 1100.0,
+    "act": 1100.0
+   },
+   {
+    "producto": "Paja",
+    "cat": "Forrajes",
+    "unidad": "€/t",
+    "ant": 80.0,
+    "act": 81.0
+   },
+   {
+    "producto": "Lechazo extra",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 10.55,
+    "act": 10.55
+   },
+   {
+    "producto": "Lechazo hasta 11 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 10.15,
+    "act": 10.15
+   },
+   {
+    "producto": "Lechazo 11-13 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 9.35,
+    "act": 9.35
+   },
+   {
+    "producto": "Lechazo 13-15 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 7.85,
+    "act": 7.85
+   },
+   {
+    "producto": "Cordero 15-19 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 7.4,
+    "act": 7.4
+   },
+   {
+    "producto": "Cordero 19-23 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 6.8,
+    "act": 6.8
+   },
+   {
+    "producto": "Cordero 23-25,5 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 6.5,
+    "act": 6.5
+   },
+   {
+    "producto": "Cordero 25,5-28 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 6.1,
+    "act": 6.1
+   },
+   {
+    "producto": "Cordero 28-34 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 5.35,
+    "act": 5.35
+   },
+   {
+    "producto": "Cordero más de 34 kg",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 5.1,
+    "act": 5.1
+   },
+   {
+    "producto": "Oveja de sacrificio",
+    "cat": "Ovino",
+    "unidad": "€/kg vivo",
+    "ant": 1.25,
+    "act": 1.4,
+    "rango": "1,15–1,65"
+   },
+   {
+    "producto": "Oveja de vida",
+    "cat": "Ovino",
+    "unidad": "€/ud",
+    "ant": 162.5,
+    "act": 162.5,
+    "rango": "150–175"
+   },
+   {
+    "producto": "Cerdo selecto",
+    "cat": "Porcino blanco",
+    "unidad": "€/kg vivo",
+    "ant": 1.055,
+    "act": 1.055,
+    "rango": "1,05–1,06"
+   },
+   {
+    "producto": "Cerdo normal",
+    "cat": "Porcino blanco",
+    "unidad": "€/kg vivo",
+    "ant": 1.045,
+    "act": 1.045,
+    "rango": "1,04–1,05"
+   },
+   {
+    "producto": "Cerdo graso",
+    "cat": "Porcino blanco",
+    "unidad": "€/kg vivo",
+    "ant": 1.61,
+    "act": 1.61,
+    "rango": "1,59–1,63"
+   },
+   {
+    "producto": "Cerdas de desvieje",
+    "cat": "Porcino blanco",
+    "unidad": "€/kg vivo",
+    "ant": 0.345,
+    "act": 0.375,
+    "rango": "0,36–0,39"
+   },
+   {
+    "producto": "Lechones base 20 kg",
+    "cat": "Porcino blanco",
+    "unidad": "€/ud",
+    "ant": 33.0,
+    "act": 36.0
+   },
+   {
+    "producto": "Tostones 4-6 kg",
+    "cat": "Porcino blanco",
+    "unidad": "€/ud",
+    "ant": 32.0,
+    "act": 36.0
+   },
+   {
+    "producto": "Tostones 6-8 kg",
+    "cat": "Porcino blanco",
+    "unidad": "€/ud",
+    "ant": 32.0,
+    "act": 36.0
+   },
+   {
+    "producto": "Ibérico bellota 100 %",
+    "cat": "Porcino ibérico",
+    "unidad": "€/kg vivo",
+    "ant": 4.13,
+    "act": 4.13,
+    "rango": "4,03–4,23"
+   },
+   {
+    "producto": "Ibérico cebo de campo",
+    "cat": "Porcino ibérico",
+    "unidad": "€/kg vivo",
+    "ant": 3.21,
+    "act": 3.21,
+    "rango": "3,16–3,26"
+   },
+   {
+    "producto": "Ibérico cebo",
+    "cat": "Porcino ibérico",
+    "unidad": "€/kg vivo",
+    "ant": 3.08,
+    "act": 3.08,
+    "rango": "3,03–3,13"
+   },
+   {
+    "producto": "Lechones ibéricos",
+    "cat": "Porcino ibérico",
+    "unidad": "€/kg vivo",
+    "ant": 6.42,
+    "act": 6.32,
+    "rango": "6,07–6,57"
+   },
+   {
+    "producto": "Terneros",
+    "cat": "Vacuno de vida",
+    "unidad": "€/kg vivo",
+    "ant": 5.82,
+    "act": 5.82
+   },
+   {
+    "producto": "Terneras",
+    "cat": "Vacuno de vida",
+    "unidad": "€/kg vivo",
+    "ant": 5.36,
+    "act": 5.36
+   },
+   {
+    "producto": "Terneros del país",
+    "cat": "Vacuno de vida",
+    "unidad": "€/kg vivo",
+    "ant": 3.99,
+    "act": 3.99
+   },
+   {
+    "producto": "Terneras +12 meses, menos de 270 kg",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 7.4,
+    "act": 7.4
+   },
+   {
+    "producto": "Terneras +12 meses, más de 270 kg",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 7.14,
+    "act": 7.14
+   },
+   {
+    "producto": "Añojos menos de 350 kg",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 6.54,
+    "act": 6.58
+   },
+   {
+    "producto": "Añojos más de 350 kg",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 6.48,
+    "act": 6.52
+   },
+   {
+    "producto": "Erales",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 5.24,
+    "act": 5.24
+   },
+   {
+    "producto": "Novillos",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 5.13,
+    "act": 5.13
+   },
+   {
+    "producto": "Toros",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 5.26,
+    "act": 5.26
+   },
+   {
+    "producto": "Vacas",
+    "cat": "Vacuno de carne",
+    "unidad": "€/kg canal",
+    "ant": 6.06,
+    "act": 6.06
+   }
+  ]
+ }
+}
