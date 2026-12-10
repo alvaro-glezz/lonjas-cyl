@@ -549,7 +549,38 @@ def trigo_papel(hoy: date) -> dict | None:
     return {"tipo": "tres", "n": 0, "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "voz": False, "pagina": "papel/escena.html"}
 
 
+# ---------- Cuatro vídeos «de skill» para animar a regantes a probar el simulador (10 dic 2026) ----------
+VIDEOS_RIEGO = {
+    "papel": ["🌽 ¿Cuánta agua necesita tu maíz de verdad?", "",
+              "Con goteo, cada riego moja el bulbo justo bajo la planta y se seca antes del siguiente. Ni charcos ni sed.",
+              "Nuestro simulador de riego calcula cuánto y cuándo regar en tu parcela."],
+    "plastilina": ["🥤 ¿Toda la jarra de golpe? No cabe.", "",
+                   "Lo que sobra, el cuerpo lo echa. A tu cultivo le pasa igual: el agua que no cabe en la zona de las raíces se pierde hacia abajo.",
+                   "Nuestro simulador de riego calcula lo que cabe en tu suelo para que no riegues de más."],
+    "domino": ["🧱 Un riego bien calculado y la cadena no para.", "",
+               "Ejemplo orientativo: en 40 ha de maíz con pivot, un riego de 25 mm de menos son 10.000 m³ menos de agua, unas 50 h menos de bomba "
+               "y unos 819 litros de gasóleo: ≈1.264 € que se quedan en tu bolsillo (gasóleo B a 1,54 €/l).",
+               "Nuestro simulador de riego te dice cuándo y cuánto regar en tu parcela."],
+    "corte": ["🕳️ ¿Qué hay bajo tu parcela?", "",
+              "Las raíces del maíz llegan a 1–1,7 m. Si riegas de más, el agua pasa de largo por debajo de ellas y se pierde hacia el acuífero.",
+              "Nuestro simulador de riego calcula lo que cabe en tu suelo."],
+}
+
+
+def video_riego(nombre: str, hoy: date) -> dict | None:
+    n = nombre.removeprefix("video-")
+    if n not in VIDEOS_RIEGO:
+        return None
+    base = f"{hoy}-extra-{nombre}"
+    texto = "\n".join([*VIDEOS_RIEGO[n], "¿Quieres probarlo? Escríbenos por privado.", "",
+                        etiquetas("#regadio", "#riego", "#agricultores", "#castillayleon")])[:2150]
+    return {"tipo": "tres", "n": 0, "id": base, "texto": texto, "video": base + ".mp4", "spec": {"vueltas": 2}, "voz": False,
+            "pagina": f"videos/{n}.html"}
+
+
 def item_extra(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
+    if nombre.startswith("video-"):
+        return video_riego(nombre, hoy)
     if nombre == "trigo-papel":
         return trigo_papel(hoy)
     r = riego(nombre)
