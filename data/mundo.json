@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-06",
+ "generado": "2026-12-10",
  "europa": {
   "semana": {
    "ini": "2026-11-23",
@@ -366,13 +366,13 @@
      {
       "pais": "Francia",
       "cod": "FR",
-      "precio": 240.57,
-      "dif": 13.7,
+      "precio": 241.72,
+      "dif": 1.15,
       "plazas": 2,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-11-22"
+      "semana": "2026-11-29"
      },
      {
       "pais": "Suecia",
@@ -665,13 +665,13 @@
      {
       "pais": "Francia",
       "cod": "FR",
-      "precio": 218.72,
-      "dif": 0.5,
+      "precio": 224.72,
+      "dif": 6.0,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-11-22"
+      "semana": "2026-11-29"
      },
      {
       "pais": "Grecia",
@@ -1014,14 +1014,14 @@
      {
       "pais": "Francia",
       "cod": "FR",
-      "precio": 275.72,
-      "dif": 12.0,
+      "precio": 279.22,
+      "dif": 3.5,
       "plazas": 2,
       "fases": [
        "FOB, cargado en barco",
        "puesto en puerto"
       ],
-      "semana": "2026-11-22"
+      "semana": "2026-11-29"
      },
      {
       "pais": "Alemania",
@@ -1202,17 +1202,6 @@
       "semana": "2026-11-29"
      },
      {
-      "pais": "Francia",
-      "cod": "FR",
-      "precio": 296.22,
-      "dif": 2.0,
-      "plazas": 1,
-      "fases": [
-       "puesto en puerto"
-      ],
-      "semana": "2026-11-22"
-     },
-     {
       "pais": "Italia",
       "cod": "IT",
       "precio": 295.83,
@@ -1222,6 +1211,17 @@
        "en la explotación",
        "puesto en puerto",
        "salida de almacén"
+      ],
+      "semana": "2026-11-29"
+     },
+     {
+      "pais": "Francia",
+      "cod": "FR",
+      "precio": 288.37,
+      "dif": -1.2,
+      "plazas": 2,
+      "fases": [
+       "puesto en puerto"
       ],
       "semana": "2026-11-29"
      },
