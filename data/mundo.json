@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-10",
+ "generado": "2026-12-11",
  "europa": {
   "semana": {
    "ini": "2026-11-23",
@@ -1265,9 +1265,9 @@
   "url": "https://agridata.ec.europa.eu/extensions/DataPortal/cereals.html"
  },
  "wasde": {
-  "numero": 677,
-  "mes": "2026-11",
-  "url": "https://www.usda.gov/oce/commodity/wasde/wasde1126.pdf",
+  "numero": 678,
+  "mes": "2026-12",
+  "url": "https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf",
   "web": "https://www.usda.gov/oce/commodity/wasde",
   "cultivos": [
    {
@@ -1277,58 +1277,58 @@
     "filas": [
      {
       "zona": "Mundo",
-      "prod": 827.51,
-      "prod_ant": 822.39,
-      "export": 208.66,
-      "stocks": 280.82,
-      "stocks_ant": 276.04
+      "prod": 829.16,
+      "prod_ant": 827.51,
+      "export": 208.46,
+      "stocks": 282.94,
+      "stocks_ant": 280.82
      },
      {
       "zona": "Estados Unidos",
       "prod": 41.74,
       "prod_ant": 41.74,
       "export": 20.41,
-      "stocks": 20.22,
-      "stocks_ant": 20.14
+      "stocks": 20.35,
+      "stocks_ant": 20.22
      },
      {
       "zona": "Unión Europea",
-      "prod": 133.0,
+      "prod": 133.8,
       "prod_ant": 133.0,
-      "export": 31.0,
-      "stocks": 11.72,
+      "export": 32.5,
+      "stocks": 12.03,
       "stocks_ant": 11.72
      },
      {
       "zona": "Rusia",
       "prod": 88.0,
       "prod_ant": 88.0,
-      "export": 39.0,
-      "stocks": 20.09,
-      "stocks_ant": 19.09
+      "export": 38.0,
+      "stocks": 21.09,
+      "stocks_ant": 20.09
      },
      {
       "zona": "Ucrania",
       "prod": 26.5,
-      "prod_ant": 26.0,
-      "export": 11.5,
-      "stocks": 7.3,
-      "stocks_ant": 6.1
+      "prod_ant": 26.5,
+      "export": 10.5,
+      "stocks": 8.3,
+      "stocks_ant": 7.3
      },
      {
       "zona": "Argentina",
-      "prod": 23.0,
-      "prod_ant": 21.5,
-      "export": 16.5,
+      "prod": 24.0,
+      "prod_ant": 23.0,
+      "export": 17.5,
       "stocks": 2.87,
-      "stocks_ant": 1.87
+      "stocks_ant": 2.87
      },
      {
       "zona": "Brasil",
-      "prod": 5.8,
+      "prod": 5.0,
       "prod_ant": 5.8,
-      "export": 1.9,
-      "stocks": 1.82,
+      "export": 1.7,
+      "stocks": 1.53,
       "stocks_ant": 1.82
      },
      {
@@ -1342,24 +1342,24 @@
      {
       "zona": "Australia",
       "prod": 32.5,
-      "prod_ant": 31.0,
+      "prod_ant": 32.5,
       "export": 24.5,
       "stocks": 5.15,
-      "stocks_ant": 4.94
+      "stocks_ant": 5.15
      },
      {
       "zona": "Canadá",
-      "prod": 36.5,
+      "prod": 37.34,
       "prod_ant": 36.5,
       "export": 30.5,
-      "stocks": 4.75,
+      "stocks": 5.29,
       "stocks_ant": 4.75
      }
     ],
     "anterior": {
      "campana": "2025/26",
-     "prod": 844.03,
-     "stocks": 282.86
+     "prod": 843.8,
+     "stocks": 282.85
     }
    },
    {
@@ -1369,81 +1369,81 @@
     "filas": [
      {
       "zona": "Mundo",
-      "prod": 1291.55,
-      "prod_ant": 1293.75,
-      "export": 209.38,
-      "stocks": 281.94,
-      "stocks_ant": 280.44
+      "prod": 1282.08,
+      "prod_ant": 1291.55,
+      "export": 204.76,
+      "stocks": 281.36,
+      "stocks_ant": 281.94
      },
      {
       "zona": "Estados Unidos",
       "prod": 403.71,
-      "prod_ant": 407.28,
-      "export": 83.19,
-      "stocks": 44.67,
-      "stocks_ant": 46.97
+      "prod_ant": 403.71,
+      "export": 80.65,
+      "stocks": 47.21,
+      "stocks_ant": 44.67
      },
      {
       "zona": "Unión Europea",
-      "prod": 47.5,
-      "prod_ant": 48.0,
+      "prod": 46.5,
+      "prod_ant": 47.5,
       "export": 1.6,
-      "stocks": 5.05,
+      "stocks": 4.65,
       "stocks_ant": 5.05
      },
      {
       "zona": "Rusia",
       "prod": 16.5,
       "prod_ant": 16.5,
-      "export": 3.5,
-      "stocks": 1.51,
-      "stocks_ant": 1.31
+      "export": 3.2,
+      "stocks": 1.81,
+      "stocks_ant": 1.51
      },
      {
       "zona": "Ucrania",
-      "prod": 31.8,
+      "prod": 30.7,
       "prod_ant": 31.8,
-      "export": 20.0,
-      "stocks": 7.53,
-      "stocks_ant": 5.53
+      "export": 19.0,
+      "stocks": 7.43,
+      "stocks_ant": 7.53
      },
      {
       "zona": "Argentina",
       "prod": 57.0,
-      "prod_ant": 55.0,
+      "prod_ant": 57.0,
       "export": 40.0,
-      "stocks": 5.01,
+      "stocks": 4.91,
       "stocks_ant": 5.01
      },
      {
       "zona": "Brasil",
       "prod": 141.0,
-      "prod_ant": 139.0,
+      "prod_ant": 141.0,
       "export": 43.0,
       "stocks": 11.1,
-      "stocks_ant": 10.6
+      "stocks_ant": 11.1
      },
      {
       "zona": "China",
       "prod": 307.0,
       "prod_ant": 307.0,
-      "export": 0.02,
-      "stocks": 166.95,
-      "stocks_ant": 165.13
+      "export": 0.01,
+      "stocks": 166.98,
+      "stocks_ant": 166.95
      },
      {
       "zona": "Canadá",
-      "prod": 16.8,
+      "prod": 16.61,
       "prod_ant": 16.8,
-      "export": 3.0,
+      "export": 2.8,
       "stocks": 1.84,
-      "stocks_ant": 2.08
+      "stocks_ant": 1.84
      }
     ],
     "anterior": {
      "campana": "2025/26",
-     "prod": 1334.72,
-     "stocks": 308.31
+     "prod": 1334.62,
+     "stocks": 309.25
     }
    },
    {
@@ -1453,42 +1453,42 @@
     "filas": [
      {
       "zona": "Mundo",
-      "prod": 442.5,
-      "prod_ant": 442.7,
-      "export": 192.55,
-      "stocks": 123.5,
-      "stocks_ant": 124.28
+      "prod": 442.82,
+      "prod_ant": 442.5,
+      "export": 193.11,
+      "stocks": 124.06,
+      "stocks_ant": 123.5
      },
      {
       "zona": "Estados Unidos",
       "prod": 124.48,
-      "prod_ant": 124.15,
-      "export": 46.81,
+      "prod_ant": 124.48,
+      "export": 47.36,
       "stocks": 8.17,
-      "stocks_ant": 8.57
+      "stocks_ant": 8.17
      },
      {
       "zona": "Unión Europea",
-      "prod": 2.7,
-      "prod_ant": 2.73,
+      "prod": 2.55,
+      "prod_ant": 2.7,
       "export": 0.25,
-      "stocks": 1.3,
-      "stocks_ant": 1.33
+      "stocks": 1.24,
+      "stocks_ant": 1.3
      },
      {
       "zona": "Argentina",
       "prod": 50.0,
       "prod_ant": 50.0,
       "export": 6.75,
-      "stocks": 23.74,
-      "stocks_ant": 24.07
+      "stocks": 23.73,
+      "stocks_ant": 23.74
      },
      {
       "zona": "Brasil",
       "prod": 186.0,
       "prod_ant": 186.0,
       "export": 118.0,
-      "stocks": 37.28,
+      "stocks": 37.38,
       "stocks_ant": 37.28
      },
      {
@@ -1502,8 +1502,8 @@
     ],
     "anterior": {
      "campana": "2025/26",
-     "prod": 429.26,
-     "stocks": 124.98
+     "prod": 430.16,
+     "stocks": 125.11
     }
    }
   ]
