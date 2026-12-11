@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-09",
+ "generado": "2026-12-11",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,33 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-12-09",
+   "boletin": "BOCYL",
+   "titulo": "EXTRACTO de la Orden de 1 de diciembre de 2026, de la Consejería de Agricultura, Ganadería, Medio Rural y Política Ambiental, por la que se convocan, para el año 2027, ayudas a vacunación frente a salmonella en avicultura de puesta en Castilla y León.",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Extracto",
+   "tema": "Ganadería y sanidad animal",
+   "url": "https://bocyl.jcyl.es/html/2026/12/09/html/BOCYL-D-09122026-236-16.do"
+  },
+  {
+   "fecha": "2026-12-09",
+   "boletin": "BOCYL",
+   "titulo": "ORDEN AGR/1349/2026, de 3 de diciembre, por la que se dispone la concesión directa de subvenciones a titulares de explotaciones agrícolas de cultivo cereal para compensar el incremento de costes del gasóleo agrícola ocasionado por la crisis de Oriente Próximo en la Comunidad de Castilla y León.",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Orden",
+   "tema": "Ayudas y PAC",
+   "url": "https://bocyl.jcyl.es/html/2026/12/09/html/BOCYL-D-09122026-236-20.do"
+  },
+  {
+   "fecha": "2026-12-09",
+   "boletin": "BOCYL",
+   "titulo": "ANUNCIO de la Dirección General de Política Agraria Comunitaria, por el que se da publicidad a la relación de beneficiarios incluidos en la Resolución de 23 de noviembre de 2026, por la que se acuerda la concesión de los pagos directos correspondientes a la solicitud única 2023 en el marco de las intervenciones incluidas en el Plan Estratégico de la Política Agraria Común (PEPAC) del Reino de Espa",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Anuncio",
+   "tema": "Ayudas y PAC",
+   "url": "https://bocyl.jcyl.es/html/2026/12/09/html/BOCYL-D-09122026-236-21.do"
+  },
   {
    "fecha": "2026-12-05",
    "boletin": "BOE",
