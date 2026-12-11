@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:video-plastilina",
+ "franja": "manana",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -184,6 +184,9 @@
   "2026-12-10": [
    "manana",
    "extra:video-plastilina"
+  ],
+  "2026-12-11": [
+   "manana"
   ]
  },
  "historias": [
@@ -798,7 +801,7 @@
  "publicado": {
   "leon": "2026-12-09",
   "lerma": "2026-11-27",
-  "salamanca": "2026-11-30",
+  "salamanca": "2026-12-09",
   "segovia": "2026-11-26"
  },
  "registro": [
@@ -1500,6 +1503,12 @@
    "fecha": "2026-12-10T15:33",
    "id": "2026-12-10-extra-video-plastilina",
    "media": "18123807818050669"
+  },
+  {
+   "facebook": "1368079503066363_122122094547536635",
+   "fecha": "2026-12-11T07:14",
+   "id": "2026-12-11-post-sesiones",
+   "media": "18056256593817778"
   }
  ],
  "token_renovado": "2026-11-07"
