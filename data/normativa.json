@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-11",
+ "generado": "2026-12-12",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,15 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-12-10",
+   "boletin": "BOCYL",
+   "titulo": "ORDEN AGR/1351/2026, de 3 de diciembre, por la que se aprueba el Reglamento de la Denominación de Origen Protegida «Toro» y de su Consejo Regulador.",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Orden",
+   "tema": "Industria y mercados agrarios",
+   "url": "https://bocyl.jcyl.es/html/2026/12/10/html/BOCYL-D-10122026-237-1.do"
+  },
   {
    "fecha": "2026-12-09",
    "boletin": "BOCYL",
@@ -56,15 +65,6 @@
    "rango": "",
    "tema": "Seguros agrarios",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25616"
-  },
-  {
-   "fecha": "2026-12-05",
-   "boletin": "BOE",
-   "titulo": "Orden APA/1334/2026, de 1 de diciembre, por la que se dispone la inclusión de diversas variedades de distintas especies en el Registro de Variedades Comerciales.",
-   "organismo": "Ministerio De Agricultura, Pesca Y Alimentación",
-   "rango": "",
-   "tema": "Otros asuntos agrarios",
-   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25617"
   },
   {
    "fecha": "2026-12-04",
