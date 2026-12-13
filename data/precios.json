@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-12T06:09+00:00",
+ "generado": "2026-12-13T04:54+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -405,7 +405,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
    "error": null,
-   "ultima_lectura": "2026-12-12T06:09+00:00",
+   "ultima_lectura": "2026-12-13T04:54+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -964,7 +964,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.lonjadeleon.es/lonja-patata-09-12-2026/",
    "error": null,
-   "ultima_lectura": "2026-12-12T06:09+00:00"
+   "ultima_lectura": "2026-12-13T04:54+00:00"
   },
   {
    "id": "segovia",
@@ -1238,7 +1238,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-10.12.2026.pdf",
    "error": null,
-   "ultima_lectura": "2026-12-12T06:09+00:00",
+   "ultima_lectura": "2026-12-13T04:54+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1249,16 +1249,16 @@
    "dia": "Viernes",
    "fuente": "https://lerma.burgos.es/lonja",
    "estado": "activa",
-   "nota": null,
-   "fecha": "2026-11-27",
+   "nota": "Precios tomados del boletín semanal de la Junta de Castilla y León: la web de la lonja no deja entrar al robot. Llegan con unos días de retraso respecto a la sesión.",
+   "fecha": "2026-12-04",
    "precios": [
     {
      "id": "lerma-trigo-tipo-iii",
      "cat": "Cereales",
      "producto": "Trigo tipo III",
      "unidad": "€/t",
-     "ant": 228.0,
-     "act": 231.0,
+     "ant": 231.0,
+     "act": 234.0,
      "clave": "trigo"
     },
     {
@@ -1266,8 +1266,8 @@
      "cat": "Cereales",
      "producto": "Cebada dos carreras",
      "unidad": "€/t",
-     "ant": 223.0,
-     "act": 226.0,
+     "ant": 226.0,
+     "act": 229.0,
      "clave": "cebada"
     },
     {
@@ -1285,15 +1285,7 @@
      "producto": "Cerdas de desvieje",
      "unidad": "€/kg vivo",
      "ant": 0.3,
-     "act": 0.3
-    },
-    {
-     "id": "lerma-lechon-tipo-lerma",
-     "cat": "Porcino",
-     "producto": "Lechón tipo Lerma",
-     "unidad": "€/ud",
-     "ant": 23.0,
-     "act": 24.0
+     "act": 0.32
     },
     {
      "id": "lerma-terneras-carne-blanca",
@@ -1366,12 +1358,24 @@
      "unidad": "€/kg",
      "ant": 1.56,
      "act": 1.56
+    },
+    {
+     "id": "lerma-lechon-tipo-lerma",
+     "cat": "Porcino",
+     "producto": "Lechón tipo Lerma",
+     "unidad": "€/ud",
+     "ant": null,
+     "act": null,
+     "ult": [
+      "2026-11-27",
+      24.0
+     ]
     }
    ],
    "comprobado": "2026-11-03T23:45:00+01:00",
-   "origen": "carga manual",
+   "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-12T06:09+00:00",
+   "ultima_lectura": "2026-12-13T04:54+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1383,14 +1387,14 @@
    "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "estado": "activa",
    "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mercado de Medina del Campo). Llegan con unos días de retraso respecto a la sesión. Con horquilla, el precio es el centro.",
-   "fecha": "2026-11-22",
+   "fecha": "2026-12-06",
    "precios": [
     {
      "id": "medina-del-campo-caprino-cabra-vida",
      "cat": "Ovino y caprino",
      "producto": "Caprino cabra vida",
      "unidad": "€/unidad",
-     "ant": 1.675,
+     "ant": 1.775,
      "act": 1.775,
      "rango": "1,75–1,8"
     },
@@ -1408,7 +1412,7 @@
      "cat": "Ovino y caprino",
      "producto": "Corderos de 15 a 19 kg",
      "unidad": "€/kg vivo",
-     "ant": 7.595,
+     "ant": 7.695,
      "act": 7.695,
      "rango": "7,67–7,72"
     },
@@ -1417,7 +1421,7 @@
      "cat": "Ovino y caprino",
      "producto": "Corderos de 19 a 23",
      "unidad": "€/kg vivo",
-     "ant": 6.64,
+     "ant": 6.755,
      "act": 6.755,
      "rango": "6,73–6,78"
     },
@@ -1426,7 +1430,7 @@
      "cat": "Ovino y caprino",
      "producto": "Corderos de 23,1 a 25,4 Kgs.",
      "unidad": "€/kg vivo",
-     "ant": 6.315,
+     "ant": 6.415,
      "act": 6.415,
      "rango": "6,39–6,44"
     },
@@ -1435,7 +1439,7 @@
      "cat": "Ovino y caprino",
      "producto": "Ganado sacrificio Extra",
      "unidad": "€/unidad",
-     "ant": 1.675,
+     "ant": 1.775,
      "act": 1.775,
      "rango": "1,75–1,8"
     },
@@ -1444,7 +1448,7 @@
      "cat": "Ovino y caprino",
      "producto": "Ganado sacrificio Industrial",
      "unidad": "€/unidad",
-     "ant": 1.075,
+     "ant": 1.175,
      "act": 1.175,
      "rango": "1,15–1,2"
     },
@@ -1453,7 +1457,7 @@
      "cat": "Ovino y caprino",
      "producto": "Ganado sacrificio Primera",
      "unidad": "€/unidad",
-     "ant": 1.675,
+     "ant": 1.775,
      "act": 1.775,
      "rango": "1,75–1,8"
     },
@@ -1471,14 +1475,14 @@
      "cat": "Ovino y caprino",
      "producto": "Lechazos 12,1-15 Kgs.",
      "unidad": "€/kg vivo",
-     "ant": 8.595,
+     "ant": 8.695,
      "act": 8.695,
      "rango": "8,67–8,72"
     }
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-12T06:09+00:00"
+   "ultima_lectura": "2026-12-13T04:54+00:00"
   },
   {
    "id": "mercado-ganados-salamanca",
@@ -1488,22 +1492,22 @@
    "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "estado": "activa",
    "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mercado Regional de Ganados de Salamanca). Llegan con unos días de retraso respecto a la sesión.",
-   "fecha": "2026-11-23",
+   "fecha": "2026-11-30",
    "precios": [
     {
      "id": "mercado-ganados-salamanca-vacuno-de-carne-anojos",
      "cat": "Vacuno",
      "producto": "Vacuno de carne Añojos",
      "unidad": "€/kg vivo",
-     "ant": 3.7,
-     "act": 3.72
+     "ant": 3.72,
+     "act": 3.74
     },
     {
      "id": "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados",
      "cat": "Vacuno",
      "producto": "Vacuno de carne Terneros/as cruzados",
      "unidad": "€/kg vivo",
-     "ant": 4.19,
+     "ant": 4.2,
      "act": 4.2
     },
     {
@@ -1549,7 +1553,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-12T06:09+00:00"
+   "ultima_lectura": "2026-12-13T04:54+00:00"
   },
   {
    "id": "mesa-lechazo",
@@ -1559,7 +1563,7 @@
    "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "estado": "activa",
    "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mesa del Lechazo de Castilla y León). Llegan con unos días de retraso respecto a la sesión.",
-   "fecha": "2026-11-13",
+   "fecha": "2026-12-04",
    "precios": [
     {
      "id": "mesa-lechazo-lechazos-igp-10-12-kgs",
@@ -1588,7 +1592,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-12T06:09+00:00"
+   "ultima_lectura": "2026-12-13T04:54+00:00"
   },
   {
    "id": "zamora",
@@ -2160,6 +2164,10 @@
    [
     "2026-11-27",
     1.05
+   ],
+   [
+    "2026-12-04",
+    1.05
    ]
   ],
   "lerma-lechon-tipo-lerma": [
@@ -2216,6 +2224,10 @@
    [
     "2026-11-27",
     231.0
+   ],
+   [
+    "2026-12-04",
+    234.0
    ]
   ],
   "lerma-cebada-dos-carreras": [
@@ -2246,6 +2258,10 @@
    [
     "2026-11-27",
     226.0
+   ],
+   [
+    "2026-12-04",
+    229.0
    ]
   ],
   "salamanca-maiz": [
@@ -4244,6 +4260,10 @@
    [
     "2026-11-27",
     0.3
+   ],
+   [
+    "2026-12-04",
+    0.32
    ]
   ],
   "lerma-terneras-carne-blanca": [
@@ -4261,6 +4281,10 @@
    ],
    [
     "2026-11-27",
+    5.89
+   ],
+   [
+    "2026-12-04",
     5.89
    ]
   ],
@@ -4280,6 +4304,10 @@
    [
     "2026-11-27",
     5.7
+   ],
+   [
+    "2026-12-04",
+    5.7
    ]
   ],
   "lerma-anojos-extra": [
@@ -4297,6 +4325,10 @@
    ],
    [
     "2026-11-27",
+    5.68
+   ],
+   [
+    "2026-12-04",
     5.68
    ]
   ],
@@ -4316,6 +4348,10 @@
    [
     "2026-11-27",
     5.36
+   ],
+   [
+    "2026-12-04",
+    5.36
    ]
   ],
   "lerma-anojos-corriente": [
@@ -4333,6 +4369,10 @@
    ],
    [
     "2026-11-27",
+    5.31
+   ],
+   [
+    "2026-12-04",
     5.31
    ]
   ],
@@ -4352,6 +4392,10 @@
    [
     "2026-11-27",
     3.0
+   ],
+   [
+    "2026-12-04",
+    3.0
    ]
   ],
   "lerma-vacas-primera": [
@@ -4369,6 +4413,10 @@
    ],
    [
     "2026-11-27",
+    2.5
+   ],
+   [
+    "2026-12-04",
     2.5
    ]
   ],
@@ -4388,6 +4436,10 @@
    [
     "2026-11-27",
     2.0
+   ],
+   [
+    "2026-12-04",
+    2.0
    ]
   ],
   "lerma-vacas-industria": [
@@ -4405,6 +4457,10 @@
    ],
    [
     "2026-11-27",
+    1.56
+   ],
+   [
+    "2026-12-04",
     1.56
    ]
   ],
@@ -6006,11 +6062,19 @@
    [
     "2026-11-22",
     1.775
+   ],
+   [
+    "2026-12-06",
+    1.775
    ]
   ],
   "medina-del-campo-caprino-cabrito-lechal": [
    [
     "2026-11-22",
+    9.475
+   ],
+   [
+    "2026-12-06",
     9.475
    ]
   ],
@@ -6018,11 +6082,19 @@
    [
     "2026-11-22",
     7.695
+   ],
+   [
+    "2026-12-06",
+    7.695
    ]
   ],
   "medina-del-campo-corderos-de-19-a-23": [
    [
     "2026-11-22",
+    6.755
+   ],
+   [
+    "2026-12-06",
     6.755
    ]
   ],
@@ -6030,11 +6102,19 @@
    [
     "2026-11-22",
     6.415
+   ],
+   [
+    "2026-12-06",
+    6.415
    ]
   ],
   "medina-del-campo-ganado-sacrificio-extra": [
    [
     "2026-11-22",
+    1.775
+   ],
+   [
+    "2026-12-06",
     1.775
    ]
   ],
@@ -6042,11 +6122,19 @@
    [
     "2026-11-22",
     1.175
+   ],
+   [
+    "2026-12-06",
+    1.175
    ]
   ],
   "medina-del-campo-ganado-sacrificio-primera": [
    [
     "2026-11-22",
+    1.775
+   ],
+   [
+    "2026-12-06",
     1.775
    ]
   ],
@@ -6054,11 +6142,19 @@
    [
     "2026-11-22",
     9.475
+   ],
+   [
+    "2026-12-06",
+    9.475
    ]
   ],
   "medina-del-campo-lechazos-12-1-15-kgs": [
    [
     "2026-11-22",
+    8.695
+   ],
+   [
+    "2026-12-06",
     8.695
    ]
   ],
@@ -6070,6 +6166,10 @@
    [
     "2026-11-23",
     3.72
+   ],
+   [
+    "2026-11-30",
+    3.74
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados": [
@@ -6079,6 +6179,10 @@
    ],
    [
     "2026-11-23",
+    4.2
+   ],
+   [
+    "2026-11-30",
     4.2
    ]
   ],
@@ -6090,6 +6194,10 @@
    [
     "2026-11-23",
     2.77
+   ],
+   [
+    "2026-11-30",
+    2.77
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-carne-vacas": [
@@ -6099,6 +6207,10 @@
    ],
    [
     "2026-11-23",
+    3.17
+   ],
+   [
+    "2026-11-30",
     3.17
    ]
   ],
@@ -6110,6 +6222,10 @@
    [
     "2026-11-23",
     936.0
+   ],
+   [
+    "2026-11-30",
+    936.0
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-vida-machos-cruzados-destetados-para-cebadero-200-kg": [
@@ -6119,6 +6235,10 @@
    ],
    [
     "2026-11-23",
+    982.0
+   ],
+   [
+    "2026-11-30",
     982.0
    ]
   ],
@@ -6130,11 +6250,19 @@
    [
     "2026-11-23",
     798.0
+   ],
+   [
+    "2026-11-30",
+    798.0
    ]
   ],
   "mesa-lechazo-lechazos-igp-10-12-kgs": [
    [
     "2026-11-13",
+    7.5
+   ],
+   [
+    "2026-12-04",
     7.5
    ]
   ],
@@ -6142,11 +6270,19 @@
    [
     "2026-11-13",
     8.15
+   ],
+   [
+    "2026-12-04",
+    8.15
    ]
   ],
   "mesa-lechazo-lechazos-tierra-de-sabor-10-12-kgs": [
    [
     "2026-11-13",
+    7.6
+   ],
+   [
+    "2026-12-04",
     7.6
    ]
   ],
