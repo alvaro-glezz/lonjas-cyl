@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-12",
+ "generado": "2026-12-13",
  "europa": {
   "semana": {
    "ini": "2026-11-30",
@@ -572,14 +572,14 @@
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Burgos",
+      "plaza": "Palencia",
       "cyl": true,
       "precio": 239.0,
       "ant": 237.0,
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Palencia",
+      "plaza": "Burgos",
       "cyl": true,
       "precio": 239.0,
       "ant": 237.0,
