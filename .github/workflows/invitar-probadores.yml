@@ -1,0 +1,29 @@
+name: Invitar probadores del riego
+
+# Crea las claves de la calculadora de riego (como «invita a …» en el bot) y manda al chat privado del dueño un mensaje
+# por persona listo para reenviar. Las claves no salen en el registro de la ejecución.
+# gh workflow run invitar-probadores.yml -f lista='[{"nombre":"Dani","coste":"…","nota":"…"}]'
+
+on:
+  workflow_dispatch:
+    inputs:
+      lista:
+        description: 'JSON: [{"nombre": "…", "coste": "pregunta sobre su coste", "nota": "consejo para su caso"}] (sin teléfonos ni correos)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  invitar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: Crear las claves y mandar los mensajes
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          ADMIN: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          LISTA: ${{ inputs.lista }}
+        run: node scraper/herramientas/invitar_probadores.js
