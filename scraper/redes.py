@@ -656,8 +656,8 @@ def franja_pendiente(ahora: datetime, estado: dict, hoy: date) -> str | None:
     import campana
     hm = (ahora.hour, ahora.minute)
     for franja, desde, hasta, dias in VENTANAS:
-        if campana.activa(hoy) and franja not in campana.FRANJAS and not (franja == "extra" and hay_programado(hoy)):
-            continue                                                     # diciembre: solo post, reel 2D, reel 3D y extras programados
+        if campana.activa(hoy) and franja not in campana.franjas(hoy) and not (franja == "extra" and hay_programado(hoy)):
+            continue                     # diciembre: post, reel 2D y 3D; desde el 15 dic, sesión de la tarde y reel 3D (+ extras)
         if hoy.weekday() in dias and desde <= hm <= hasta and not hecha(estado, franja, hoy):
             return franja
     return None
@@ -718,6 +718,10 @@ def elegir(franja: str, datos: dict, estado: dict, hoy: date) -> dict | None:
             return reels30.item(datos, hoy)
         g = next((r for r in reels30.guiones() if str(r["n"]) == franja.split(":", 1)[1]), None)
         return reels30.item(datos, hoy, n=g["n"], con_voz=franja.startswith("diario-voz:")) if g else None
+    if franja == "tarde":
+        import campana                                # plan de conversión: a las 18:47, solo la sesión nueva
+        if campana.conversion(hoy):
+            return campana.post_sesiones(datos, estado, hoy)
     if dia == 6:
         return None
     if franja in ("hortalizas", "legumbres"):

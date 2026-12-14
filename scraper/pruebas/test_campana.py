@@ -9,27 +9,29 @@ redes = _cargar("redes")
 temas = _cargar("temas")
 posts = _cargar("posts")
 
-DIAS = [date(2026, 12, 3) + timedelta(days=i) for i in range(37)]
-PLAN30 = [date(2026, 12, 10) + timedelta(days=i) for i in range(30)]
+DIAS = [date(2026, 12, 3) + timedelta(days=i) for i in range(12)]          # 3–14 dic: post + reel 2D + reel 3D
+PLAN30 = [date(2026, 12, 10) + timedelta(days=i) for i in range(30)]       # el plan de crecimiento tal como se diseñó
+CONV = [date(2026, 12, 15) + timedelta(days=i) for i in range(25)]         # 15 dic – 8 ene: plan de conversión
 DOS_D = {"portada", "barras", "pizarra", "notas", "consejo", "camino", "dato", "curva", "cierre"}
 TRES_D = {"portada", "barras", "flechas", "curva", "tarjetas", "movil", "mesa", "podio", "marcador", "cierre"}
 
 
 def test_plan_cubre_hasta_el_8_de_enero():
-    assert [campana.plan(d) is not None for d in DIAS] == [True] * 37
+    assert [campana.plan(d) is not None for d in DIAS] == [True] * 12
+    assert all(campana.plan(d) is None and campana.activa(d) for d in CONV)          # desde el 15 dic, ni post ni 2D
     assert campana.plan(date(2027, 1, 9)) is None and not campana.activa(date(2027, 1, 9))
     assert len(campana.PLAN_2D) == len(campana.PLAN_3D) == len(campana.POST_PLAN) == 30
 
 
 def test_cada_video_con_plantilla_distinta():
-    dos = [(campana.plan(d)["estilo_2d"], campana.plan(d)["escena_2d"]) for d in PLAN30]
-    tres = [(campana.plan_3d(d)["ambiente"], campana.plan_3d(d)["espejo"], campana.plan_3d(d)["tipo"]) for d in PLAN30]
+    estilos, ambientes = campana._REPARTO
+    dos = list(zip(estilos, [x[1] for x in campana.PLAN_2D]))
+    tres = [(a, i % 2 == 1, x[1]) for i, (a, x) in enumerate(zip(ambientes, campana.PLAN_3D))]
     assert len(set(dos)) == 30 and len(set(tres)) == 30
-    for d in PLAN30:
-        assert campana.plan(d)["estilo_2d"] != campana.plan_3d(d)["ambiente"], d
-    for a, b, c in zip(PLAN30, PLAN30[1:], PLAN30[2:]):          # ni el estilo ni el ambiente vuelven en 3 días
-        assert len({campana.plan(x)["estilo_2d"] for x in (a, b, c)}) == 3
-        assert len({campana.plan_3d(x)["ambiente"] for x in (a, b, c)}) == 3
+    for i in range(30):
+        assert estilos[i] != ambientes[i]
+    for i in range(28):                                          # ni el estilo ni el ambiente vuelven en 3 días
+        assert len(set(estilos[i:i + 3])) == 3 and len(set(ambientes[i:i + 3])) == 3
     assert set(campana.ESTILOS_2D) | {"navidad"} <= set(_estilos_js()) and set(campana.AMBIENTES_3D) | {"navidad"} <= set(_ambientes_js())
 
 
@@ -70,7 +72,7 @@ def test_nada_se_repite_en_dias_seguidos():
         assert pa["tema_2d"] != pb["tema_2d"] and pa["post_tema"] != pb["post_tema"], (a, b)
         assert campana.ambiente_3d(a)[0] != campana.ambiente_3d(b)[0], (a, b)
         assert campana.ambiente_3d(a)[1] != campana.ambiente_3d(b)[1]
-        if a >= PLAN30[0]:
+        if a >= PLAN30[0] and campana.plan_3d(b):
             assert campana.plan_3d(a)["tema"] != campana.plan_3d(b)["tema"], (a, b)
 
 
@@ -87,7 +89,10 @@ def test_solo_tres_franjas_en_diciembre():
     assert redes.franja_pendiente(datetime(2026, 12, 6, 12, 20), {}, hoy) == "reel"
     assert redes.franja_pendiente(datetime(2026, 12, 7, 17, 50), {}, date(2026, 12, 7)) is None    # ni historia ni tarde
     assert redes.franja_pendiente(datetime(2026, 12, 7, 19, 30), {}, date(2026, 12, 7)) == "diario"
-    assert redes.franja_pendiente(datetime(2027, 1, 7, 17, 50), {}, date(2027, 1, 7)) is None          # hasta el 8 de enero, no
+    hoy = date(2027, 1, 7)                                           # plan de conversión: sesión de la tarde y reel 3D
+    assert redes.franja_pendiente(datetime(2027, 1, 7, 7, 0), {}, hoy) is None
+    assert redes.franja_pendiente(datetime(2027, 1, 7, 12, 20), {}, hoy) is None
+    assert redes.franja_pendiente(datetime(2027, 1, 7, 17, 50), {}, hoy) == "tarde"
     assert redes.franja_pendiente(datetime(2027, 1, 11, 17, 50), {}, date(2027, 1, 11)) == "historia"  # el 11 de enero vuelve todo
 
 
@@ -149,3 +154,65 @@ def test_post_de_sesiones_marca_las_lonjas():
 def test_diapositivas_escapan_el_texto():
     h = posts.diapositiva({"clase": "tarjeta", "titulo": "<b>x</b>", "texto": "a & b"}, "oscuro", "hoy", 1, 2)
     assert "&lt;b&gt;" in h and "a &amp; b" in h
+
+
+# ---------- plan de conversión (15 dic – 8 ene) ----------
+
+def test_conversion_un_reel_al_dia_y_descanso_el_domingo():
+    assert len(campana.PLAN_CONV) == 25 and sorted(campana.PLAN_CONV) == [d.isoformat() for d in CONV]
+    for d in CONV:
+        assert campana.franjas(d) == ("tarde", "diario")
+        if d.weekday() == 6 or d == date(2027, 1, 1):
+            assert campana.descanso(d) and campana.plan_3d(d) is None
+        else:
+            p = campana.plan_3d(d)
+            assert p and p["conversion"] and 10 <= len(p["gancho"]) <= 70, d
+
+
+def test_conversion_plantillas_sin_repetir():
+    reels = [campana.plan_3d(d) for d in CONV if campana.plan_3d(d)]
+    plantillas = [(p["ambiente"], p["espejo"], p["tipo"]) for p in reels]
+    assert len(set(plantillas)) == len(plantillas)
+    for a, b, c in zip(reels, reels[1:], reels[2:]):
+        assert len({a["ambiente"], b["ambiente"], c["ambiente"]}) == 3
+    assert {p["ambiente"] for p in reels} <= set(_ambientes_js())
+
+
+def test_conversion_reel_corto_y_una_sola_llamada():
+    datos = _datos()
+    hoy = date.fromisoformat(max(l["fecha"] for l in datos["lonjas"] if l.get("fecha")))
+    orig = dict(campana.PLAN_CONV)
+    try:
+        for tema, tipo in (("gasoleo-marcador", "marcador"), ("consejo:leer", "tarjetas"), ("historia:comprador", "tarjetas")):
+            campana.PLAN_CONV[hoy.isoformat()] = (tema, tipo, "Gancho de prueba para el reel")
+            campana._REPARTO_CONV[hoy.isoformat()] = ("dorado", False)
+            orig_ini = campana.INICIO_CONV
+            campana.INICIO_CONV = min(hoy, orig_ini)
+            try:
+                r = campana.reel_3d(datos, hoy)
+            finally:
+                campana.INICIO_CONV = orig_ini
+            if not r:
+                continue
+            assert sum(e["dur"] for e in r["spec"]["escenas"]) <= campana.SEGUNDOS_CONV + 0.1, tema
+            assert len(r["spec"]["escenas"]) <= campana.MAX_ESCENAS_CONV + 2
+            assert r["texto"].count(campana.LLAMADA) == 1 and "t.me" not in r["texto"]
+            assert r["texto"].index(campana.LLAMADA) < 200
+    finally:
+        campana.PLAN_CONV.clear(); campana.PLAN_CONV.update(orig)
+
+
+def test_conversion_sesion_solo_si_hay_sesion_nueva():
+    datos = _datos()
+    hoy = date.fromisoformat(max(l["fecha"] for l in datos["lonjas"] if l.get("fecha")))
+    it = campana.post_sesiones(datos, {}, hoy)
+    assert it and it["lonjas"] and it["texto"].count(campana.LLAMADA) == 1 and "t.me" not in it["texto"]
+    assert "sesión nueva" not in it["texto"].split("\n", 1)[0] or not it["slides"][0].get("grande")
+    ya = {"publicado": {l["id"]: l["fecha"] for l in datos["lonjas"] if l.get("fecha")}}
+    assert campana.post_sesiones(datos, ya, hoy) is None                          # sin sesión nueva, no hay carrusel
+    assert "Voz generada" not in it["texto"]
+
+
+def test_conversion_domingo_sin_reel_viejo():
+    reels30 = _cargar("reels30")
+    assert reels30.item(_datos(), date(2026, 12, 20)) is None

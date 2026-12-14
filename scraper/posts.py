@@ -241,7 +241,7 @@ def de_tema(tema: str, datos: dict, hoy: date) -> tuple[list[dict], list[str]] |
     return None
 
 
-def contenido(plan: dict, datos: dict, estado: dict, hoy: date) -> dict | None:
+def contenido(plan: dict, datos: dict, estado: dict, hoy: date, solo_sesiones: bool = False) -> dict | None:
     """El post de hoy: si hay sesiones nuevas, «Hoy en las lonjas»; si no, el tema del plan (y otros de reserva)."""
     import instagram as ig
     pend = [x for x in ig.pendientes(datos, estado, hoy) if x["tipo"] == "sesion"]
@@ -251,6 +251,8 @@ def contenido(plan: dict, datos: dict, estado: dict, hoy: date) -> dict | None:
         slides, lineas = de_sesiones(ls, hoy)
         tema, marcar = "sesiones", {l["id"]: l["fecha"] for l in ls}
         cab = "📊 " + ("Hoy en las lonjas de Castilla y León" if len(ls) > 1 else f"{ls[0].get('nombre')}: sesión nueva")
+    elif solo_sesiones:
+        return None
     else:
         marcar = {}
         for tema in [plan["post_tema"], *plan.get("post_reserva", []), "semana", "consejo:leer"]:
@@ -268,7 +270,7 @@ def contenido(plan: dict, datos: dict, estado: dict, hoy: date) -> dict | None:
     texto = "\n".join([cab, "", *lineas, pie_texto(WEB), "Precios orientativos: confírmalos con tu lonja o comprador.", "",
                        etiquetas("#lonjas", "#agricultura", "#castillayleon")])[:2150]
     return {"tipo": "post", "id": base, "texto": texto, "imagenes": imagenes, "diseno": plan["diseno"], "slides": slides,
-            "fecha_txt": fecha_larga(hoy), **({"lonjas": marcar} if marcar else {})}
+            "fecha_txt": fecha_larga(hoy), "lineas": lineas, **({"lonjas": marcar} if marcar else {})}
 
 
 def render(item: dict, carpeta: Path) -> list[Path]:

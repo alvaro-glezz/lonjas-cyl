@@ -28,6 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 INICIO, FIN = date(2026, 12, 2), date(2027, 1, 8)
 FRANJAS = ("manana", "reel", "diario")
+INICIO_CONV = date(2026, 12, 15)          # plan de conversión (informe del 14 dic): ver al final del archivo
+FRANJAS_CONV = ("tarde", "diario")
 
 # Tema principal del reel 3D de cada día (para que el 2D y el post no lo repitan). n → tema
 TEMA_3D = {11: "cerdo", 12: "consejo:avisos", 13: "maiz", 14: "semana", 15: "consejo:negociar", 16: "gasoleo", 17: "lechazo",
@@ -155,6 +157,8 @@ def estilo_2d(hoy: date) -> str:
 
 def plan_3d(hoy: date) -> dict | None:
     """Reel 3D del plan de crecimiento: tema, escena principal, hook, ambiente y cámara."""
+    if conversion(hoy):
+        return plan_conv(hoy)
     i = _i(hoy)
     if i is None:
         return None
@@ -173,6 +177,11 @@ def activa(hoy: date) -> bool:
     return INICIO <= hoy <= FIN
 
 
+def franjas(hoy: date) -> tuple[str, ...]:
+    """Franjas que publican hoy durante la campaña."""
+    return FRANJAS_CONV if conversion(hoy) else FRANJAS
+
+
 def ambiente_3d(hoy: date) -> tuple[str, bool] | None:
     """(ambiente, cámara en espejo) del reel 3D de hoy, o None fuera de la campaña."""
     if not activa(hoy):
@@ -185,6 +194,8 @@ def ambiente_3d(hoy: date) -> tuple[str, bool] | None:
 
 
 def plan(hoy: date) -> dict | None:
+    if conversion(hoy):                                  # desde el 15 dic: ni post de relleno ni reel 2D
+        return None
     i = _i(hoy)
     if i is not None:
         t2, esc, gancho = PLAN_2D[i]
@@ -333,8 +344,17 @@ def reel_3d(datos: dict, hoy: date) -> dict | None:
     if not c:
         return None
     escenas, lineas, titulo = c
-    portada = {"tipo": "portada", "dur": 3, "titulo": gancho or titulo, "sub": f"Lonjas CyL · {reels30.DIAS[hoy.weekday()].lower()} {corto(hoy.isoformat())}"}
-    cierre = {"tipo": "cierre", "dur": 3.5, "web": WEB.replace("https://", "").rstrip("/")}
+    conv = p3.get("conversion", False)
+    if conv:                                             # plan de conversión: reel corto, la cifra cuanto antes
+        escenas = escenas[:MAX_ESCENAS_CONV]
+    portada = {"tipo": "portada", "dur": 2 if conv else 3, "titulo": gancho or titulo, "sub": f"Lonjas CyL · {reels30.DIAS[hoy.weekday()].lower()} {corto(hoy.isoformat())}"}
+    cierre = {"tipo": "cierre", "dur": 3 if conv else 3.5, "web": WEB.replace("https://", "").rstrip("/")}
+    if conv:                                             # como mucho ~20 s: se acortan las escenas del medio
+        medio = sum(e.get("dur", 0) for e in escenas)
+        sobra = medio - (SEGUNDOS_CONV - portada["dur"] - cierre["dur"])
+        if medio and sobra > 0:
+            f = 1 - sobra / medio
+            escenas = [{**e, "dur": round(e.get("dur", 0) * f, 2)} if e.get("dur") else e for e in escenas]
     spec = {"escenas": [portada, *escenas, cierre], "ambiente": p3["ambiente"], "espejo": p3["espejo"]}
     base = f"{hoy}-diario-{tema.replace(':', '-')}"
     cabeza = [f"🎬 {gancho}", titulo] if gancho and titulo and gancho != titulo else [f"🎬 {gancho or titulo}"]
@@ -342,7 +362,9 @@ def reel_3d(datos: dict, hoy: date) -> dict | None:
     import redes
     texto = "\n".join([*cabeza, "", *lineas, "", "Mándaselo a quien le pueda servir.", "", pie_texto(WEB), redes.aviso_voz(),
                        "Precios orientativos.", "", etiquetas("#reels", "#lonjas", "#agricultura")])[:2150]
-    guion = locucion.guion(escenas, gancho or titulo, ficcion=tema.startswith("historia:"))
+    if conv:
+        texto = texto_conv(cabeza, lineas, "Mándaselo a quien vaya a vender esta semana.")
+    guion = locucion.guion(escenas, gancho or titulo, ficcion=tema.startswith("historia:"), **({"maximo": FRASES_CONV} if conv else {}))
     return {"tipo": "tres", "n": 0, "id": base, "texto": texto, "video": base + ".mp4", "spec": spec, "voz": True, "guion": guion, "tema": tema}
 
 
@@ -355,6 +377,112 @@ def post(datos: dict, estado: dict, hoy: date) -> dict | None:
     if _choca(p["post_tema"], t3) or _choca(p["post_tema"], p["tema_2d"]):
         p = {**p, "post_tema": next(t for t in p["post_reserva"] if not _choca(t, t3) and not _choca(t, p["tema_2d"]))}
     return posts.contenido(p, datos, estado, hoy)
+
+
+# ---------- 15 dic – 8 ene: plan de conversión (informe de Instagram del 14 dic) ----------
+# Qué dijo el informe (14 nov–13 dic): visualizaciones ×3, pero toques al enlace −35 % (de 9,1 a 1,9 por cada 1.000
+# visualizaciones) y casi ningún seguidor nuevo en diciembre con 3–4 piezas al día. Lo que funciona: historia con euros
+# (Julián, 65 seguidores), gasóleo B por provincias, camión de trigo en euros y educativo visual. Lo que no: el post de
+# relleno, el reel 2D diario, las comparativas genéricas y publicar las sesiones a las 23:00.
+# Por eso, desde el 15 dic: UN reel al día a las 21:00 (lunes a sábado; el domingo, descanso) y el carrusel de sesión a
+# las 18:47 SOLO cuando hay sesión nueva. Reels más cortos (portada de 2 s, como mucho 2 escenas, voz de 5 frases) y
+# un solo llamado a la acción: la app («Precios de hoy», en el enlace del perfil). Telegram, solo en historias.
+# fecha: (tema, escena principal, hook de la portada) — None = no se publica reel
+PLAN_CONV = {
+    "2026-12-15": ("gasoleo-marcador", "marcador", "Gasóleo B: ¿en qué provincia te sale más barato?"),
+    "2026-12-16": ("camion", "marcador", "Este camión de trigo vale más en otra lonja"),
+    "2026-12-17": ("historia:comprador", "tarjetas", "Vendió el trigo en cinco minutos. ¿Hizo bien?"),
+    "2026-12-18": ("consejo:leer", "tarjetas", "Sube, baja, repite, s/c: la lonja en 15 segundos"),
+    "2026-12-19": ("tarde:cebada", "curva", "Lo que pierdes vendiendo la cebada en la peor semana"),
+    "2026-12-20": None,
+    "2026-12-21": ("historia:whatsapp", "tarjetas", "Mándaselo al que siempre vende el primero"),
+    "2026-12-22": ("gasoleo-marcador", "marcador", "Gasóleo B antes de Navidad: provincia a provincia"),
+    "2026-12-23": ("camion", "marcador", "Un camión de trigo: ¿cuántos euros de diferencia?"),
+    "2026-12-24": ("historia:navidad", "tarjetas", "¿Cuánto ha costado el lechazo de esta noche?"),
+    "2026-12-25": ("fijo:feliz-navidad", "navidad", "Feliz Navidad"),
+    "2026-12-26": ("tarde:trigo", "curva", "Lo que pierdes vendiendo el trigo en la peor semana"),
+    "2026-12-27": None,
+    "2026-12-28": ("historia:vuelve", "tarjetas", "El comprador vuelve a llamar. Esta vez, con números"),
+    "2026-12-29": ("gasoleo-marcador", "marcador", "Gasóleo B: la provincia más barata para cerrar el año"),
+    "2026-12-30": ("camion", "marcador", "El último camión del año: ¿dónde vale más?"),
+    "2026-12-31": ("fijo:adios", "adios", "Adiós 2026, hola 2027"),
+    "2027-01-01": None,
+    "2027-01-02": ("tarde:maiz", "curva", "Lo que pierdes vendiendo el maíz en la peor semana"),
+    "2027-01-03": None,
+    "2027-01-04": ("historia:2027", "tarjetas", "Propósito para 2027: no vender sin mirar esto"),
+    "2027-01-05": ("gasoleo-marcador", "marcador", "Primer gasóleo B de 2027, provincia a provincia"),
+    "2027-01-06": ("camion", "marcador", "Primer camión de trigo de 2027: ¿dónde vale más?"),
+    "2027-01-07": ("adivina:trigo", "marcador", "Tres segundos: ¿a cuánto se pagó el trigo?"),
+    "2027-01-08": ("consejo:errores", "tarjetas", "El error que más dinero cuesta al vender el grano"),
+}
+MAX_ESCENAS_CONV, FRASES_CONV, SEGUNDOS_CONV = 2, 5, 20
+FIESTAS_CONV = {"2026-12-24": "nieve", "2026-12-25": "navidad", "2026-12-31": "navidad"}
+
+
+def conversion(hoy: date) -> bool:
+    return INICIO_CONV <= hoy <= FIN
+
+
+def descanso(hoy: date) -> bool:
+    """¿Día sin reel en el plan de conversión? (domingos y Año Nuevo)."""
+    return conversion(hoy) and PLAN_CONV.get(hoy.isoformat(), 0) is None
+
+
+def _repartir_conv() -> dict[str, tuple[str, bool]]:
+    """Ambiente y cámara de cada reel: ninguna plantilla (ambiente + cámara + escena) se repite y ningún ambiente sale en
+    dos reels seguidos ni con dos de distancia."""
+    out, usados, recientes = {}, set(), []
+    for k, dia in enumerate(sorted(d for d, v in PLAN_CONV.items() if v)):
+        tipo = PLAN_CONV[dia][1]
+        espejo = k % 2 == 1
+        a = FIESTAS_CONV.get(dia) or next(x for j in range(len(AMBIENTES_3D)) for x in [AMBIENTES_3D[(k + j) % len(AMBIENTES_3D)]]
+                                          if (x, espejo, tipo) not in usados and x not in recientes[-2:])
+        out[dia] = (a, espejo)
+        usados.add((a, espejo, tipo)); recientes.append(a)
+    return out
+
+
+_REPARTO_CONV = _repartir_conv()
+
+
+def plan_conv(hoy: date) -> dict | None:
+    p = PLAN_CONV.get(hoy.isoformat())
+    if not p:
+        return None
+    tema, tipo, gancho = p
+    amb, espejo = _REPARTO_CONV[hoy.isoformat()]
+    return {"tema": tema, "tipo": tipo, "gancho": gancho, "ambiente": amb, "espejo": espejo, "conversion": True}
+
+
+LLAMADA = "👉 Todas las lonjas, comparadas y gratis: enlace del perfil, «Precios de hoy»."
+
+
+def texto_conv(cabeza: list[str], lineas: list[str], extra: str = "", voz: bool = True) -> str:
+    """Pie del plan de conversión: el gancho, UNA llamada a la acción arriba (la app), los datos y pocas etiquetas."""
+    from instagram import etiquetas
+    import redes
+    partes = [*cabeza, "", LLAMADA, "", *lineas, ""]
+    if extra:
+        partes += [extra, ""]
+    partes += [*([redes.aviso_voz()] if voz else []), "Precios orientativos: confírmalos con tu lonja o comprador.", "",
+               etiquetas("#lonjas", "#agricultura", "#castillayleon")]
+    return "\n".join(partes)[:2150]
+
+
+def post_sesiones(datos: dict, estado: dict, hoy: date) -> dict | None:
+    """Carrusel de la tarde (18:47): solo si hay sesión nueva. Abre con el mayor cambio y lleva un solo llamado (la app)."""
+    import posts
+    it = posts.contenido({"post_tema": None, "diseno": DISENOS[hoy.toordinal() % len(DISENOS)]}, datos, estado, hoy, solo_sesiones=True)
+    if not it:
+        return None
+    cab = it["texto"].split("\n", 1)[0]
+    portada = it["slides"][0]
+    if portada.get("grande"):                            # «Paja de cebada en León: +3 €/t» en vez de «sesión nueva»
+        cab = f"📊 {portada['grande_pie'].split(':')[0]}: {portada['grande']}"
+    cuerpo = [x for x in it.get("lineas", [])]
+    while cuerpo and not cuerpo[-1]:
+        cuerpo.pop()
+    return {**it, "texto": texto_conv([cab], cuerpo, "Guárdalo para comparar el próximo día de lonja.", voz=False)}
 
 
 if __name__ == "__main__":

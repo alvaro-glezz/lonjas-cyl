@@ -100,7 +100,7 @@ def _escena(e: dict) -> list[str]:
 _con_gancho = False
 
 
-def guion(escenas: list[dict], gancho: str = "", ficcion: bool = False) -> str:
+def guion(escenas: list[dict], gancho: str = "", ficcion: bool = False, maximo: int = MAX_FRASES) -> str:
     global _con_gancho
     _con_gancho = bool(gancho)
     frases = [_frase(gancho)] if gancho else []
@@ -110,6 +110,6 @@ def guion(escenas: list[dict], gancho: str = "", ficcion: bool = False) -> str:
         for f in _escena(e):
             if f not in frases:
                 frases.append(f)
-    frases = frases[:MAX_FRASES]
+    frases = frases[:maximo]
     frases.append(CIERRE)
     return " ".join(frases)
