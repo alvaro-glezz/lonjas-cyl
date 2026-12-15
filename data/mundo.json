@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-14",
+ "generado": "2026-12-15",
  "europa": {
   "semana": {
    "ini": "2026-11-30",
@@ -856,7 +856,7 @@
       "pais": "Portugal",
       "cod": "PT",
       "precio": 273.0,
-      "dif": -2.0,
+      "dif": null,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
@@ -1232,7 +1232,7 @@
       "pais": "Portugal",
       "cod": "PT",
       "precio": 280.0,
-      "dif": 0.0,
+      "dif": null,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
