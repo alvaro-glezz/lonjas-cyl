@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-15",
+ "generado": "2026-12-16",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,15 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-12-14",
+   "boletin": "BOCYL",
+   "titulo": "DECRETO 28/2026, de 10 de diciembre, por el que se regula el Registro de Explotaciones Agrarias de Castilla y León.",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Decreto",
+   "tema": "Otros asuntos agrarios",
+   "url": "https://bocyl.jcyl.es/html/2026/12/14/html/BOCYL-D-14122026-239-2.do"
+  },
   {
    "fecha": "2026-12-10",
    "boletin": "BOCYL",
