@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "diario",
+ "franja": "tarde",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -199,7 +199,8 @@
    "manana"
   ],
   "2026-12-16": [
-   "diario"
+   "diario",
+   "tarde"
   ]
  },
  "historias": [
@@ -814,7 +815,7 @@
  "publicado": {
   "leon": "2026-12-09",
   "lerma": "2026-11-27",
-  "salamanca": "2026-12-09",
+  "salamanca": "2026-12-14",
   "segovia": "2026-12-10"
  },
  "registro": [
@@ -1552,6 +1553,12 @@
    "fecha": "2026-12-16T20:00",
    "id": "2026-12-16-diario-camion",
    "media": "17995877660861537"
+  },
+  {
+   "facebook": "1368079503066363_122124170913536635",
+   "fecha": "2026-12-16T21:01",
+   "id": "2026-12-16-post-sesiones",
+   "media": "18138021043674064"
   }
  ],
  "token_renovado": "2026-11-07"
