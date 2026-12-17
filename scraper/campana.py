@@ -392,7 +392,7 @@ PLAN_CONV = {
     "2026-12-15": ("gasoleo-marcador", "marcador", "Gasóleo B: ¿en qué provincia te sale más barato?"),
     "2026-12-16": ("camion", "marcador", "Este camión de trigo vale más en otra lonja"),
     "2026-12-17": ("historia:comprador", "tarjetas", "Vendió el trigo en cinco minutos. ¿Hizo bien?"),
-    "2026-12-18": ("consejo:leer", "tarjetas", "Sube, baja, repite, s/c: la lonja en 15 segundos"),
+    "2026-12-18": ("gasoleo-marcador", "marcador", "Gasóleo B esta semana: ¿en qué provincia te sale más barato?"),  # el del 15 no salió (GitHub)
     "2026-12-19": ("tarde:cebada", "curva", "Lo que pierdes vendiendo la cebada en la peor semana"),
     "2026-12-20": None,
     "2026-12-21": ("historia:whatsapp", "tarjetas", "Mándaselo al que siempre vende el primero"),
@@ -407,7 +407,7 @@ PLAN_CONV = {
     "2026-12-30": ("camion", "marcador", "El último camión del año: ¿dónde vale más?"),
     "2026-12-31": ("fijo:adios", "adios", "Adiós 2026, hola 2027"),
     "2027-01-01": None,
-    "2027-01-02": ("tarde:maiz", "curva", "Lo que pierdes vendiendo el maíz en la peor semana"),
+    "2027-01-02": ("consejo:leer", "tarjetas", "Sube, baja, repite, s/c: la lonja en 15 segundos"),
     "2027-01-03": None,
     "2027-01-04": ("historia:2027", "tarjetas", "Propósito para 2027: no vender sin mirar esto"),
     "2027-01-05": ("gasoleo-marcador", "marcador", "Primer gasóleo B de 2027, provincia a provincia"),
