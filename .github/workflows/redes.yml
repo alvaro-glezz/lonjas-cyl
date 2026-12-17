@@ -20,6 +20,8 @@ on:
     - cron: "29 14 * * *"       # 15:29  → recuperación del reel
     - cron: "37 17 * * 1-6"     # 18:37  → reel con historia (L–V)
     - cron: "47 17 * * 1-6"     # 18:47  → publicación de la tarde
+    - cron: "3 18 * * 1-6"      # 19:03  → recuperación de la tarde (GitHub a veces se salta la de las 18:47)
+    - cron: "41 18 * * 1-6"     # 19:41  → recuperación de la tarde
     - cron: "19 19 * * 1-6"     # 20:19  → recuperación de la tarde
     - cron: "11 20 * * 1-6"     # 21:11  → recuperación de la tarde
     - cron: "31 14 * * *"       # 15:31  → reel 3D extra programado (data/programados.json; espera a su hora)
