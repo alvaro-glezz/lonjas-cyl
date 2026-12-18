@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-17T15:39+00:00",
+ "generado": "2026-12-18T17:53+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -405,7 +405,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
    "error": null,
-   "ultima_lectura": "2026-12-17T15:39+00:00",
+   "ultima_lectura": "2026-12-18T17:53+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -964,7 +964,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.lonjadeleon.es/lonja-patata-16-12-2026/",
    "error": null,
-   "ultima_lectura": "2026-12-17T15:39+00:00"
+   "ultima_lectura": "2026-12-18T17:53+00:00"
   },
   {
    "id": "segovia",
@@ -974,7 +974,7 @@
    "fuente": "https://www.fessegovia.es/lonja-agropecuaria-de-segovia",
    "estado": "activa",
    "nota": null,
-   "fecha": "2026-12-10",
+   "fecha": "2026-12-17",
    "precios": [
     {
      "id": "segovia-cebada-62-kg-hl",
@@ -1196,7 +1196,7 @@
      "cat": "Porcino",
      "producto": "Cerda desvieje extra",
      "unidad": "€/kg vivo",
-     "ant": 0.26,
+     "ant": 0.25,
      "act": 0.25,
      "clave": "cerda-extra"
     },
@@ -1205,7 +1205,7 @@
      "cat": "Porcino",
      "producto": "Cerda desvieje primera",
      "unidad": "€/kg vivo",
-     "ant": 0.17,
+     "ant": 0.16,
      "act": 0.16
     },
     {
@@ -1213,8 +1213,8 @@
      "cat": "Porcino",
      "producto": "Lechones 20 kg",
      "unidad": "€/ud",
-     "ant": 40.0,
-     "act": 42.0,
+     "ant": 42.0,
+     "act": 43.0,
      "clave": "lechones"
     },
     {
@@ -1230,15 +1230,15 @@
      "cat": "Porcino",
      "producto": "Cochinillos sin hierro",
      "unidad": "€/ud",
-     "ant": 40.0,
-     "act": 42.0,
+     "ant": 42.0,
+     "act": 43.0,
      "clave": "cochinillo"
     }
    ],
    "comprobado": "2026-11-03T23:45:00+01:00",
-   "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-10.12.2026.pdf",
+   "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-17.12.2026.pdf",
    "error": null,
-   "ultima_lectura": "2026-12-17T15:39+00:00",
+   "ultima_lectura": "2026-12-18T17:53+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1375,7 +1375,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-17T15:39+00:00",
+   "ultima_lectura": "2026-12-18T17:53+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1482,7 +1482,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-17T15:39+00:00"
+   "ultima_lectura": "2026-12-18T17:53+00:00"
   },
   {
    "id": "mercado-ganados-salamanca",
@@ -1553,7 +1553,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-17T15:39+00:00"
+   "ultima_lectura": "2026-12-18T17:53+00:00"
   },
   {
    "id": "mesa-lechazo",
@@ -1592,7 +1592,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-17T15:39+00:00"
+   "ultima_lectura": "2026-12-18T17:53+00:00"
   },
   {
    "id": "zamora",
@@ -2020,6 +2020,10 @@
    [
     "2026-12-10",
     1.067
+   ],
+   [
+    "2026-12-17",
+    1.067
    ]
   ],
   "segovia-cerdo-normal": [
@@ -2070,6 +2074,10 @@
    [
     "2026-12-10",
     1.055
+   ],
+   [
+    "2026-12-17",
+    1.055
    ]
   ],
   "segovia-trigo-pienso-72-kg-hl": [
@@ -2112,6 +2120,10 @@
    [
     "2026-12-10",
     234.0
+   ],
+   [
+    "2026-12-17",
+    234.0
    ]
   ],
   "segovia-cebada-62-kg-hl": [
@@ -2153,6 +2165,10 @@
    ],
    [
     "2026-12-10",
+    229.0
+   ],
+   [
+    "2026-12-17",
     229.0
    ]
   ],
@@ -3774,6 +3790,10 @@
    [
     "2026-12-10",
     203.0
+   ],
+   [
+    "2026-12-17",
+    203.0
    ]
   ],
   "segovia-centeno": [
@@ -3803,6 +3823,10 @@
    ],
    [
     "2026-12-10",
+    213.0
+   ],
+   [
+    "2026-12-17",
     213.0
    ]
   ],
@@ -3848,6 +3872,10 @@
    [
     "2026-12-10",
     220.0
+   ],
+   [
+    "2026-12-17",
+    220.0
    ]
   ],
   "segovia-paja-empacada": [
@@ -3877,6 +3905,10 @@
    ],
    [
     "2026-12-10",
+    68.0
+   ],
+   [
+    "2026-12-17",
     68.0
    ]
   ],
@@ -3908,6 +3940,10 @@
    [
     "2026-12-10",
     165.0
+   ],
+   [
+    "2026-12-17",
+    165.0
    ]
   ],
   "segovia-forraje": [
@@ -3937,6 +3973,10 @@
    ],
    [
     "2026-12-10",
+    140.0
+   ],
+   [
+    "2026-12-17",
     140.0
    ]
   ],
@@ -3968,6 +4008,10 @@
    [
     "2026-12-10",
     1.595
+   ],
+   [
+    "2026-12-17",
+    1.595
    ]
   ],
   "segovia-cerda-desvieje-extra": [
@@ -3997,6 +4041,10 @@
    ],
    [
     "2026-12-10",
+    0.25
+   ],
+   [
+    "2026-12-17",
     0.25
    ]
   ],
@@ -4028,6 +4076,10 @@
    [
     "2026-12-10",
     0.16
+   ],
+   [
+    "2026-12-17",
+    0.16
    ]
   ],
   "segovia-lechones-20-kg": [
@@ -4058,6 +4110,10 @@
    [
     "2026-12-10",
     42.0
+   ],
+   [
+    "2026-12-17",
+    43.0
    ]
   ],
   "segovia-cochinillos-sin-hierro": [
@@ -4088,6 +4144,10 @@
    [
     "2026-12-10",
     42.0
+   ],
+   [
+    "2026-12-17",
+    43.0
    ]
   ],
   "segovia-cordero-extra-igp": [
@@ -4117,6 +4177,10 @@
    ],
    [
     "2026-12-10",
+    10.7
+   ],
+   [
+    "2026-12-17",
     10.7
    ]
   ],
@@ -4148,6 +4212,10 @@
    [
     "2026-12-10",
     10.04
+   ],
+   [
+    "2026-12-17",
+    10.04
    ]
   ],
   "segovia-lechazo-10-12-kg": [
@@ -4177,6 +4245,10 @@
    ],
    [
     "2026-12-10",
+    9.6
+   ],
+   [
+    "2026-12-17",
     9.6
    ]
   ],
@@ -4208,6 +4280,10 @@
    [
     "2026-12-10",
     8.77
+   ],
+   [
+    "2026-12-17",
+    8.77
    ]
   ],
   "segovia-recental-15-1-19-kg": [
@@ -4237,6 +4313,10 @@
    ],
    [
     "2026-12-10",
+    7.82
+   ],
+   [
+    "2026-12-17",
     7.82
    ]
   ],
@@ -4268,6 +4348,10 @@
    [
     "2026-12-10",
     6.88
+   ],
+   [
+    "2026-12-17",
+    6.88
    ]
   ],
   "segovia-pascual-23-1-25-5-kg": [
@@ -4297,6 +4381,10 @@
    ],
    [
     "2026-12-10",
+    6.54
+   ],
+   [
+    "2026-12-17",
     6.54
    ]
   ],
@@ -4328,6 +4416,10 @@
    [
     "2026-12-10",
     6.17
+   ],
+   [
+    "2026-12-17",
+    6.17
    ]
   ],
   "segovia-cordero-28-1-34-kg": [
@@ -4357,6 +4449,10 @@
    ],
    [
     "2026-12-10",
+    5.69
+   ],
+   [
+    "2026-12-17",
     5.69
    ]
   ],
@@ -4388,6 +4484,10 @@
    [
     "2026-12-10",
     1.8
+   ],
+   [
+    "2026-12-17",
+    1.8
    ]
   ],
   "segovia-oveja-desvieje-2a": [
@@ -4417,6 +4517,10 @@
    ],
    [
     "2026-12-10",
+    1.2
+   ],
+   [
+    "2026-12-17",
     1.2
    ]
   ],
