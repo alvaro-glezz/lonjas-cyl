@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-17",
+ "generado": "2026-12-19",
  "europa": {
   "semana": {
    "ini": "2026-12-07",
@@ -375,6 +375,17 @@
       "semana": "2026-12-13"
      },
      {
+      "pais": "Suecia",
+      "cod": "SE",
+      "precio": 233.64,
+      "dif": -3.73,
+      "plazas": 1,
+      "fases": [
+       "FOB, cargado en barco"
+      ],
+      "semana": "2026-12-13"
+     },
+     {
       "pais": "Lituania",
       "cod": "LT",
       "precio": 233.38,
@@ -384,17 +395,6 @@
        "salida de almacén"
       ],
       "semana": "2026-12-13"
-     },
-     {
-      "pais": "Suecia",
-      "cod": "SE",
-      "precio": 232.37,
-      "dif": 1.06,
-      "plazas": 1,
-      "fases": [
-       "FOB, cargado en barco"
-      ],
-      "semana": "2026-11-22"
      },
      {
       "pais": "Alemania",
