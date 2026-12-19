@@ -1,12 +1,12 @@
 {
- "semana": "2026-W50",
- "desde": "2026-12-07",
- "hasta": "2026-12-12",
- "generado": "2026-12-13T01:23",
- "titulo": "Mercado agrario de Castilla y León · semana del 7 al 12 de diciembre",
- "titular": "Cereales: semana de subidas; el trigo se paga mejor en Salamanca",
+ "semana": "2026-W51",
+ "desde": "2026-12-14",
+ "hasta": "2026-12-19",
+ "generado": "2026-12-19T15:06",
+ "titulo": "Mercado agrario de Castilla y León · semana del 14 al 19 de diciembre",
+ "titular": "Cereales: semana de pocos cambios; el trigo se paga mejor en Salamanca",
  "resumen": [
-  "Semana de subidas en los cereales de las lonjas de Castilla y León: de sus cotizaciones, 4 suben y ninguna baja frente a la sesión anterior.",
+  "Semana de pocos cambios en los cereales de las lonjas de Castilla y León: de sus cotizaciones, ninguna sube y ninguna baja frente a la sesión anterior.",
   "El trigo está un 22,2 % por encima de hace un año según el histórico oficial de la Junta.",
   "Sin sesión nueva publicada esta semana: Lerma, Mercado de Medina del Campo, Mercado Regional de Ganados de Salamanca, Mesa del Lechazo de Castilla y León."
  ],
@@ -14,11 +14,11 @@
   {
    "titulo": "Cereales",
    "lineas": [
-    "Trigo: paga más Salamanca (244 €/t); 11 €/t más que León. Frente a la sesión anterior: Salamanca +2, Segovia repite, León repite. Hace un año, 194 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 237 (+22,2 %).",
-    "Cebada: paga más Salamanca (239 €/t); 11 €/t más que León. Frente a la sesión anterior: Salamanca +2, Segovia repite, León repite. Hace un año, 186 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 232 (+24,7 %).",
+    "Trigo: paga más Salamanca (244 €/t); 11 €/t más que León. Frente a la sesión anterior: Salamanca repite, Segovia repite, León repite. Hace un año, 194 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 237 (+22,2 %).",
+    "Cebada: paga más Salamanca (239 €/t); 11 €/t más que León. Frente a la sesión anterior: Salamanca repite, Segovia repite, León repite. Hace un año, 186 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 232 (+24,7 %).",
     "Maíz: paga más León (252 €/t); 8 €/t más que Salamanca. Frente a la sesión anterior: León repite, Salamanca repite. Hace un año, 217 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 248 (+14,3 %).",
-    "Centeno: paga más Salamanca (229 €/t); 27 €/t más que León. Frente a la sesión anterior: Salamanca +2, Segovia repite, León repite. Hace un año, 171 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 215 (+25,5 %).",
-    "Avena: paga más Salamanca (210 €/t); 8 €/t más que León. Frente a la sesión anterior: Salamanca +2, Segovia repite, León repite. Hace un año, 166 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 206 (+24,5 %)."
+    "Centeno: paga más Salamanca (229 €/t); 27 €/t más que León. Frente a la sesión anterior: Salamanca repite, Segovia repite, León repite. Hace un año, 171 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 215 (+25,5 %).",
+    "Avena: paga más Salamanca (210 €/t); 8 €/t más que León. Frente a la sesión anterior: Salamanca repite, Segovia repite, León repite. Hace un año, 166 €/t de media en esas lonjas según el histórico oficial de la Junta; ahora 206 (+24,5 %)."
    ]
   },
   {
@@ -27,7 +27,7 @@
     "Cerdo normal: paga más Segovia (1,055 €/kg vivo); 0,01 €/kg vivo más que Salamanca. Frente a la sesión anterior: Segovia repite, Salamanca repite. Hace un año, 1,04 €/kg vivo de media en esas lonjas según el histórico oficial de la Junta; ahora 1,05 (+1,2 %).",
     "Cerdo selecto: paga más Segovia (1,067 €/kg vivo); 0,012 €/kg vivo más que Salamanca. Frente a la sesión anterior: Segovia repite, Salamanca repite. Hace un año, 1,05 €/kg vivo de media en esas lonjas según el histórico oficial de la Junta; ahora 1,06 (+1,2 %).",
     "Cerdo graso: paga más Salamanca (1,61 €/kg vivo); 0,015 €/kg vivo más que Segovia. Frente a la sesión anterior: Salamanca repite, Segovia repite. Hace un año, 1,56 €/kg vivo de media en esas lonjas según el histórico oficial de la Junta; ahora 1,60 (+2,7 %).",
-    "Lechones: paga más Segovia (42 €/ud); 6 €/ud más que Salamanca. Frente a la sesión anterior: Segovia +2, Salamanca +3."
+    "Lechones: paga más Segovia (43 €/ud); 4 €/ud más que Salamanca. Frente a la sesión anterior: Segovia +1, Salamanca +3."
    ]
   },
   {
@@ -39,12 +39,9 @@
   {
    "titulo": "Lo que más se ha movido",
    "lineas": [
-    "Sube Tostones 4-6 kg en Salamanca: +12,5 % (36 €/ud).",
-    "Sube Tostones 6-8 kg en Salamanca: +12,5 % (36 €/ud).",
-    "Sube Oveja de sacrificio en Salamanca: +12,0 % (1,40 €/kg vivo).",
-    "Baja Cerda desvieje primera en Segovia: −5,9 % (0,16 €/kg vivo).",
-    "Baja Cerda desvieje extra en Segovia: −3,8 % (0,25 €/kg vivo).",
-    "Baja Lechones ibéricos en Salamanca: −1,6 % (6,32 €/kg vivo)."
+    "Sube Tostones 4-6 kg en Salamanca: +13,9 % (41 €/ud).",
+    "Sube Tostones 6-8 kg en Salamanca: +13,9 % (41 €/ud).",
+    "Sube Lechones base 20 kg en Salamanca: +8,3 % (39 €/ud)."
    ]
   },
   {
@@ -60,23 +57,23 @@
    ]
   }
  ],
- "hablado": "Comentario de mercado de Lonjas CyL, semana del 7 al 12 de diciembre. Ha sido una semana de subidas en los cereales. Trigo: paga más Salamanca, con doscientos cuarenta y cuatro euros la tonelada, once euros por tonelada más que León; frente a hace un año, un veintidós coma dos por ciento más. Cebada: paga más Salamanca, con doscientos treinta y nueve euros la tonelada, once euros por tonelada más que León; frente a hace un año, un veinticuatro coma siete por ciento más. Maíz: paga más León, con doscientos cincuenta y dos euros la tonelada, ocho euros por tonelada más que Salamanca; frente a hace un año, un catorce coma tres por ciento más. Centeno: paga más Salamanca, con doscientos veintinueve euros la tonelada, veintisiete euros por tonelada más que León; frente a hace un año, un veinticinco coma cinco por ciento más. La mayor subida, tostones en Salamanca, un doce coma cinco por ciento. La mayor bajada, cerda desvieje primera en Segovia, un cinco coma nueve por ciento. El gasóleo agrícola está a un euro con cincuenta y cuatro céntimos el litro de media en Castilla y León. Tienes todos los precios, el comentario completo y avisos gratis en Lonjas CyL. Hasta la semana que viene.",
+ "hablado": "Comentario de mercado de Lonjas CyL, semana del 14 al 19 de diciembre. Ha sido una semana de pocos cambios en los cereales. Trigo: paga más Salamanca, con doscientos cuarenta y cuatro euros la tonelada, once euros por tonelada más que León; frente a hace un año, un veintidós coma dos por ciento más. Cebada: paga más Salamanca, con doscientos treinta y nueve euros la tonelada, once euros por tonelada más que León; frente a hace un año, un veinticuatro coma siete por ciento más. Maíz: paga más León, con doscientos cincuenta y dos euros la tonelada, ocho euros por tonelada más que Salamanca; frente a hace un año, un catorce coma tres por ciento más. Centeno: paga más Salamanca, con doscientos veintinueve euros la tonelada, veintisiete euros por tonelada más que León; frente a hace un año, un veinticinco coma cinco por ciento más. La mayor subida, tostones en Salamanca, un trece coma nueve por ciento. El gasóleo agrícola está a un euro con cincuenta y cuatro céntimos el litro de media en Castilla y León. Tienes todos los precios, el comentario completo y avisos gratis en Lonjas CyL. Hasta la semana que viene.",
  "redaccion": [
   {
    "t": "",
-   "p": "La semana del 7 al 12 de diciembre ha sido de subidas en los cereales de las lonjas de Castilla y León. De sus cotizaciones, 4 suben y ninguna baja respecto a la sesión anterior, y el trigo sigue un 22,2 % por encima de lo que se pagaba hace un año. Lerma, Mercado de Medina del Campo, Mercado Regional de Ganados de Salamanca y Mesa del Lechazo de Castilla y León no han publicado sesión nueva esta semana."
+   "p": "La semana del 14 al 19 de diciembre ha sido de pocos cambios en los cereales de las lonjas de Castilla y León. De sus cotizaciones, ninguna sube y ninguna baja respecto a la sesión anterior, y el trigo sigue un 22,2 % por encima de lo que se pagaba hace un año. Lerma, Mercado de Medina del Campo, Mercado Regional de Ganados de Salamanca y Mesa del Lechazo de Castilla y León no han publicado sesión nueva esta semana."
   },
   {
    "t": "Cereales y oleaginosas",
-   "p": "El trigo se ha pagado mejor en Salamanca, a 244 €/t, 11 €/t por encima de León. Respecto a la sesión anterior, sube 2 €/t en Salamanca y repite en Segovia y León. Comparado con hace un año, cotiza un 22,2 % más caro (237 €/t de media frente a 194). En la cebada, marca el precio más alto Salamanca, con 239 €/t, 11 €/t por encima de León. Frente a la sesión anterior, sube 2 €/t en Salamanca y repite en Segovia y León. Si se compara con la misma semana del año pasado, cotiza un 24,7 % más caro (232 €/t de media frente a 186). Para el maíz, la mejor cotización ha sido la de León: 252 €/t, 8 €/t por encima de Salamanca. En comparación con la sesión previa, repite en las dos lonjas. Comparado con hace un año, cotiza un 14,3 % más caro (248 €/t de media frente a 217)."
+   "p": "El trigo se ha pagado mejor en Salamanca, a 244 €/t, 11 €/t por encima de León. Respecto a la sesión anterior, repite en las tres lonjas. Comparado con hace un año, cotiza un 22,2 % más caro (237 €/t de media frente a 194). En la cebada, marca el precio más alto Salamanca, con 239 €/t, 11 €/t por encima de León. Frente a la sesión anterior, repite en las tres lonjas. Si se compara con la misma semana del año pasado, cotiza un 24,7 % más caro (232 €/t de media frente a 186). Para el maíz, la mejor cotización ha sido la de León: 252 €/t, 8 €/t por encima de Salamanca. En comparación con la sesión previa, repite en las dos lonjas. Comparado con hace un año, cotiza un 14,3 % más caro (248 €/t de media frente a 217)."
   },
   {
    "t": "",
-   "p": "Por su parte, el centeno se ha pagado mejor en Salamanca, a 229 €/t, 27 €/t por encima de León. Respecto a la sesión anterior, sube 2 €/t en Salamanca y repite en Segovia y León. Si se compara con la misma semana del año pasado, cotiza un 25,5 % más caro (215 €/t de media frente a 171). En la avena, marca el precio más alto Salamanca, con 210 €/t, 8 €/t por encima de León. Frente a la sesión anterior, sube 2 €/t en Salamanca y repite en Segovia y León. Comparado con hace un año, cotiza un 24,5 % más caro (206 €/t de media frente a 166)."
+   "p": "Por su parte, el centeno se ha pagado mejor en Salamanca, a 229 €/t, 27 €/t por encima de León. Respecto a la sesión anterior, repite en las tres lonjas. Si se compara con la misma semana del año pasado, cotiza un 25,5 % más caro (215 €/t de media frente a 171). En la avena, marca el precio más alto Salamanca, con 210 €/t, 8 €/t por encima de León. Frente a la sesión anterior, repite en las tres lonjas. Comparado con hace un año, cotiza un 24,5 % más caro (206 €/t de media frente a 166)."
   },
   {
    "t": "Porcino",
-   "p": "En el cerdo normal, marca el precio más alto Segovia, con 1,055 €/kg vivo, 0,01 €/kg vivo por encima de Salamanca. Frente a la sesión anterior, repite en las dos lonjas. Si se compara con la misma semana del año pasado, cotiza un 1,2 % más caro (1,05 €/kg vivo de media frente a 1,04). Para el cerdo selecto, la mejor cotización ha sido la de Segovia: 1,067 €/kg vivo, 0,012 €/kg vivo por encima de Salamanca. En comparación con la sesión previa, repite en las dos lonjas. Comparado con hace un año, cotiza un 1,2 % más caro (1,06 €/kg vivo de media frente a 1,05). El cerdo graso se ha pagado mejor en Salamanca, a 1,61 €/kg vivo, 0,015 €/kg vivo por encima de Segovia. Respecto a la sesión anterior, repite en las dos lonjas. Si se compara con la misma semana del año pasado, cotiza un 2,7 % más caro (1,60 €/kg vivo de media frente a 1,56). En los lechones, marca el precio más alto Segovia, con 42 €/ud, 6 €/ud por encima de Salamanca. Frente a la sesión anterior, sube 2 €/ud en Segovia y 3 €/ud en Salamanca."
+   "p": "En el cerdo normal, marca el precio más alto Segovia, con 1,055 €/kg vivo, 0,01 €/kg vivo por encima de Salamanca. Frente a la sesión anterior, repite en las dos lonjas. Si se compara con la misma semana del año pasado, cotiza un 1,2 % más caro (1,05 €/kg vivo de media frente a 1,04). Para el cerdo selecto, la mejor cotización ha sido la de Segovia: 1,067 €/kg vivo, 0,012 €/kg vivo por encima de Salamanca. En comparación con la sesión previa, repite en las dos lonjas. Comparado con hace un año, cotiza un 1,2 % más caro (1,06 €/kg vivo de media frente a 1,05). El cerdo graso se ha pagado mejor en Salamanca, a 1,61 €/kg vivo, 0,015 €/kg vivo por encima de Segovia. Respecto a la sesión anterior, repite en las dos lonjas. Si se compara con la misma semana del año pasado, cotiza un 2,7 % más caro (1,60 €/kg vivo de media frente a 1,56). En los lechones, marca el precio más alto Segovia, con 43 €/ud, 4 €/ud por encima de Salamanca. Frente a la sesión anterior, sube 1 €/ud en Segovia y 3 €/ud en Salamanca."
   },
   {
    "t": "Ovino",
@@ -84,7 +81,7 @@
   },
   {
    "t": "Lo que más se ha movido",
-   "p": "Entre los mayores movimientos de la semana destacan las subidas de tostones 4-6 kg en Salamanca (+12,5 %, hasta 36 €/ud), tostones 6-8 kg en Salamanca (+12,5 %, hasta 36 €/ud) y oveja de sacrificio en Salamanca (+12,0 %, hasta 1,40 €/kg vivo). En el lado contrario, las mayores bajadas han sido las de cerda desvieje primera en Segovia (−5,9 %, hasta 0,16 €/kg vivo), cerda desvieje extra en Segovia (−3,8 %, hasta 0,25 €/kg vivo) y lechones ibéricos en Salamanca (−1,6 %, hasta 6,32 €/kg vivo)."
+   "p": "Entre los mayores movimientos de la semana destacan las subidas de tostones 4-6 kg en Salamanca (+13,9 %, hasta 41 €/ud), tostones 6-8 kg en Salamanca (+13,9 %, hasta 41 €/ud) y lechones base 20 kg en Salamanca (+8,3 %, hasta 39 €/ud)."
   },
   {
    "t": "Gasóleo agrícola",
@@ -100,6 +97,6 @@
   "Histórico de precios de la Junta de Castilla y León",
   "Ministerio para la Transición Ecológica y el Reto Demográfico (gasóleo B)"
  ],
- "audio": "audio/informe-2026-W50.mp3",
- "audio_seg": 71
+ "audio": "audio/informe-2026-W51.mp3",
+ "audio_seg": 67
 }
