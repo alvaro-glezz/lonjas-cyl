@@ -57,11 +57,11 @@ async function entrar(clave, recordar) {
   $("acceso-error").textContent = "Comprobando…";
   try {
     await p.comprobar();
-    guardarClave(clave, recordar);
+    if (clave) guardarClave(clave, recordar);
     arrancar(p, false);
   } catch (e) {
     $("acceso").hidden = false;
-    $("acceso-error").textContent = e instanceof ErrorClave ? "Contraseña incorrecta." : /PANEL_CLAVE/.test(e.message) ? e.message : "No hay conexión con la web: " + e.message;
+    $("acceso-error").textContent = e instanceof ErrorClave ? (clave ? "Contraseña incorrecta." : "") : /PANEL_CLAVE/.test(e.message) ? e.message : "No hay conexión con la web: " + e.message;
     if (e instanceof ErrorClave) borrarClave();
   }
 }
@@ -70,9 +70,10 @@ function arrancar(proveedor, simulado) {
   E.proveedor = proveedor; E.simulado = simulado;
   $("acceso").hidden = true; $("app").hidden = false; $("salir").hidden = false; $("as-abrir").hidden = !$("asistente").hidden;
   $("modo-datos").hidden = false;
-  const invitado = !simulado && proveedor.acceso === "invitado";
+  const invitado = !simulado && proveedor.acceso === "invitado", publico = !simulado && proveedor.acceso === "publico";
   $("modo-datos").textContent = simulado ? "Datos simulados" : invitado ? "Invitado · datos reales SIGPAC + IGN" : "Datos reales SIGPAC + IGN";
-  $("enlace-panel").hidden = simulado || invitado;
+  $("enlace-panel").hidden = simulado || invitado || publico;
+  $("salir").hidden = publico;
   $("modo-datos").classList.toggle("t-chip-aviso", simulado);
   iniciarMapa();
 }
@@ -2321,4 +2322,4 @@ function conectar() {
 
 conectar();
 const guardada = leerClave();
-if (guardada) entrar(guardada, false); else $("acceso").hidden = false;
+entrar(guardada || "", false);                 // abierta a todos: sin clave entra como «publico»; si está cerrada, pide la clave

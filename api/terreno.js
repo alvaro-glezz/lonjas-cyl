@@ -84,7 +84,10 @@ let formatoBueno = null;                              // se recuerda mientras la
      viven en el almacén (api/_invitados.js), solo con su huella scrypt.
    - Esta lista fija es la primera que se dio a mano (huella scrypt, no la clave; la clave no está en el repositorio).
    Para cortar TODOS los accesos de invitados sin tocar código: variable TERRENO_SIN_INVITADOS=1 en Vercel (y volver
-   a desplegar). */
+   a desplegar).
+   Desde el 22 dic 2026 la herramienta está ABIERTA a todos (orden del dueño): sin clave se entra como «publico».
+   Para volver a cerrarla sin tocar código: variable TERRENO_CERRADO=1 en Vercel y volver a desplegar. */
+const abierto = () => process.env.TERRENO_CERRADO !== "1";
 const INVITADOS = [
   { nombre: "amigo-1", sal: "639cfd4c05f75e4e22ff9601aa9892ea", huella: "48b90751bccb3c177a4b801ecafea27c696a57848408ebd865060d86b879ce8a" },
 ];
@@ -170,13 +173,13 @@ async function manejador(req, res) {
   res.setHeader("X-Robots-Tag", "noindex");
   if (req.method !== "GET") return res.status(405).json({ error: "solo GET" });
   const dada = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim().slice(0, 200);
-  const quien = await quienEs(dada, module.exports._invitados || INVITADOS);
+  const quien = (await quienEs(dada, module.exports._invitados || INVITADOS)) || (abierto() ? "publico" : null);
   if (!quien) {
     if ((process.env.PANEL_CLAVE || "").length < 12 && !dada) return res.status(503).json({ error: "Falta la variable PANEL_CLAVE en Vercel" });
     await new Promise(r => setTimeout(r, 600));
     return res.status(401).json({ error: "Contraseña incorrecta" });
   }
-  res.setHeader("X-Terreno-Acceso", quien === "dueño" ? "propietario" : "invitado");
+  res.setHeader("X-Terreno-Acceso", quien === "dueño" ? "propietario" : quien);
   const q = req.query || Object.fromEntries(new URL(req.url, "http://x").searchParams);
   try {
     if (q.accion === "recinto") {

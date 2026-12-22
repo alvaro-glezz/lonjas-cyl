@@ -321,6 +321,7 @@ function seccionHerramientas() {
       ${boton("oferta", "¿Me están pagando bien?", "Tu oferta frente a las lonjas")}
       ${boton("termometro", "¿Caro o barato?", "El precio de hoy frente a otros años")}
       ${boton("calculadora", "Calculadora de venta", "Cuánto te pagaría cada lonja")}
+      <a class="herr" href="panel/terreno.html"><b>Simulador de riego</b><small>Tu parcela SIGPAC: cuánta agua, cuándo regar y cuánto cuesta</small></a>
     </div>
   </section>`;
 }

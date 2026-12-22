@@ -110,6 +110,7 @@ function tiff(cols, rows, vals, deflate = false) {
       json(j) { resolve({ s: this._s, j, h: this._h }); return this; }, send(b) { resolve({ s: this._s, b, h: this._h }); return this; } };
     api({ method: metodo, headers: { authorization: "Bearer " + clave }, query }, res);
   });
+  process.env.TERRENO_CERRADO = "1";                                    // modo cerrado (con clave), como antes del 22 dic
   delete process.env.PANEL_CLAVE;
   assert.strictEqual((await llamar({ accion: "recinto" }, "")).s, 503);
   assert.strictEqual((await llamar({ accion: "recinto" })).s, 401);
@@ -219,6 +220,21 @@ function tiff(cols, rows, vals, deflate = false) {
     const r2 = await new Promise(resolve => {
       const res = { _s: 200, setHeader() {}, status(s) { this._s = s; return this; }, json(j) { resolve(this._s); return this; } };
       f({ method: "GET", headers: { authorization: "Bearer " + invitada }, query: {} }, res);
+    });
+    assert.strictEqual(r2, 401, otra);
+  }
+  /* Abierta a todos (desde el 22 dic): sin clave o con una clave vieja se entra como «publico»; el panel sigue cerrado */
+  delete process.env.TERRENO_CERRADO;
+  for (const clave of ["", "abcd-efgh-jkmn-pqrt"]) {
+    const r = await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" }, clave);
+    assert.strictEqual(r.s, 200); assert.strictEqual(r.h["X-Terreno-Acceso"], "publico");
+  }
+  assert.strictEqual((await llamar({ accion: "recinto", lon: "-4.715", lat: "41.655" })).h["X-Terreno-Acceso"], "propietario");
+  for (const otra of ["estudio.js", "estadisticas.js"]) {
+    const f = require(path.join(raiz, otra));
+    const r2 = await new Promise(resolve => {
+      const res = { _s: 200, setHeader() {}, status(s) { this._s = s; return this; }, json(j) { resolve(this._s); return this; } };
+      f({ method: "GET", headers: { authorization: "Bearer " }, query: {} }, res);
     });
     assert.strictEqual(r2, 401, otra);
   }

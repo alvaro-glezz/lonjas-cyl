@@ -438,6 +438,7 @@ button.plazo:hover { border-color: var(--pino); }
 .herr { display: grid; gap: 4px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer;
   background: var(--hoja); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; box-shadow: var(--sombra); }
 .herr:hover { border-color: var(--pino); }
+a.herr { text-decoration: none; }
 .herr > b { font: 700 18px/1.15 var(--cifra); text-transform: uppercase; letter-spacing: .02em; color: var(--pino); }
 .herr small { font-size: 13px; color: var(--tenue); line-height: 1.35; }
 .herr small b { color: var(--tinta); font-size: 15px; }
