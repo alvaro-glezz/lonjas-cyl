@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "diario",
+ "franja": "extra:uso-goteo",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -823,6 +823,64 @@
    "texto": "✏️ Tu comprador ya sabe este dato. ¿Y tú?\nLa llamada del comprador\n\n• El comprador: «Te pago el trigo a lo que marca la lonja de aquí. ¿Cerramos?»\n• El paisano: «Dame cinco minutos.» Y abre la app en el móvil.\n• El paisano: «Otra lonja paga más esta semana. Con ese dato hablamos.»\n• La moraleja: No es vender más tarde. Es vender sabiendo.\n\n• Salamanca: 242 €/t (+5 €/t, 30 nov)\n• Segovia: 234 €/t (+3 €/t, 3 dic)\n• León: 233 €/t (repite, 9 dic)\n• Lerma: 231 €/t (+3 €/t, 27 nov)\n\nHistoria inventada: las personas no existen. Los precios son los reales de las lonjas.\n\nSi conoces a alguien que vaya a vender, mándaselo.\n\n📍 Todos los precios y la comparativa entre lonjas, en el enlace de la bio (lonjas-cyl-khaki.vercel.app).\nAvisos gratis en Telegram: t.me/lonjas_cyl\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\nPrecios orientativos.\n\n#reels #agricultura #campo #lonjas #CastillayLeón #preciosagrarios #ganadería",
    "tipo": "dibujo",
    "video": "2026-12-10-dibujo-historia-comprador.mp4",
+   "voz": true
+  },
+  {
+   "guion": "¿Goteo o pivot? Padre e hijo no se ponen de acuerdo. Una historia inventada; la herramienta, de verdad. La discusión de cada invierno. El hijo quiere goteo. El padre, que el pivot ya funciona. Agua: la que gastas. Dinero: lo que pagas. Trabajo: tus horas. Aspersión, goteo y pivot, con vuestros datos. El simulador de riego, gratis y sin clave, en Lonjas Castilla y León.",
+   "id": "2026-12-22-extra-uso-goteo",
+   "n": 0,
+   "spec": {
+    "ambiente": "trigal",
+    "escenas": [
+     {
+      "dur": 2.5,
+      "sub": "Padre e hijo, en la cocina (historia inventada)",
+      "tipo": "portada",
+      "titulo": "¿Goteo o pivot?"
+     },
+     {
+      "derecha": "Pivot",
+      "dur": 7,
+      "izquierda": "Goteo",
+      "pizarra": "¿Goteo o pivot?",
+      "sub": "El hijo quiere goteo. El padre, que el pivot ya funciona.",
+      "tipo": "mesa",
+      "titulo": "La discusión de cada invierno"
+     },
+     {
+      "dur": 7,
+      "items": [
+       {
+        "etiqueta": "Agua",
+        "texto": "la que gastas"
+       },
+       {
+        "etiqueta": "Dinero",
+        "texto": "lo que pagas"
+       },
+       {
+        "etiqueta": "Trabajo",
+        "texto": "tus horas"
+       }
+      ],
+      "nota": "Aspersión, goteo y pivot, con vuestros datos",
+      "sub": "En vuestra parcela, según lo que más os importe",
+      "tipo": "podio",
+      "titulo": "El simulador los compara"
+     },
+     {
+      "dur": 3.5,
+      "pie": "Herramientas → Simulador de riego",
+      "texto": "Que decidan los números. Pruébalo gratis.",
+      "tipo": "cierre",
+      "web": "lonjas-cyl-khaki.vercel.app"
+     }
+    ],
+    "espejo": true
+   },
+   "texto": "🍽️ ¿Goteo o pivot? Padre e hijo, en la cocina (historia inventada).\n\n👉 Gratis y sin clave: enlace del perfil → Herramientas → «Simulador de riego».\n\nEl simulador de riego compara aspersión, goteo y pivot en tu parcela y los ordena según lo que más te importe: agua, dinero o trabajo.\n\nHistoria inventada: las personas no existen; lo que hace la herramienta, sí.\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-22-extra-uso-goteo.mp4",
    "voz": true
   }
  ],
