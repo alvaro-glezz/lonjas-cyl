@@ -60,7 +60,9 @@ def _escena(e: dict) -> list[str]:
     datos = tipo in ("barras", "podio", "camino", "pizarra", "curva", "flechas", "notas")
     out = [_frase(titulo)] if titulo and not (datos and _con_gancho) and tipo != "curva" else []
     items = e.get("items") or []
-    if tipo in ("consejo", "tarjetas"):
+    if tipo == "mesa" and e.get("sub"):                    # la mesa del bar: el título y lo que se discute
+        out.append(_frase(e["sub"]))
+    if tipo in ("consejo", "tarjetas", "movil"):
         for it in items[:4]:
             quien, dice = it.get("titulo", ""), it.get("texto", "")
             out.append(_frase(f"{quien}: {dice}" if quien and not quien.startswith(("La moraleja", "Tu turno", "Feliz")) else dice))
@@ -88,7 +90,7 @@ def _escena(e: dict) -> list[str]:
         if e.get("texto"):
             out.append(_frase(e["texto"]))
     elif tipo == "marcador":
-        out.append(_frase(f"{e.get('texto', '')} {e.get('unidad', '')}"))
+        out.append(_frase(f"{e.get('texto', '')} {e.get('unidad', '').lower()}"))
         if e.get("nota"):
             out.append(_frase(e["nota"]))
     elif tipo == "curva":
@@ -100,16 +102,17 @@ def _escena(e: dict) -> list[str]:
 _con_gancho = False
 
 
-def guion(escenas: list[dict], gancho: str = "", ficcion: bool = False, maximo: int = MAX_FRASES) -> str:
+def guion(escenas: list[dict], gancho: str = "", ficcion: bool = False, maximo: int = MAX_FRASES,
+          aviso: str = "Una historia inventada, con precios de verdad.", cierre: str = "") -> str:
     global _con_gancho
     _con_gancho = bool(gancho)
     frases = [_frase(gancho)] if gancho else []
     if ficcion:
-        frases.append("Una historia inventada, con precios de verdad.")
+        frases.append(aviso)
     for e in escenas:
         for f in _escena(e):
             if f not in frases:
                 frases.append(f)
     frases = frases[:maximo]
-    frases.append(CIERRE)
+    frases.append(cierre or CIERRE)
     return " ".join(frases)

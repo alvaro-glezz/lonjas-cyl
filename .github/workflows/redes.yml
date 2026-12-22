@@ -24,6 +24,7 @@ on:
     - cron: "41 18 * * 1-6"     # 19:41  → recuperación de la tarde
     - cron: "19 19 * * 1-6"     # 20:19  → recuperación de la tarde
     - cron: "11 20 * * 1-6"     # 21:11  → recuperación de la tarde
+    - cron: "7 13 * * *"        # 14:07  → reel 3D extra de las 14:30 (vídeos de riego; espera a su hora)
     - cron: "31 14 * * *"       # 15:31  → reel 3D extra programado (data/programados.json; espera a su hora)
     - cron: "17 16 * * *"       # 17:17  → recuperación del reel extra
     - cron: "29 19 * * *"       # 20:29  → reel 3D diario (se monta y espera a las 21:00 para publicarse)

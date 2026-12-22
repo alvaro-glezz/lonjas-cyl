@@ -637,7 +637,7 @@ VENTANAS = (("manana", (6, 40), (11, 30), range(0, 7)),             # domingo: s
             ("hortalizas", (10, 30), (15, 0), range(3, 4)),     # jueves: patatas de la Lonja de León
             ("legumbres", (10, 30), (15, 0), range(4, 5)),      # viernes: alubias de la Lonja de León
             ("historia", (17, 30), (21, 30), range(0, 5)),      # lunes a viernes
-            ("extra", (14, 25), (17, 30), range(0, 7)),         # reels extra a una hora concreta (data/programados.json)
+            ("extra", (13, 0), (17, 30), range(0, 7)),          # reels extra a una hora concreta (data/programados.json)
             ("diario", (19, 25), (22, 30), range(0, 7)),        # 21:00 Madrid: los 30 reels 3D (22 nov–21 dic), también domingos
             ("tarde", (17, 40), (21, 30), range(0, 6)))
 

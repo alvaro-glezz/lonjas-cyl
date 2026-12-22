@@ -45,6 +45,46 @@
    "nombre": "video-papel",
    "fecha": "2026-12-13",
    "hora_utc": "16:00"
+  },
+  {
+   "nombre": "uso-abierto",
+   "fecha": "2026-12-23",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "uso-empezar",
+   "fecha": "2026-12-24",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "uso-reyes",
+   "fecha": "2026-12-25",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "uso-goteo",
+   "fecha": "2026-12-26",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "uso-bomba",
+   "fecha": "2026-12-27",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "uso-suelo",
+   "fecha": "2026-12-28",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "uso-cuaderno",
+   "fecha": "2026-12-29",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "uso-repaso",
+   "fecha": "2026-12-30",
+   "hora_utc": "13:30"
   }
  ]
 }

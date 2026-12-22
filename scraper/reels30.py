@@ -516,6 +516,137 @@ def riego(nombre: str) -> tuple[dict, list[str]] | None:
     return spec, lineas
 
 
+# ---------- El simulador de riego, abierto a todos (orden del dueño, 22 dic 2026) ----------
+# Ocho vídeos 3D, uno al día del 23 al 30 dic a las 15:30 (franja «extra»), cada uno con su plantilla: ambiente, cámara
+# y escenas distintas. Unos explican cómo se usa y otros cuentan una historia; las historias son inventadas y lo dicen.
+# Sin cifras inventadas: solo lo que hace la herramienta (panel/terreno.html).
+DONDE_RIEGO = "Herramientas → Simulador de riego"
+LLAMADA_RIEGO = "👉 Gratis y sin clave: enlace del perfil → Herramientas → «Simulador de riego»."
+
+
+def _cierre_uso(texto: str) -> dict:
+    return {"tipo": "cierre", "dur": 3.5, "texto": texto, "web": WEB.replace("https://", "").rstrip("/"), "pie": DONDE_RIEGO}
+
+
+USO_RIEGO = {
+    "uso-abierto": dict(ficcion=False, gancho="El simulador de riego, gratis para todos", spec={"ambiente": "cielo", "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "Ya es de todos", "sub": "El simulador de riego de Lonjas CyL, gratis y sin clave"},
+        {"tipo": "marcador", "dur": 5, "titulo": "Todo tu riego en un sitio", "sub": "Desde el móvil o el ordenador", "texto": "11", "unidad": "APARTADOS",
+         "nota": "Sin registro y sin contraseña."},
+        {"tipo": "tarjetas", "dur": 10, "titulo": "Lo que te dice", "items": [
+            {"titulo": "Tu parcela", "texto": "El recinto del SIGPAC, su relieve en 3D y su suelo."},
+            {"titulo": "Tu agua", "texto": "Cuánta pide tu cultivo, cuándo regar y cuánto cada vez."},
+            {"titulo": "Tu bomba", "texto": "Lo que cuesta bombear, con luz o con gasóleo."},
+            {"titulo": "Tu sistema", "texto": "Pivot, cobertura o goteo: cuál te sale más a cuenta."}]},
+        _cierre_uso("Pruébalo con tu parcela. Gratis y sin clave.")]},
+        lineas=["💧 El simulador de riego de Lonjas CyL ya está abierto a todos: gratis, sin registro y sin clave.", "",
+                "Marcas tu parcela del SIGPAC y te dice cuánta agua pide tu cultivo, cuándo regar, lo que cuesta bombear y qué sistema te sale más a cuenta."]),
+    "uso-empezar": dict(ficcion=False, gancho="Tu parcela, en el mapa en 30 segundos", spec={"ambiente": "invierno", "espejo": True, "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "Cómo se empieza", "sub": "El simulador de riego, paso a paso"},
+        {"tipo": "movil", "dur": 14, "titulo": "Cuatro toques", "sub": DONDE_RIEGO, "items": [
+            {"titulo": "Abre la app", "texto": "En Herramientas, pulsa «Simulador de riego»."},
+            {"titulo": "Busca tu parcela", "texto": "Tócala en el mapa o escribe su referencia del SIGPAC."},
+            {"titulo": "Mírala en 3D", "texto": "El relieve del IGN, las curvas de nivel y por dónde corre el agua."},
+            {"titulo": "Contesta al asistente", "texto": "Cultivo, sistema, de dónde sale el agua y con qué bombeas."}]},
+        _cierre_uso("Pruébalo ahora con tu parcela.")]},
+        lineas=["📱 Cómo se empieza con el simulador de riego:", "", "1. Abre la app y entra en Herramientas → «Simulador de riego».",
+                "2. Toca tu parcela en el mapa o escribe su referencia del SIGPAC.", "3. Mírala en 3D: relieve, curvas de nivel y por dónde corre el agua.",
+                "4. Contesta al asistente: cultivo, sistema de riego, de dónde sale el agua y con qué bombeas."]),
+    "uso-reyes": dict(ficcion=True, gancho="La carta a los Reyes de un regante", spec={"ambiente": "nieve", "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "Querido Melchor…", "sub": "La carta de un regante (historia inventada)"},
+        {"tipo": "tarjetas", "dur": 12, "titulo": "Lo que pide", "items": [
+            {"titulo": "Primero", "texto": "Saber cuánta agua necesita mi maíz, sin regar a ojo."},
+            {"titulo": "Segundo", "texto": "Que la factura de la bomba no me dé un susto en agosto."},
+            {"titulo": "Tercero", "texto": "Saber si el goteo me compensa antes de gastarme el dinero."},
+            {"titulo": "La respuesta", "texto": "Todo eso ya lo hace el simulador de riego. Y es gratis."}]},
+        {"tipo": "flechas", "dur": 6, "titulo": "Lo que cambia", "items": [
+            {"dir": -1, "etiqueta": "Regar a ojo", "texto": "dudas cada semana"},
+            {"dir": 1, "etiqueta": "Agua a medida", "texto": "según tu cultivo y tu suelo"},
+            {"dir": 1, "etiqueta": "Cuentas claras", "texto": "antes de regar"}]},
+        _cierre_uso("No hace falta esperar a Reyes. Pruébalo gratis.")]},
+        lineas=["✉️ La carta a los Reyes de un regante (historia inventada).", "",
+                "Pide saber cuánta agua necesita su maíz, que la factura de la bomba no le asuste en agosto y saber si el goteo le compensa.",
+                "Todo eso ya lo hace el simulador de riego de Lonjas CyL, gratis."]),
+    "uso-goteo": dict(ficcion=True, gancho="¿Goteo o pivot? Padre e hijo no se ponen de acuerdo", spec={"ambiente": "trigal", "espejo": True, "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "¿Goteo o pivot?", "sub": "Padre e hijo, en la cocina (historia inventada)"},
+        {"tipo": "mesa", "dur": 7, "titulo": "La discusión de cada invierno", "sub": "El hijo quiere goteo. El padre, que el pivot ya funciona.",
+         "pizarra": "¿Goteo o pivot?", "izquierda": "Goteo", "derecha": "Pivot"},
+        {"tipo": "podio", "dur": 7, "titulo": "El simulador los compara", "sub": "En vuestra parcela, según lo que más os importe",
+         "items": [{"etiqueta": "Agua", "texto": "la que gastas"}, {"etiqueta": "Dinero", "texto": "lo que pagas"},
+                   {"etiqueta": "Trabajo", "texto": "tus horas"}],
+         "nota": "Aspersión, goteo y pivot, con vuestros datos"},
+        _cierre_uso("Que decidan los números. Pruébalo gratis.")]},
+        lineas=["🍽️ ¿Goteo o pivot? Padre e hijo, en la cocina (historia inventada).", "",
+                "El simulador de riego compara aspersión, goteo y pivot en tu parcela y los ordena según lo que más te importe: agua, dinero o trabajo."]),
+    "uso-bomba": dict(ficcion=False, gancho="¿Cuánto te cuesta cada riego? Así se calcula", spec={"ambiente": "atardecer", "espejo": True, "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "Lo que cuesta regar", "sub": "Bombeo y energía, en el simulador"},
+        {"tipo": "flechas", "dur": 9, "titulo": "Lo que le dices", "sub": "Bombeo y energía", "items": [
+            {"dir": 0, "etiqueta": "El agua", "texto": "a qué profundidad está"},
+            {"dir": 0, "etiqueta": "La bomba", "texto": "luz o gasóleo"},
+            {"dir": 0, "etiqueta": "El precio", "texto": "o la media del gasóleo B de la web"}]},
+        {"tipo": "tarjetas", "dur": 7, "titulo": "Lo que te dice", "items": [
+            {"titulo": "Por riego", "texto": "Las horas de bomba y lo que cuesta cada riego."},
+            {"titulo": "Por campaña", "texto": "Lo que te cuesta regar todo el año, por hectárea."}]},
+        _cierre_uso("Haz la cuenta antes de encender la bomba.")]},
+        lineas=["⛽ ¿Cuánto te cuesta cada riego? Así lo calcula el simulador:", "",
+                "Le dices a qué profundidad está el agua, si bombeas con luz o con gasóleo y el precio (si no lo sabes, usa la media del gasóleo B de Castilla y León de la web).",
+                "Te dice las horas de bomba, lo que cuesta cada riego y lo que te cuesta regar toda la campaña por hectárea."]),
+    "uso-suelo": dict(ficcion=False, gancho="Tu suelo decide cada cuánto regar", spec={"ambiente": "lluvia", "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "Cada cuánto regar", "sub": "Lo decide tu suelo, y el simulador lo tiene en cuenta"},
+        {"tipo": "tarjetas", "dur": 13, "titulo": "Cómo lo calcula", "items": [
+            {"titulo": "Tu suelo", "texto": "Arena, limo y arcilla de tu parcela, de los mapas de suelo."},
+            {"titulo": "El agua que guarda", "texto": "Un suelo arenoso guarda poca; uno arcilloso, mucha."},
+            {"titulo": "El tiempo", "texto": "El calor y la lluvia de tu zona, día a día."},
+            {"titulo": "Tu plan", "texto": "Cuándo regar y cuánto cada vez, sin que se pierda agua."}]},
+        _cierre_uso("Mira qué suelo tiene tu parcela. Gratis.")]},
+        lineas=["🌧️ Tu suelo decide cada cuánto regar.", "",
+                "El simulador mira la textura de tu parcela (arena, limo y arcilla), cuánta agua guarda, y el calor y la lluvia de tu zona.",
+                "Con eso te dice cuándo regar y cuánto cada vez, para que no se pierda agua."]),
+    "uso-cuaderno": dict(ficcion=True, gancho="La libreta del abuelo y el cuaderno de riegos", spec={"ambiente": "amanecer", "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "La libreta del abuelo", "sub": "Una historia inventada"},
+        {"tipo": "tarjetas", "dur": 12, "titulo": "Cuarenta años apuntando", "items": [
+            {"titulo": "El abuelo", "texto": "Apuntaba cada riego en una libreta: el día, las horas y el contador."},
+            {"titulo": "El nieto", "texto": "Lo apunta en el cuaderno de riegos del simulador, desde el móvil."},
+            {"titulo": "La diferencia", "texto": "Ve si ha regado lo que pedía el cultivo y lo que lleva gastado."},
+            {"titulo": "Lo que no cambia", "texto": "Apuntar sigue siendo la mejor costumbre del regante."}]},
+        _cierre_uso("Empieza tu cuaderno de riegos. Gratis.")]},
+        lineas=["📒 La libreta del abuelo (historia inventada).", "",
+                "Cuarenta años apuntando cada riego a mano. Su nieto lo hace en el cuaderno de riegos del simulador, desde el móvil,",
+                "y ve si ha regado lo que pedía el cultivo y lo que lleva gastado."]),
+    "uso-repaso": dict(ficcion=False, gancho="Todo lo que hace el simulador de riego", spec={"ambiente": "niebla", "escenas": [
+        {"tipo": "portada", "dur": 2.5, "titulo": "En 20 segundos", "sub": "Todo lo que hace el simulador de riego"},
+        {"tipo": "movil", "dur": 13, "titulo": "De la parcela a la factura", "sub": DONDE_RIEGO, "items": [
+            {"titulo": "Diseño", "texto": "Marco de aspersores, sectores y tuberías."},
+            {"titulo": "Agua y abonado", "texto": "La calidad del agua, el filtrado y el abonado en el riego."},
+            {"titulo": "Economía", "texto": "Lo que cuesta poner el sistema y regar cada año."},
+            {"titulo": "Proyecto", "texto": "Un resumen para llevar a la cooperativa o al instalador."}]},
+        _cierre_uso("Gratis, sin registro y sin clave.")]},
+        lineas=["🧰 Todo lo que hace el simulador de riego, en 20 segundos:", "",
+                "Diseño (aspersores, sectores y tuberías), calidad del agua y abonado, economía de la instalación y de la campaña,",
+                "y un resumen del proyecto para llevar a la cooperativa o al instalador."]),
+}
+FECHAS_USO = {"2026-12-23": "uso-abierto", "2026-12-24": "uso-empezar", "2026-12-25": "uso-reyes", "2026-12-26": "uso-goteo",
+              "2026-12-27": "uso-bomba", "2026-12-28": "uso-suelo", "2026-12-29": "uso-cuaderno", "2026-12-30": "uso-repaso"}
+
+
+def uso_riego(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
+    """Reel 3D de uso del simulador de riego (con voz; una sola llamada: la herramienta)."""
+    v = USO_RIEGO.get(nombre)
+    if not v:
+        return None
+    import locucion
+    spec = json.loads(json.dumps(v["spec"]))
+    cuerpo = [e for e in spec["escenas"] if e["tipo"] not in ("portada", "cierre")]
+    guion = locucion.guion(cuerpo, v["gancho"], ficcion=v["ficcion"], aviso="Una historia inventada; la herramienta, de verdad.",
+                           cierre="El simulador de riego, gratis y sin clave, en Lonjas Castilla y León.")
+    base = f"{hoy}-extra-{nombre}"
+    t = "\n".join([v["lineas"][0], "", LLAMADA_RIEGO, *v["lineas"][1:], "",
+                   *(["Historia inventada: las personas no existen; lo que hace la herramienta, sí."] if v["ficcion"] else []),
+                   redes.aviso_voz(), "", etiquetas("#regadio", "#riego", "#agricultores", "#castillayleon")])[:2150]
+    return {"tipo": "tres", "n": 0, "id": base, "texto": t, "video": base + ".mp4", "spec": spec, "voz": True, "guion": guion,
+            **({"hora_utc": hora_utc} if hora_utc else {})}
+
+
 MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
 
@@ -583,6 +714,8 @@ def item_extra(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
         return video_riego(nombre, hoy)
     if nombre == "trigo-papel":
         return trigo_papel(hoy)
+    if nombre in USO_RIEGO:
+        return uso_riego(nombre, hoy, hora_utc)
     r = riego(nombre)
     if r:
         spec, lineas = r
