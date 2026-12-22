@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:uso-goteo",
+ "franja": "tarde",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -215,6 +215,9 @@
   ],
   "2026-12-21": [
    "diario"
+  ],
+  "2026-12-22": [
+   "tarde"
   ]
  },
  "historias": [
@@ -887,7 +890,7 @@
  "publicado": {
   "leon": "2026-12-16",
   "lerma": "2026-11-27",
-  "salamanca": "2026-12-14",
+  "salamanca": "2026-12-21",
   "segovia": "2026-12-17"
  },
  "registro": [
@@ -1667,6 +1670,12 @@
    "fecha": "2026-12-21T21:06",
    "id": "2026-12-21-diario-historia-whatsapp",
    "media": "18133129670296827"
+  },
+  {
+   "facebook": "1368079503066363_122125934067536635",
+   "fecha": "2026-12-22T19:16",
+   "id": "2026-12-22-post-sesiones",
+   "media": "17995500627404692"
   }
  ],
  "token_renovado": "2026-11-07"
