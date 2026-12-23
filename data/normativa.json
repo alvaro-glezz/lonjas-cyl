@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-22",
+ "generado": "2026-12-23",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,24 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-12-22",
+   "boletin": "BOCYL",
+   "titulo": "ANUNCIO de la Dirección General de Política Agraria Comunitaria, por el que se da publicidad a la relación de beneficiarios incluidos en la Resolución de 3 de diciembre de 2026, por la que se concede la ayuda asociada para los ganaderos extensivos y semiextensivos de ovino y caprino sin pastos a su disposición y que pastorean superficies de rastrojeras, barbechos y restos hortofrutícolas, regulada",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Anuncio",
+   "tema": "Ayudas y PAC",
+   "url": "https://bocyl.jcyl.es/html/2026/12/22/html/BOCYL-D-22122026-245-20.do"
+  },
+  {
+   "fecha": "2026-12-22",
+   "boletin": "BOCYL",
+   "titulo": "ANUNCIO de la Dirección General de Política Agraria Comunitaria, por el que se da publicidad a la relación de beneficiarios incluidos en la Resolución de 9 de diciembre de 2026, por la que se concede la ayuda del régimen de pago básico, del pago a las prácticas agrícolas beneficiosas para el clima y el medio ambiente, pago verde, del pago de la ayuda del régimen de pequeños agricultores, del pago ",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Anuncio",
+   "tema": "Ayudas y PAC",
+   "url": "https://bocyl.jcyl.es/html/2026/12/22/html/BOCYL-D-22122026-245-23.do"
+  },
   {
    "fecha": "2026-12-21",
    "boletin": "BOE",
@@ -560,15 +578,6 @@
    "rango": "Anuncio",
    "tema": "Ayudas y PAC",
    "url": "https://bocyl.jcyl.es/html/2026/10/02/html/BOCYL-D-02102026-192-14.do"
-  },
-  {
-   "fecha": "2026-09-23",
-   "boletin": "BOCYL",
-   "titulo": "EXTRACTO de la Orden de 21 de septiembre de 2026, de la Consejería de Agricultura, Ganadería, Medio Rural y Política Ambiental, por la que se convocan, para el año 2027, ayudas para las actividades de promoción y comunicación de productos vinícolas en mercados de terceros países.",
-   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
-   "rango": "Extracto",
-   "tema": "Ganadería y sanidad animal",
-   "url": "https://bocyl.jcyl.es/html/2026/09/23/html/BOCYL-D-23092026-185-13.do"
   }
  ]
 }
