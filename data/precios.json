@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23T00:45+00:00",
+ "generado": "2026-12-23T19:18+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -417,7 +417,7 @@
    "fuente": "https://www.lonjadeleon.es/category/cotizaciones/",
    "estado": "activa",
    "nota": null,
-   "fecha": "2026-12-16",
+   "fecha": "2026-12-23",
    "precios": [
     {
      "id": "leon-agria",
@@ -468,390 +468,20 @@
      "act": 330.0
     },
     {
-     "id": "leon-trigo-pienso",
-     "cat": "Cereales",
-     "producto": "Trigo Pienso",
-     "unidad": "€/t",
-     "ant": 233.0,
-     "act": 233.0,
-     "clave": "trigo"
-    },
-    {
-     "id": "leon-cebada",
-     "cat": "Cereales",
-     "producto": "Cebada",
-     "unidad": "€/t",
-     "ant": 228.0,
-     "act": 228.0,
-     "clave": "cebada"
-    },
-    {
-     "id": "leon-triticale",
-     "cat": "Cereales",
-     "producto": "Triticale",
-     "unidad": "€/t",
-     "ant": 223.0,
-     "act": 223.0,
-     "clave": "triticale"
-    },
-    {
-     "id": "leon-centeno",
-     "cat": "Cereales",
-     "producto": "Centeno",
-     "unidad": "€/t",
-     "ant": 202.0,
-     "act": 202.0,
-     "clave": "centeno"
-    },
-    {
-     "id": "leon-avena",
-     "cat": "Cereales",
-     "producto": "Avena",
-     "unidad": "€/t",
-     "ant": 202.0,
-     "act": 202.0,
-     "clave": "avena"
-    },
-    {
-     "id": "leon-maiz",
-     "cat": "Cereales",
-     "producto": "Maíz",
-     "unidad": "€/t",
-     "ant": 252.0,
-     "act": 252.0,
-     "clave": "maiz"
-    },
-    {
-     "id": "leon-canela",
-     "cat": "Alubias",
-     "producto": "Canela",
-     "unidad": "€/kg",
-     "ant": 1.3,
-     "act": 1.3
-    },
-    {
-     "id": "leon-negra",
-     "cat": "Alubias",
-     "producto": "Negra",
-     "unidad": "€/kg",
-     "ant": 2.8,
-     "act": 2.8
-    },
-    {
-     "id": "leon-palmena-redonda",
-     "cat": "Alubias",
-     "producto": "Palmeña Redonda",
-     "unidad": "€/kg",
-     "ant": 2.0,
-     "act": 2.0
-    },
-    {
-     "id": "leon-planchada",
-     "cat": "Alubias",
-     "producto": "Planchada",
-     "unidad": "€/kg",
-     "ant": 1.95,
-     "act": 1.95
-    },
-    {
-     "id": "leon-plancheta",
-     "cat": "Alubias",
-     "producto": "Plancheta",
-     "unidad": "€/kg",
-     "ant": 2.0,
-     "act": 2.0
-    },
-    {
-     "id": "leon-pinta",
-     "cat": "Alubias",
-     "producto": "Pinta",
-     "unidad": "€/kg",
-     "ant": 0.95,
-     "act": 0.95
-    },
-    {
-     "id": "leon-rinon-de-leon",
-     "cat": "Alubias",
-     "producto": "Riñón de León",
-     "unidad": "€/kg",
-     "ant": 1.4,
-     "act": 1.4
-    },
-    {
-     "id": "leon-redonda",
-     "cat": "Alubias",
-     "producto": "Redonda",
-     "unidad": "€/kg",
-     "ant": 1.35,
-     "act": 1.35
-    },
-    {
-     "id": "leon-leche-de-oveja",
-     "cat": "Leche de oveja y de cabra",
-     "producto": "Leche de oveja",
-     "unidad": "€/e.q.",
-     "ant": 0.11419,
-     "act": 0.11719
-    },
-    {
-     "id": "leon-leche-de-cabra",
-     "cat": "Leche de oveja y de cabra",
-     "producto": "Leche de cabra",
-     "unidad": "€/e.q.",
-     "ant": 0.12621,
-     "act": 0.12621
-    },
-    {
-     "id": "leon-leche-de-vaca",
-     "cat": "Leche de vaca",
-     "producto": "Leche de vaca",
-     "unidad": "€/litro",
-     "ant": 0.475,
-     "act": 0.475
-    },
-    {
-     "id": "leon-alfalfa-paquete-rama",
-     "cat": "Forrajes",
-     "producto": "Alfalfa paquete rama",
-     "unidad": "€/t",
-     "ant": 235.0,
-     "act": 235.0,
-     "clave": "alfalfa"
-    },
-    {
-     "id": "leon-alfalfa-paquete-deshidratado",
-     "cat": "Forrajes",
-     "producto": "Alfalfa paquete deshidratado",
-     "unidad": "€/t",
-     "ant": 260.0,
-     "act": 260.0
-    },
-    {
-     "id": "leon-paja-1a-cebada",
-     "cat": "Forrajes",
-     "producto": "Paja 1ª (Cebada)",
-     "unidad": "€/t",
-     "ant": 67.0,
-     "act": 70.0,
-     "clave": "paja"
-    },
-    {
-     "id": "leon-veza-forraje-de-1a",
-     "cat": "Forrajes",
-     "producto": "Veza forraje de 1ª",
-     "unidad": "€/t",
-     "ant": 180.0,
-     "act": 180.0
-    },
-    {
-     "id": "leon-forraje",
-     "cat": "Forrajes",
-     "producto": "Forraje",
-     "unidad": "€/t",
-     "ant": 135.0,
-     "act": 135.0
-    },
-    {
-     "id": "leon-frisones",
-     "cat": "Ganado vida",
-     "producto": "Frisones",
-     "unidad": "€/ud",
-     "ant": 100.0,
-     "act": 100.0
-    },
-    {
-     "id": "leon-pasteros-macho-200-kg",
-     "cat": "Ganado vida",
-     "producto": "Pasteros macho (200 kg)",
-     "unidad": "€/ud",
-     "ant": 1100.0,
-     "act": 1100.0
-    },
-    {
-     "id": "leon-pasteros-hembra-200-kg",
-     "cat": "Ganado vida",
-     "producto": "Pasteros hembra (200 kg)",
-     "unidad": "€/ud",
-     "ant": 1000.0,
-     "act": 1000.0
-    },
-    {
-     "id": "leon-hembras-180-200-kg-u",
-     "cat": "Bovino carne",
-     "producto": "Hembras 180-200 kg U",
-     "unidad": "€/kg canal",
-     "ant": 7.0,
-     "act": 7.0
-    },
-    {
-     "id": "leon-hembras-180-200-kg-r",
-     "cat": "Bovino carne",
-     "producto": "Hembras 180-200 kg R",
-     "unidad": "€/kg canal",
-     "ant": 6.9,
-     "act": 6.9
-    },
-    {
-     "id": "leon-hembras-180-200-kg-o",
-     "cat": "Bovino carne",
-     "producto": "Hembras 180-200 kg O",
-     "unidad": "€/kg canal",
-     "ant": 5.05,
-     "act": 5.1
-    },
-    {
-     "id": "leon-hembras-201-250-kg-u",
-     "cat": "Bovino carne",
-     "producto": "Hembras 201-250 kg U",
-     "unidad": "€/kg canal",
-     "ant": 7.0,
-     "act": 7.0
-    },
-    {
-     "id": "leon-hembras-201-250-kg-r",
-     "cat": "Bovino carne",
-     "producto": "Hembras 201-250 kg R",
-     "unidad": "€/kg canal",
-     "ant": 6.9,
-     "act": 6.9
-    },
-    {
-     "id": "leon-hembras-201-250-kg-o",
-     "cat": "Bovino carne",
-     "producto": "Hembras 201-250 kg O",
-     "unidad": "€/kg canal",
-     "ant": 5.05,
-     "act": 5.1
-    },
-    {
-     "id": "leon-hembras-mas-250-kg-u",
-     "cat": "Bovino carne",
-     "producto": "Hembras más 250 kg U",
-     "unidad": "€/kg canal",
-     "ant": 7.0,
-     "act": 7.0
-    },
-    {
-     "id": "leon-hembras-mas-250-kg-r",
-     "cat": "Bovino carne",
-     "producto": "Hembras más 250 kg R",
-     "unidad": "€/kg canal",
-     "ant": 6.9,
-     "act": 6.9
-    },
-    {
-     "id": "leon-hembras-mas-250-kg-o",
-     "cat": "Bovino carne",
-     "producto": "Hembras más 250 kg O",
-     "unidad": "€/kg canal",
-     "ant": 5.05,
-     "act": 5.1
-    },
-    {
-     "id": "leon-machos-200-250-kg-u",
-     "cat": "Bovino carne",
-     "producto": "Machos 200-250 kg U",
-     "unidad": "€/kg canal",
-     "ant": 6.3,
-     "act": 6.4
-    },
-    {
-     "id": "leon-machos-200-250-kg-r",
-     "cat": "Bovino carne",
-     "producto": "Machos 200-250 kg R",
-     "unidad": "€/kg canal",
-     "ant": 6.2,
-     "act": 6.3
-    },
-    {
-     "id": "leon-machos-200-250-kg-o",
-     "cat": "Bovino carne",
-     "producto": "Machos 200-250 kg O",
-     "unidad": "€/kg canal",
-     "ant": 5.05,
-     "act": 5.1
-    },
-    {
-     "id": "leon-machos-251-300-kg-u",
-     "cat": "Bovino carne",
-     "producto": "Machos 251-300 kg U",
-     "unidad": "€/kg canal",
-     "ant": 6.3,
-     "act": 6.4
-    },
-    {
-     "id": "leon-machos-251-300-kg-r",
-     "cat": "Bovino carne",
-     "producto": "Machos 251-300 kg R",
-     "unidad": "€/kg canal",
-     "ant": 6.2,
-     "act": 6.3
-    },
-    {
-     "id": "leon-machos-251-300-kg-o",
-     "cat": "Bovino carne",
-     "producto": "Machos 251-300 kg O",
-     "unidad": "€/kg canal",
-     "ant": 5.05,
-     "act": 5.1
-    },
-    {
-     "id": "leon-machos-mas-de-300-kg-u",
-     "cat": "Bovino carne",
-     "producto": "Machos más de 300 kg U",
-     "unidad": "€/kg canal",
-     "ant": 6.3,
-     "act": 6.4
-    },
-    {
-     "id": "leon-machos-mas-de-300-kg-r",
-     "cat": "Bovino carne",
-     "producto": "Machos más de 300 kg R",
-     "unidad": "€/kg canal",
-     "ant": 6.2,
-     "act": 6.3
-    },
-    {
-     "id": "leon-machos-mas-de-300-kg-o",
-     "cat": "Bovino carne",
-     "producto": "Machos más de 300 kg O",
-     "unidad": "€/kg canal",
-     "ant": 5.05,
-     "act": 5.1
-    },
-    {
-     "id": "leon-fabrica-y-segunda",
-     "cat": "Vacas sacrificio",
-     "producto": "Fábrica y Segunda",
-     "unidad": "€/kg canal",
-     "ant": 4.1,
-     "act": 4.1,
-     "rango": "3,60–4,60"
-    },
-    {
-     "id": "leon-primera-y-extra-engrasada",
-     "cat": "Vacas sacrificio",
-     "producto": "Primera y Extra (Engrasada)",
-     "unidad": "€/kg canal",
-     "ant": 5.35,
-     "act": 5.35,
-     "rango": "4,60–6,10"
-    },
-    {
      "id": "leon-lechazos-hasta-12-kg",
      "cat": "Ovino",
      "producto": "Lechazos hasta 12 kg",
      "unidad": "€/kg vivo",
-     "ant": 8.2,
-     "act": 8.4
+     "ant": 8.4,
+     "act": 8.8
     },
     {
      "id": "leon-cabritos-hasta-11-kg",
      "cat": "Ovino",
      "producto": "Cabritos hasta 11 kg",
      "unidad": "€/kg vivo",
-     "ant": 8.2,
-     "act": 8.4
+     "ant": 8.4,
+     "act": 8.8
     },
     {
      "id": "leon-corderos-12-1-15-kg",
@@ -936,6 +566,388 @@
      "rango": "0,50–1,20"
     },
     {
+     "id": "leon-leche-de-oveja",
+     "cat": "Leche de oveja y de cabra",
+     "producto": "Leche de oveja",
+     "unidad": "€/e.q.",
+     "ant": 0.11719,
+     "act": 0.11719
+    },
+    {
+     "id": "leon-leche-de-cabra",
+     "cat": "Leche de oveja y de cabra",
+     "producto": "Leche de cabra",
+     "unidad": "€/e.q.",
+     "ant": 0.12621,
+     "act": 0.12621
+    },
+    {
+     "id": "leon-hasta-15-000-litros-mes",
+     "cat": "Leche de vaca",
+     "producto": "Hasta 15.000 Litros/Mes",
+     "unidad": "€/litro",
+     "ant": 0.475,
+     "act": 0.475
+    },
+    {
+     "id": "leon-alfalfa-paquete-rama",
+     "cat": "Forrajes",
+     "producto": "Alfalfa paquete rama",
+     "unidad": "€/t",
+     "ant": 235.0,
+     "act": 235.0,
+     "clave": "alfalfa"
+    },
+    {
+     "id": "leon-alfalfa-paquete-deshidratado",
+     "cat": "Forrajes",
+     "producto": "Alfalfa paquete deshidratado",
+     "unidad": "€/t",
+     "ant": 260.0,
+     "act": 260.0
+    },
+    {
+     "id": "leon-paja-1a-cebada",
+     "cat": "Forrajes",
+     "producto": "Paja 1ª (Cebada)",
+     "unidad": "€/t",
+     "ant": 70.0,
+     "act": 70.0,
+     "clave": "paja"
+    },
+    {
+     "id": "leon-veza-forraje-de-1a",
+     "cat": "Forrajes",
+     "producto": "Veza forraje de 1ª",
+     "unidad": "€/t",
+     "ant": 180.0,
+     "act": 180.0
+    },
+    {
+     "id": "leon-forraje",
+     "cat": "Forrajes",
+     "producto": "Forraje",
+     "unidad": "€/t",
+     "ant": 135.0,
+     "act": 135.0
+    },
+    {
+     "id": "leon-trigo-pienso",
+     "cat": "Cereales",
+     "producto": "Trigo Pienso",
+     "unidad": "€/t",
+     "ant": 233.0,
+     "act": 233.0,
+     "clave": "trigo"
+    },
+    {
+     "id": "leon-cebada",
+     "cat": "Cereales",
+     "producto": "Cebada",
+     "unidad": "€/t",
+     "ant": 228.0,
+     "act": 228.0,
+     "clave": "cebada"
+    },
+    {
+     "id": "leon-triticale",
+     "cat": "Cereales",
+     "producto": "Triticale",
+     "unidad": "€/t",
+     "ant": 223.0,
+     "act": 223.0,
+     "clave": "triticale"
+    },
+    {
+     "id": "leon-centeno",
+     "cat": "Cereales",
+     "producto": "Centeno",
+     "unidad": "€/t",
+     "ant": 202.0,
+     "act": 202.0,
+     "clave": "centeno"
+    },
+    {
+     "id": "leon-avena",
+     "cat": "Cereales",
+     "producto": "Avena",
+     "unidad": "€/t",
+     "ant": 202.0,
+     "act": 202.0,
+     "clave": "avena"
+    },
+    {
+     "id": "leon-maiz",
+     "cat": "Cereales",
+     "producto": "Maíz",
+     "unidad": "€/t",
+     "ant": 252.0,
+     "act": 252.0,
+     "clave": "maiz"
+    },
+    {
+     "id": "leon-frisones",
+     "cat": "Ganado vida",
+     "producto": "Frisones",
+     "unidad": "€/ud",
+     "ant": 100.0,
+     "act": 90.0
+    },
+    {
+     "id": "leon-pasteros-macho-200-kg",
+     "cat": "Ganado vida",
+     "producto": "Pasteros macho (200 kg)",
+     "unidad": "€/ud",
+     "ant": 1100.0,
+     "act": 1100.0
+    },
+    {
+     "id": "leon-pasteros-hembra-200-kg",
+     "cat": "Ganado vida",
+     "producto": "Pasteros hembra (200 kg)",
+     "unidad": "€/ud",
+     "ant": 1000.0,
+     "act": 1000.0
+    },
+    {
+     "id": "leon-hembras-180-200-kg-u",
+     "cat": "Bovino carne",
+     "producto": "Hembras 180-200 kg U",
+     "unidad": "€/kg canal",
+     "ant": 7.0,
+     "act": 7.0
+    },
+    {
+     "id": "leon-hembras-180-200-kg-r",
+     "cat": "Bovino carne",
+     "producto": "Hembras 180-200 kg R",
+     "unidad": "€/kg canal",
+     "ant": 6.9,
+     "act": 6.9
+    },
+    {
+     "id": "leon-hembras-180-200-kg-o",
+     "cat": "Bovino carne",
+     "producto": "Hembras 180-200 kg O",
+     "unidad": "€/kg canal",
+     "ant": 5.1,
+     "act": 5.15
+    },
+    {
+     "id": "leon-hembras-201-250-kg-u",
+     "cat": "Bovino carne",
+     "producto": "Hembras 201-250 kg U",
+     "unidad": "€/kg canal",
+     "ant": 7.0,
+     "act": 7.0
+    },
+    {
+     "id": "leon-hembras-201-250-kg-r",
+     "cat": "Bovino carne",
+     "producto": "Hembras 201-250 kg R",
+     "unidad": "€/kg canal",
+     "ant": 6.9,
+     "act": 6.9
+    },
+    {
+     "id": "leon-hembras-201-250-kg-o",
+     "cat": "Bovino carne",
+     "producto": "Hembras 201-250 kg O",
+     "unidad": "€/kg canal",
+     "ant": 5.1,
+     "act": 5.15
+    },
+    {
+     "id": "leon-hembras-mas-250-kg-u",
+     "cat": "Bovino carne",
+     "producto": "Hembras más 250 kg U",
+     "unidad": "€/kg canal",
+     "ant": 7.0,
+     "act": 7.0
+    },
+    {
+     "id": "leon-hembras-mas-250-kg-r",
+     "cat": "Bovino carne",
+     "producto": "Hembras más 250 kg R",
+     "unidad": "€/kg canal",
+     "ant": 6.9,
+     "act": 6.9
+    },
+    {
+     "id": "leon-hembras-mas-250-kg-o",
+     "cat": "Bovino carne",
+     "producto": "Hembras más 250 kg O",
+     "unidad": "€/kg canal",
+     "ant": 5.1,
+     "act": 5.15
+    },
+    {
+     "id": "leon-machos-200-250-kg-u",
+     "cat": "Bovino carne",
+     "producto": "Machos 200-250 kg U",
+     "unidad": "€/kg canal",
+     "ant": 6.4,
+     "act": 6.5
+    },
+    {
+     "id": "leon-machos-200-250-kg-r",
+     "cat": "Bovino carne",
+     "producto": "Machos 200-250 kg R",
+     "unidad": "€/kg canal",
+     "ant": 6.3,
+     "act": 6.4
+    },
+    {
+     "id": "leon-machos-200-250-kg-o",
+     "cat": "Bovino carne",
+     "producto": "Machos 200-250 kg O",
+     "unidad": "€/kg canal",
+     "ant": 5.1,
+     "act": 5.15
+    },
+    {
+     "id": "leon-machos-251-300-kg-u",
+     "cat": "Bovino carne",
+     "producto": "Machos 251-300 kg U",
+     "unidad": "€/kg canal",
+     "ant": 6.4,
+     "act": 6.5
+    },
+    {
+     "id": "leon-machos-251-300-kg-r",
+     "cat": "Bovino carne",
+     "producto": "Machos 251-300 kg R",
+     "unidad": "€/kg canal",
+     "ant": 6.3,
+     "act": 6.4
+    },
+    {
+     "id": "leon-machos-251-300-kg-o",
+     "cat": "Bovino carne",
+     "producto": "Machos 251-300 kg O",
+     "unidad": "€/kg canal",
+     "ant": 5.1,
+     "act": 5.15
+    },
+    {
+     "id": "leon-machos-mas-de-300-kg-u",
+     "cat": "Bovino carne",
+     "producto": "Machos más de 300 kg U",
+     "unidad": "€/kg canal",
+     "ant": 6.4,
+     "act": 6.5
+    },
+    {
+     "id": "leon-machos-mas-de-300-kg-r",
+     "cat": "Bovino carne",
+     "producto": "Machos más de 300 kg R",
+     "unidad": "€/kg canal",
+     "ant": 6.3,
+     "act": 6.4
+    },
+    {
+     "id": "leon-machos-mas-de-300-kg-o",
+     "cat": "Bovino carne",
+     "producto": "Machos más de 300 kg O",
+     "unidad": "€/kg canal",
+     "ant": 5.1,
+     "act": 5.15
+    },
+    {
+     "id": "leon-fabrica-y-segunda",
+     "cat": "Vacas sacrificio",
+     "producto": "Fábrica y Segunda",
+     "unidad": "€/kg canal",
+     "ant": 4.1,
+     "act": 4.1,
+     "rango": "3,60–4,60"
+    },
+    {
+     "id": "leon-primera-y-extra-engrasada",
+     "cat": "Vacas sacrificio",
+     "producto": "Primera y Extra (Engrasada)",
+     "unidad": "€/kg canal",
+     "ant": 5.35,
+     "act": 5.35,
+     "rango": "4,60–6,10"
+    },
+    {
+     "id": "leon-canela",
+     "cat": "Alubias",
+     "producto": "Canela",
+     "unidad": "€/kg",
+     "ant": 1.3,
+     "act": 1.3
+    },
+    {
+     "id": "leon-negra",
+     "cat": "Alubias",
+     "producto": "Negra",
+     "unidad": "€/kg",
+     "ant": 2.8,
+     "act": 2.8
+    },
+    {
+     "id": "leon-palmena-redonda",
+     "cat": "Alubias",
+     "producto": "Palmeña Redonda",
+     "unidad": "€/kg",
+     "ant": 2.0,
+     "act": 2.0
+    },
+    {
+     "id": "leon-planchada",
+     "cat": "Alubias",
+     "producto": "Planchada",
+     "unidad": "€/kg",
+     "ant": 1.95,
+     "act": 1.95
+    },
+    {
+     "id": "leon-plancheta",
+     "cat": "Alubias",
+     "producto": "Plancheta",
+     "unidad": "€/kg",
+     "ant": 2.0,
+     "act": 2.0
+    },
+    {
+     "id": "leon-pinta",
+     "cat": "Alubias",
+     "producto": "Pinta",
+     "unidad": "€/kg",
+     "ant": 0.95,
+     "act": 0.95
+    },
+    {
+     "id": "leon-rinon-de-leon",
+     "cat": "Alubias",
+     "producto": "Riñón de León",
+     "unidad": "€/kg",
+     "ant": 1.4,
+     "act": 1.4
+    },
+    {
+     "id": "leon-redonda",
+     "cat": "Alubias",
+     "producto": "Redonda",
+     "unidad": "€/kg",
+     "ant": 1.35,
+     "act": 1.35
+    },
+    {
+     "id": "leon-leche-de-vaca",
+     "cat": "Leche de vaca",
+     "producto": "Leche de vaca",
+     "unidad": "€/litro",
+     "ant": null,
+     "act": null,
+     "ult": [
+      "2026-12-16",
+      0.475
+     ]
+    },
+    {
      "id": "leon-girasol",
      "cat": "Girasol",
      "producto": "Girasol",
@@ -962,7 +974,7 @@
     }
    ],
    "comprobado": "2026-11-03T23:45:00+01:00",
-   "origen": "https://www.lonjadeleon.es/lonja-patata-16-12-2026/",
+   "origen": "https://www.lonjadeleon.es/lonja-patata-23-12-2026/",
    "error": null,
    "ultima_lectura": "2026-12-23T00:45+00:00"
   },
@@ -1690,6 +1702,10 @@
    [
     "2026-12-16",
     233.0
+   ],
+   [
+    "2026-12-23",
+    233.0
    ]
   ],
   "leon-cebada": [
@@ -1759,6 +1775,10 @@
    ],
    [
     "2026-12-16",
+    228.0
+   ],
+   [
+    "2026-12-23",
     228.0
    ]
   ],
@@ -1830,6 +1850,10 @@
    [
     "2026-12-16",
     202.0
+   ],
+   [
+    "2026-12-23",
+    202.0
    ]
   ],
   "leon-centeno": [
@@ -1900,6 +1924,10 @@
    [
     "2026-12-16",
     202.0
+   ],
+   [
+    "2026-12-23",
+    202.0
    ]
   ],
   "leon-triticale": [
@@ -1969,6 +1997,10 @@
    ],
    [
     "2026-12-16",
+    223.0
+   ],
+   [
+    "2026-12-23",
     223.0
    ]
   ],
@@ -3428,6 +3460,10 @@
    [
     "2026-12-16",
     235.0
+   ],
+   [
+    "2026-12-23",
+    235.0
    ]
   ],
   "leon-alfalfa-deshidratada": [
@@ -3468,6 +3504,10 @@
    [
     "2026-12-16",
     70.0
+   ],
+   [
+    "2026-12-23",
+    70.0
    ]
   ],
   "leon-veza-forraje-1a": [
@@ -3507,6 +3547,10 @@
    ],
    [
     "2026-12-16",
+    135.0
+   ],
+   [
+    "2026-12-23",
     135.0
    ]
   ],
@@ -3660,6 +3704,10 @@
    [
     "2026-12-16",
     0.11719
+   ],
+   [
+    "2026-12-23",
+    0.11719
    ]
   ],
   "leon-leche-de-cabra": [
@@ -3693,6 +3741,10 @@
    ],
    [
     "2026-12-16",
+    0.12621
+   ],
+   [
+    "2026-12-23",
     0.12621
    ]
   ],
@@ -3788,6 +3840,10 @@
    [
     "2026-12-16",
     100.0
+   ],
+   [
+    "2026-12-23",
+    90.0
    ]
   ],
   "leon-pasteros-macho-200-kg": [
@@ -3822,6 +3878,10 @@
    [
     "2026-12-16",
     1100.0
+   ],
+   [
+    "2026-12-23",
+    1100.0
    ]
   ],
   "leon-pasteros-hembra-200-kg": [
@@ -3855,6 +3915,10 @@
    ],
    [
     "2026-12-16",
+    1000.0
+   ],
+   [
+    "2026-12-23",
     1000.0
    ]
   ],
@@ -4944,6 +5008,10 @@
    [
     "2026-12-16",
     350.0
+   ],
+   [
+    "2026-12-23",
+    350.0
    ]
   ],
   "leon-jaerla": [
@@ -4973,6 +5041,10 @@
    ],
    [
     "2026-12-16",
+    320.0
+   ],
+   [
+    "2026-12-23",
     320.0
    ]
   ],
@@ -5004,6 +5076,10 @@
    [
     "2026-12-16",
     390.0
+   ],
+   [
+    "2026-12-23",
+    390.0
    ]
   ],
   "leon-red-pontiac": [
@@ -5033,6 +5109,10 @@
    ],
    [
     "2026-12-16",
+    340.0
+   ],
+   [
+    "2026-12-23",
     340.0
    ]
   ],
@@ -5064,6 +5144,10 @@
    [
     "2026-12-16",
     330.0
+   ],
+   [
+    "2026-12-23",
+    330.0
    ]
   ],
   "leon-yona": [
@@ -5093,6 +5177,10 @@
    ],
    [
     "2026-12-16",
+    330.0
+   ],
+   [
+    "2026-12-23",
     330.0
    ]
   ],
@@ -5124,6 +5212,10 @@
    [
     "2026-12-16",
     1.3
+   ],
+   [
+    "2026-12-23",
+    1.3
    ]
   ],
   "leon-negra": [
@@ -5153,6 +5245,10 @@
    ],
    [
     "2026-12-16",
+    2.8
+   ],
+   [
+    "2026-12-23",
     2.8
    ]
   ],
@@ -5184,6 +5280,10 @@
    [
     "2026-12-16",
     2.0
+   ],
+   [
+    "2026-12-23",
+    2.0
    ]
   ],
   "leon-planchada": [
@@ -5213,6 +5313,10 @@
    ],
    [
     "2026-12-16",
+    1.95
+   ],
+   [
+    "2026-12-23",
     1.95
    ]
   ],
@@ -5244,6 +5348,10 @@
    [
     "2026-12-16",
     2.0
+   ],
+   [
+    "2026-12-23",
+    2.0
    ]
   ],
   "leon-pinta": [
@@ -5273,6 +5381,10 @@
    ],
    [
     "2026-12-16",
+    0.95
+   ],
+   [
+    "2026-12-23",
     0.95
    ]
   ],
@@ -5304,6 +5416,10 @@
    [
     "2026-12-16",
     1.4
+   ],
+   [
+    "2026-12-23",
+    1.4
    ]
   ],
   "leon-redonda": [
@@ -5333,6 +5449,10 @@
    ],
    [
     "2026-12-16",
+    1.35
+   ],
+   [
+    "2026-12-23",
     1.35
    ]
   ],
@@ -5792,6 +5912,10 @@
    [
     "2026-12-16",
     260.0
+   ],
+   [
+    "2026-12-23",
+    260.0
    ]
   ],
   "leon-veza-forraje-de-1a": [
@@ -5821,6 +5945,10 @@
    ],
    [
     "2026-12-16",
+    180.0
+   ],
+   [
+    "2026-12-23",
     180.0
    ]
   ],
@@ -5852,6 +5980,10 @@
    [
     "2026-12-16",
     7.0
+   ],
+   [
+    "2026-12-23",
+    7.0
    ]
   ],
   "leon-hembras-180-200-kg-r": [
@@ -5881,6 +6013,10 @@
    ],
    [
     "2026-12-16",
+    6.9
+   ],
+   [
+    "2026-12-23",
     6.9
    ]
   ],
@@ -5912,6 +6048,10 @@
    [
     "2026-12-16",
     5.1
+   ],
+   [
+    "2026-12-23",
+    5.15
    ]
   ],
   "leon-hembras-201-250-kg-u": [
@@ -5941,6 +6081,10 @@
    ],
    [
     "2026-12-16",
+    7.0
+   ],
+   [
+    "2026-12-23",
     7.0
    ]
   ],
@@ -5972,6 +6116,10 @@
    [
     "2026-12-16",
     6.9
+   ],
+   [
+    "2026-12-23",
+    6.9
    ]
   ],
   "leon-hembras-201-250-kg-o": [
@@ -6002,6 +6150,10 @@
    [
     "2026-12-16",
     5.1
+   ],
+   [
+    "2026-12-23",
+    5.15
    ]
   ],
   "leon-hembras-mas-250-kg-u": [
@@ -6031,6 +6183,10 @@
    ],
    [
     "2026-12-16",
+    7.0
+   ],
+   [
+    "2026-12-23",
     7.0
    ]
   ],
@@ -6062,6 +6218,10 @@
    [
     "2026-12-16",
     6.9
+   ],
+   [
+    "2026-12-23",
+    6.9
    ]
   ],
   "leon-hembras-mas-250-kg-o": [
@@ -6092,6 +6252,10 @@
    [
     "2026-12-16",
     5.1
+   ],
+   [
+    "2026-12-23",
+    5.15
    ]
   ],
   "leon-machos-200-250-kg-u": [
@@ -6122,6 +6286,10 @@
    [
     "2026-12-16",
     6.4
+   ],
+   [
+    "2026-12-23",
+    6.5
    ]
   ],
   "leon-machos-200-250-kg-r": [
@@ -6152,6 +6320,10 @@
    [
     "2026-12-16",
     6.3
+   ],
+   [
+    "2026-12-23",
+    6.4
    ]
   ],
   "leon-machos-200-250-kg-o": [
@@ -6182,6 +6354,10 @@
    [
     "2026-12-16",
     5.1
+   ],
+   [
+    "2026-12-23",
+    5.15
    ]
   ],
   "leon-machos-251-300-kg-u": [
@@ -6212,6 +6388,10 @@
    [
     "2026-12-16",
     6.4
+   ],
+   [
+    "2026-12-23",
+    6.5
    ]
   ],
   "leon-machos-251-300-kg-r": [
@@ -6242,6 +6422,10 @@
    [
     "2026-12-16",
     6.3
+   ],
+   [
+    "2026-12-23",
+    6.4
    ]
   ],
   "leon-machos-251-300-kg-o": [
@@ -6272,6 +6456,10 @@
    [
     "2026-12-16",
     5.1
+   ],
+   [
+    "2026-12-23",
+    5.15
    ]
   ],
   "leon-machos-mas-de-300-kg-u": [
@@ -6302,6 +6490,10 @@
    [
     "2026-12-16",
     6.4
+   ],
+   [
+    "2026-12-23",
+    6.5
    ]
   ],
   "leon-machos-mas-de-300-kg-r": [
@@ -6332,6 +6524,10 @@
    [
     "2026-12-16",
     6.3
+   ],
+   [
+    "2026-12-23",
+    6.4
    ]
   ],
   "leon-machos-mas-de-300-kg-o": [
@@ -6362,6 +6558,10 @@
    [
     "2026-12-16",
     5.1
+   ],
+   [
+    "2026-12-23",
+    5.15
    ]
   ],
   "leon-fabrica-y-segunda": [
@@ -6391,6 +6591,10 @@
    ],
    [
     "2026-12-16",
+    4.1
+   ],
+   [
+    "2026-12-23",
     4.1
    ]
   ],
@@ -6422,6 +6626,10 @@
    [
     "2026-12-16",
     5.35
+   ],
+   [
+    "2026-12-23",
+    5.35
    ]
   ],
   "leon-lechazos-hasta-12-kg": [
@@ -6452,6 +6660,10 @@
    [
     "2026-12-16",
     8.4
+   ],
+   [
+    "2026-12-23",
+    8.8
    ]
   ],
   "leon-cabritos-hasta-11-kg": [
@@ -6482,6 +6694,10 @@
    [
     "2026-12-16",
     8.4
+   ],
+   [
+    "2026-12-23",
+    8.8
    ]
   ],
   "leon-corderos-12-1-15-kg": [
@@ -6511,6 +6727,10 @@
    ],
    [
     "2026-12-16",
+    110.0
+   ],
+   [
+    "2026-12-23",
     110.0
    ]
   ],
@@ -6542,6 +6762,10 @@
    [
     "2026-12-16",
     120.0
+   ],
+   [
+    "2026-12-23",
+    120.0
    ]
   ],
   "leon-corderos-18-1-23-kg": [
@@ -6571,6 +6795,10 @@
    ],
    [
     "2026-12-16",
+    140.0
+   ],
+   [
+    "2026-12-23",
     140.0
    ]
   ],
@@ -6602,6 +6830,10 @@
    [
     "2026-12-16",
     150.0
+   ],
+   [
+    "2026-12-23",
+    150.0
    ]
   ],
   "leon-corderos-27-1-35-kg": [
@@ -6631,6 +6863,10 @@
    ],
    [
     "2026-12-16",
+    170.0
+   ],
+   [
+    "2026-12-23",
     170.0
    ]
   ],
@@ -6662,6 +6898,10 @@
    [
     "2026-12-16",
     130.0
+   ],
+   [
+    "2026-12-23",
+    130.0
    ]
   ],
   "leon-ovejas-vida-leche": [
@@ -6691,6 +6931,10 @@
    ],
    [
     "2026-12-16",
+    90.0
+   ],
+   [
+    "2026-12-23",
     90.0
    ]
   ],
@@ -6722,6 +6966,10 @@
    [
     "2026-12-16",
     180.0
+   ],
+   [
+    "2026-12-23",
+    180.0
    ]
   ],
   "leon-ovejas-sacrificio-1a": [
@@ -6751,6 +6999,10 @@
    ],
    [
     "2026-12-16",
+    1.35
+   ],
+   [
+    "2026-12-23",
     1.35
    ]
   ],
@@ -6782,6 +7034,10 @@
    [
     "2026-12-16",
     0.85
+   ],
+   [
+    "2026-12-23",
+    0.85
    ]
   ],
   "leon-maiz": [
@@ -6799,6 +7055,10 @@
    ],
    [
     "2026-12-16",
+    252.0
+   ],
+   [
+    "2026-12-23",
     252.0
    ]
   ],
@@ -7126,6 +7386,12 @@
    [
     "2026-12-21",
     4.13
+   ]
+  ],
+  "leon-hasta-15-000-litros-mes": [
+   [
+    "2026-12-23",
+    0.475
    ]
   ]
  }
