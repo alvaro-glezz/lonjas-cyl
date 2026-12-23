@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "diario",
+ "franja": "extra",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -219,6 +219,9 @@
   "2026-12-22": [
    "tarde",
    "diario"
+  ],
+  "2026-12-23": [
+   "extra"
   ]
  },
  "historias": [
@@ -1683,6 +1686,12 @@
    "fecha": "2026-12-22T20:01",
    "id": "2026-12-22-diario-gasoleo-marcador",
    "media": "18131978660514151"
+  },
+  {
+   "facebook": "1242170838167708",
+   "fecha": "2026-12-23T14:29",
+   "id": "2026-12-23-extra-uso-abierto",
+   "media": "17921731839471172"
   }
  ],
  "token_renovado": "2026-11-07"
