@@ -1,9 +1,9 @@
 {
- "generado": "2026-12-19",
+ "generado": "2026-12-24",
  "europa": {
   "semana": {
-   "ini": "2026-12-07",
-   "fin": "2026-12-13"
+   "ini": "2026-12-14",
+   "fin": "2026-12-20"
   },
   "productos": [
    {
@@ -11,80 +11,80 @@
     "nombre": "Trigo pienso",
     "espana": [
      {
-      "plaza": "Zaragoza",
-      "cyl": false,
-      "precio": 268.8,
-      "ant": 265.3,
-      "fase": "salida de almacén"
-     },
-     {
       "plaza": "Lleida",
       "cyl": false,
-      "precio": 265.6,
-      "ant": 267.6,
+      "precio": 266.4,
+      "ant": 265.6,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Huesca",
       "cyl": false,
-      "precio": 264.0,
-      "ant": 261.6,
+      "precio": 264.8,
+      "ant": 264.0,
+      "fase": "salida de almacén"
+     },
+     {
+      "plaza": "Zaragoza",
+      "cyl": false,
+      "precio": 263.2,
+      "ant": 268.8,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Sevilla",
       "cyl": false,
-      "precio": 258.2,
-      "ant": 257.2,
+      "precio": 259.2,
+      "ant": 258.2,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Navarra",
       "cyl": false,
       "precio": 257.32,
-      "ant": 258.6,
+      "ant": 257.32,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Toledo",
       "cyl": false,
       "precio": 256.2,
-      "ant": 259.0,
+      "ant": 256.2,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Valladolid",
       "cyl": true,
       "precio": 253.56,
-      "ant": 250.89,
+      "ant": 253.56,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Zamora",
       "cyl": true,
-      "precio": 251.4,
+      "precio": 251.6,
       "ant": 251.4,
-      "fase": "salida de almacén"
-     },
-     {
-      "plaza": "Segovia",
-      "cyl": true,
-      "precio": 249.2,
-      "ant": 244.1,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Palencia",
       "cyl": true,
-      "precio": 248.33,
-      "ant": 247.44,
+      "precio": 246.56,
+      "ant": 248.33,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Burgos",
       "cyl": true,
-      "precio": 246.8,
-      "ant": 245.65,
+      "precio": 245.43,
+      "ant": 246.8,
+      "fase": "salida de almacén"
+     },
+     {
+      "plaza": "Segovia",
+      "cyl": true,
+      "precio": 245.2,
+      "ant": 249.2,
       "fase": "salida de almacén"
      }
     ],
@@ -93,34 +93,34 @@
       "pais": "Irlanda",
       "cod": "IE",
       "precio": 270.33,
-      "dif": 1.0,
+      "dif": 0.0,
       "plazas": 3,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Portugal",
       "cod": "PT",
-      "precio": 268.0,
+      "precio": 263.0,
       "dif": null,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-06"
+      "semana": "2026-12-20"
      },
      {
       "pais": "España",
       "cod": "ES",
-      "precio": 256.31,
-      "dif": 0.97,
+      "precio": 255.41,
+      "dif": -0.9,
       "plazas": 11,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Países Bajos",
@@ -130,6 +130,17 @@
       "plazas": 1,
       "fases": [],
       "semana": "2026-12-13"
+     },
+     {
+      "pais": "Grecia",
+      "cod": "EL",
+      "precio": 235.0,
+      "dif": -5.0,
+      "plazas": 2,
+      "fases": [
+       "en la explotación"
+      ],
+      "semana": "2026-12-20"
      },
      {
       "pais": "Austria",
@@ -143,28 +154,6 @@
       "semana": "2026-12-13"
      },
      {
-      "pais": "Alemania",
-      "cod": "DE",
-      "precio": 220.62,
-      "dif": null,
-      "plazas": 4,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
-     },
-     {
-      "pais": "Grecia",
-      "cod": "EL",
-      "precio": 218.0,
-      "dif": 8.0,
-      "plazas": 2,
-      "fases": [
-       "en la explotación"
-      ],
-      "semana": "2026-12-13"
-     },
-     {
       "pais": "Polonia",
       "cod": "PL",
       "precio": 217.65,
@@ -174,6 +163,17 @@
        "salida de almacén"
       ],
       "semana": "2026-12-13"
+     },
+     {
+      "pais": "Alemania",
+      "cod": "DE",
+      "precio": 215.5,
+      "dif": 0.0,
+      "plazas": 1,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
      },
      {
       "pais": "Dinamarca",
@@ -195,7 +195,7 @@
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Hungría",
@@ -220,59 +220,59 @@
       "semana": "2026-12-06"
      },
      {
-      "pais": "Letonia",
-      "cod": "LV",
-      "precio": 191.0,
-      "dif": -9.17,
-      "plazas": 1,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
-     },
-     {
       "pais": "Lituania",
       "cod": "LT",
-      "precio": 188.27,
-      "dif": -5.21,
+      "precio": 187.44,
+      "dif": -0.83,
       "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
+     },
+     {
+      "pais": "Bulgaria",
+      "cod": "BG",
+      "precio": 187.0,
+      "dif": 0.71,
+      "plazas": 7,
+      "fases": [
+       "puesto en puerto"
+      ],
+      "semana": "2026-12-20"
      },
      {
       "pais": "Finlandia",
       "cod": "FI",
       "precio": 187.0,
-      "dif": -0.5,
+      "dif": 0.0,
       "plazas": 2,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
-     },
-     {
-      "pais": "Bulgaria",
-      "cod": "BG",
-      "precio": 186.29,
-      "dif": 3.86,
-      "plazas": 7,
-      "fases": [
-       "puesto en puerto"
-      ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Rumanía",
       "cod": "RO",
-      "precio": 183.01,
-      "dif": 12.14,
+      "precio": 186.42,
+      "dif": 3.41,
       "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
+     },
+     {
+      "pais": "Letonia",
+      "cod": "LV",
+      "precio": 182.74,
+      "dif": -8.26,
+      "plazas": 1,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
      }
     ]
    },
@@ -283,8 +283,8 @@
      {
       "plaza": "Zaragoza",
       "cyl": false,
-      "precio": 276.5,
-      "ant": 274.6,
+      "precio": 275.7,
+      "ant": 276.5,
       "fase": "salida de almacén"
      },
      {
@@ -297,22 +297,22 @@
      {
       "plaza": "Lleida",
       "cyl": false,
-      "precio": 263.6,
-      "ant": 264.8,
+      "precio": 264.4,
+      "ant": 263.6,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Navarra",
       "cyl": false,
       "precio": 263.0,
-      "ant": 266.0,
+      "ant": 263.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Segovia",
       "cyl": true,
-      "precio": 258.0,
-      "ant": 257.0,
+      "precio": 256.0,
+      "ant": 258.0,
       "fase": "salida de almacén"
      }
     ],
@@ -320,59 +320,59 @@
      {
       "pais": "Portugal",
       "cod": "PT",
-      "precio": 283.0,
+      "precio": 284.0,
       "dif": null,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-06"
+      "semana": "2026-12-20"
      },
      {
       "pais": "España",
       "cod": "ES",
-      "precio": 266.34,
-      "dif": -0.26,
+      "precio": 265.94,
+      "dif": -0.4,
       "plazas": 5,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Grecia",
       "cod": "EL",
       "precio": 260.0,
-      "dif": 10.0,
+      "dif": 0.0,
       "plazas": 1,
       "fases": [
        "en la explotación"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Italia",
       "cod": "IT",
-      "precio": 249.13,
-      "dif": 1.14,
-      "plazas": 7,
+      "precio": 253.04,
+      "dif": -0.57,
+      "plazas": 11,
       "fases": [
        "en la explotación",
        "puesto en puerto",
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Francia",
       "cod": "FR",
-      "precio": 241.65,
-      "dif": null,
+      "precio": 243.7,
+      "dif": 2.05,
       "plazas": 2,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Suecia",
@@ -388,24 +388,13 @@
      {
       "pais": "Lituania",
       "cod": "LT",
-      "precio": 233.38,
-      "dif": 7.35,
+      "precio": 227.13,
+      "dif": -6.25,
       "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
-     },
-     {
-      "pais": "Alemania",
-      "cod": "DE",
-      "precio": 225.62,
-      "dif": -1.25,
-      "plazas": 4,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Austria",
@@ -416,7 +405,7 @@
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Polonia",
@@ -430,28 +419,50 @@
       "semana": "2026-12-13"
      },
      {
+      "pais": "Alemania",
+      "cod": "DE",
+      "precio": 224.0,
+      "dif": -2.5,
+      "plazas": 1,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
+     },
+     {
       "pais": "Finlandia",
       "cod": "FI",
-      "precio": 221.5,
-      "dif": -3.0,
+      "precio": 222.0,
+      "dif": 0.5,
       "plazas": 2,
       "fases": [
        "puesto en puerto",
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
+     },
+     {
+      "pais": "Letonia",
+      "cod": "LV",
+      "precio": 218.56,
+      "dif": 6.19,
+      "plazas": 1,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
      },
      {
       "pais": "Rumanía",
       "cod": "RO",
-      "precio": 217.41,
-      "dif": -2.25,
+      "precio": 213.95,
+      "dif": -3.46,
       "plazas": 4,
       "fases": [
        "FOB, cargado en barco",
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Estonia",
@@ -465,48 +476,37 @@
       "semana": "2026-11-29"
      },
      {
-      "pais": "Letonia",
-      "cod": "LV",
-      "precio": 212.37,
-      "dif": -1.39,
-      "plazas": 1,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
-     },
-     {
       "pais": "Eslovaquia",
       "cod": "SK",
       "precio": 212.11,
-      "dif": -1.23,
+      "dif": 0.0,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Chequia",
       "cod": "CZ",
-      "precio": 211.09,
-      "dif": 1.7,
+      "precio": 209.02,
+      "dif": -2.07,
       "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Croacia",
       "cod": "HR",
-      "precio": 203.75,
-      "dif": 211.7,
+      "precio": 203.1,
+      "dif": 202.45,
       "plazas": 2,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Hungría",
@@ -522,13 +522,13 @@
      {
       "pais": "Bulgaria",
       "cod": "BG",
-      "precio": 195.43,
-      "dif": 5.14,
+      "precio": 196.14,
+      "dif": 0.71,
       "plazas": 7,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      }
     ]
    },
@@ -539,71 +539,71 @@
      {
       "plaza": "Lleida",
       "cyl": false,
-      "precio": 255.0,
-      "ant": 257.0,
+      "precio": 253.0,
+      "ant": 255.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Toledo",
       "cyl": false,
-      "precio": 248.4,
+      "precio": 248.8,
       "ant": 248.4,
-      "fase": "salida de almacén"
-     },
-     {
-      "plaza": "Huesca",
-      "cyl": false,
-      "precio": 248.0,
-      "ant": 248.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Valladolid",
       "cyl": true,
       "precio": 247.0,
-      "ant": 243.0,
+      "ant": 247.0,
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Segovia",
-      "cyl": true,
-      "precio": 245.0,
-      "ant": 240.0,
-      "fase": "salida de almacén"
-     },
-     {
-      "plaza": "Burgos",
-      "cyl": true,
-      "precio": 241.0,
-      "ant": 239.0,
+      "plaza": "Huesca",
+      "cyl": false,
+      "precio": 247.0,
+      "ant": 248.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Ciudad Real",
       "cyl": false,
       "precio": 240.4,
-      "ant": 238.6,
+      "ant": 240.4,
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Palencia",
+      "plaza": "Segovia",
       "cyl": true,
       "precio": 240.0,
-      "ant": 239.0,
+      "ant": 245.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Guadalajara",
       "cyl": false,
       "precio": 239.2,
-      "ant": 235.2,
+      "ant": 239.2,
+      "fase": "salida de almacén"
+     },
+     {
+      "plaza": "Burgos",
+      "cyl": true,
+      "precio": 238.0,
+      "ant": 241.0,
+      "fase": "salida de almacén"
+     },
+     {
+      "plaza": "Palencia",
+      "cyl": true,
+      "precio": 238.0,
+      "ant": 240.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Albacete",
       "cyl": false,
-      "precio": 234.1,
-      "ant": 234.9,
+      "precio": 234.9,
+      "ant": 234.1,
       "fase": "salida de almacén"
      }
     ],
@@ -612,58 +612,58 @@
       "pais": "Irlanda",
       "cod": "IE",
       "precio": 251.33,
-      "dif": 2.0,
+      "dif": 0.0,
       "plazas": 3,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Portugal",
       "cod": "PT",
-      "precio": 250.0,
+      "precio": 249.0,
       "dif": null,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-06"
+      "semana": "2026-12-20"
      },
      {
       "pais": "España",
       "cod": "ES",
-      "precio": 243.81,
-      "dif": 1.5,
+      "precio": 242.63,
+      "dif": -1.18,
       "plazas": 10,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Italia",
       "cod": "IT",
-      "precio": 234.23,
-      "dif": 0.0,
-      "plazas": 4,
+      "precio": 238.82,
+      "dif": 0.5,
+      "plazas": 6,
       "fases": [
        "en la explotación",
        "puesto en puerto",
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Grecia",
       "cod": "EL",
-      "precio": 232.5,
-      "dif": 2.5,
+      "precio": 237.5,
+      "dif": 5.0,
       "plazas": 2,
       "fases": [
        "en la explotación"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Países Bajos",
@@ -677,13 +677,36 @@
      {
       "pais": "Francia",
       "cod": "FR",
-      "precio": 225.45,
-      "dif": null,
+      "precio": 217.15,
+      "dif": -8.3,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
+     },
+     {
+      "pais": "Rumanía",
+      "cod": "RO",
+      "precio": 209.48,
+      "dif": 0.79,
+      "plazas": 3,
+      "fases": [
+       "FOB, cargado en barco",
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
+     },
+     {
+      "pais": "Alemania",
+      "cod": "DE",
+      "precio": 202.5,
+      "dif": 10.0,
+      "plazas": 1,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
      },
      {
       "pais": "Bélgica",
@@ -694,18 +717,7 @@
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
-     },
-     {
-      "pais": "Alemania",
-      "cod": "DE",
-      "precio": 196.88,
-      "dif": -3.25,
-      "plazas": 4,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Letonia",
@@ -730,6 +742,17 @@
       "semana": "2026-12-13"
      },
      {
+      "pais": "Lituania",
+      "cod": "LT",
+      "precio": 188.99,
+      "dif": 3.23,
+      "plazas": 1,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
+     },
+     {
       "pais": "Dinamarca",
       "cod": "DK",
       "precio": 185.95,
@@ -737,17 +760,6 @@
       "plazas": 1,
       "fases": [
        "puesto en puerto"
-      ],
-      "semana": "2026-12-13"
-     },
-     {
-      "pais": "Lituania",
-      "cod": "LT",
-      "precio": 185.76,
-      "dif": -1.27,
-      "plazas": 1,
-      "fases": [
-       "salida de almacén"
       ],
       "semana": "2026-12-13"
      },
@@ -765,35 +777,24 @@
      {
       "pais": "Croacia",
       "cod": "HR",
-      "precio": 181.5,
-      "dif": null,
+      "precio": 183.3,
+      "dif": 1.8,
       "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Bulgaria",
       "cod": "BG",
-      "precio": 179.33,
-      "dif": 0.0,
+      "precio": 178.67,
+      "dif": -0.67,
       "plazas": 3,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
-     },
-     {
-      "pais": "Rumanía",
-      "cod": "RO",
-      "precio": 176.84,
-      "dif": null,
-      "plazas": 1,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Hungría",
@@ -810,13 +811,13 @@
       "pais": "Finlandia",
       "cod": "FI",
       "precio": 169.0,
-      "dif": -2.33,
+      "dif": 0.0,
       "plazas": 3,
       "fases": [
        "puesto en puerto",
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Chequia",
@@ -839,14 +840,14 @@
       "plaza": "Navarra",
       "cyl": false,
       "precio": 248.0,
-      "ant": 251.0,
+      "ant": 248.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Huesca",
       "cyl": false,
-      "precio": 246.0,
-      "ant": 247.0,
+      "precio": 244.0,
+      "ant": 246.0,
       "fase": "salida de almacén"
      }
     ],
@@ -854,24 +855,35 @@
      {
       "pais": "Alemania",
       "cod": "DE",
-      "precio": 253.83,
+      "precio": 260.5,
       "dif": 0.0,
-      "plazas": 3,
+      "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "España",
       "cod": "ES",
-      "precio": 247.0,
-      "dif": -2.0,
+      "precio": 246.0,
+      "dif": -1.0,
       "plazas": 2,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
+     },
+     {
+      "pais": "Lituania",
+      "cod": "LT",
+      "precio": 225.77,
+      "dif": 24.41,
+      "plazas": 1,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
      },
      {
       "pais": "Dinamarca",
@@ -885,26 +897,15 @@
       "semana": "2026-12-13"
      },
      {
-      "pais": "Lituania",
-      "cod": "LT",
-      "precio": 201.36,
-      "dif": -6.7,
-      "plazas": 1,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
-     },
-     {
       "pais": "Eslovaquia",
       "cod": "SK",
       "precio": 197.88,
-      "dif": -1.85,
+      "dif": 0.0,
       "plazas": 1,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Polonia",
@@ -927,21 +928,21 @@
       "plaza": "Valladolid",
       "cyl": true,
       "precio": 264.0,
-      "ant": 261.6,
+      "ant": 264.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Zaragoza",
       "cyl": false,
-      "precio": 257.0,
-      "ant": 258.0,
+      "precio": 254.0,
+      "ant": 257.0,
       "fase": "salida de almacén"
      },
      {
       "plaza": "Navarra",
       "cyl": false,
       "precio": 252.0,
-      "ant": 255.0,
+      "ant": 252.0,
       "fase": "salida de almacén"
      },
      {
@@ -952,14 +953,14 @@
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Huesca",
+      "plaza": "Sevilla",
       "cyl": false,
-      "precio": 249.0,
-      "ant": 250.0,
+      "precio": 248.0,
+      "ant": 248.0,
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Sevilla",
+      "plaza": "Huesca",
       "cyl": false,
       "precio": 248.0,
       "ant": 249.0,
@@ -969,7 +970,7 @@
       "plaza": "Lleida",
       "cyl": false,
       "precio": 244.0,
-      "ant": 243.0,
+      "ant": 244.0,
       "fase": "salida de almacén"
      },
      {
@@ -1004,25 +1005,25 @@
      {
       "pais": "Francia",
       "cod": "FR",
-      "precio": 268.4,
-      "dif": null,
+      "precio": 275.05,
+      "dif": 6.65,
       "plazas": 2,
       "fases": [
        "FOB, cargado en barco",
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Alemania",
       "cod": "DE",
-      "precio": 266.67,
-      "dif": 2.0,
-      "plazas": 3,
+      "precio": 264.5,
+      "dif": null,
+      "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Bélgica",
@@ -1033,75 +1034,64 @@
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
-     },
-     {
-      "pais": "Austria",
-      "cod": "AT",
-      "precio": 257.5,
-      "dif": null,
-      "plazas": 1,
-      "fases": [
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Italia",
       "cod": "IT",
-      "precio": 254.6,
+      "precio": 252.95,
       "dif": 0.0,
-      "plazas": 6,
+      "plazas": 8,
       "fases": [
        "en la explotación",
        "puesto en puerto",
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "España",
       "cod": "ES",
-      "precio": 250.57,
-      "dif": -0.33,
+      "precio": 250.07,
+      "dif": -0.5,
       "plazas": 8,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
-      "pais": "Grecia",
-      "cod": "EL",
-      "precio": 250.0,
-      "dif": 0.0,
+      "pais": "Austria",
+      "cod": "AT",
+      "precio": 246.0,
+      "dif": null,
       "plazas": 1,
       "fases": [
-       "en la explotación"
+       "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Portugal",
       "cod": "PT",
-      "precio": 245.0,
+      "precio": 243.33,
       "dif": 0.0,
       "plazas": 3,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
-      "pais": "Croacia",
-      "cod": "HR",
-      "precio": 222.95,
-      "dif": 222.05,
+      "pais": "Grecia",
+      "cod": "EL",
+      "precio": 240.0,
+      "dif": 10.0,
       "plazas": 2,
       "fases": [
-       "salida de almacén"
+       "en la explotación"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Hungría",
@@ -1115,6 +1105,29 @@
       "semana": "2026-12-13"
      },
      {
+      "pais": "Croacia",
+      "cod": "HR",
+      "precio": 220.65,
+      "dif": 218.35,
+      "plazas": 2,
+      "fases": [
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
+     },
+     {
+      "pais": "Rumanía",
+      "cod": "RO",
+      "precio": 216.21,
+      "dif": 1.67,
+      "plazas": 3,
+      "fases": [
+       "FOB, cargado en barco",
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
+     },
+     {
       "pais": "Polonia",
       "cod": "PL",
       "precio": 213.6,
@@ -1126,38 +1139,26 @@
       "semana": "2026-12-13"
      },
      {
-      "pais": "Rumanía",
-      "cod": "RO",
-      "precio": 207.88,
-      "dif": 3.23,
-      "plazas": 4,
-      "fases": [
-       "FOB, cargado en barco",
-       "salida de almacén"
-      ],
-      "semana": "2026-12-13"
-     },
-     {
       "pais": "Bulgaria",
       "cod": "BG",
-      "precio": 193.25,
+      "precio": 198.67,
       "dif": 0.0,
-      "plazas": 4,
+      "plazas": 6,
       "fases": [
        "puesto en puerto"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Lituania",
       "cod": "LT",
-      "precio": 166.49,
-      "dif": -2.32,
+      "precio": 189.58,
+      "dif": 23.09,
       "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      }
     ]
    },
@@ -1169,7 +1170,7 @@
       "plaza": "Zaragoza",
       "cyl": false,
       "precio": 310.0,
-      "ant": 312.0,
+      "ant": 310.0,
       "fase": "salida de almacén"
      },
      {
@@ -1182,28 +1183,15 @@
     ],
     "paises": [
      {
-      "pais": "Italia",
-      "cod": "IT",
-      "precio": 296.5,
-      "dif": -0.8,
-      "plazas": 5,
-      "fases": [
-       "en la explotación",
-       "puesto en puerto",
-       "salida de almacén"
-      ],
-      "semana": "2026-12-06"
-     },
-     {
       "pais": "España",
       "cod": "ES",
       "precio": 296.0,
-      "dif": -1.0,
+      "dif": 0.0,
       "plazas": 2,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Francia",
@@ -1217,26 +1205,38 @@
       "semana": "2026-12-13"
      },
      {
+      "pais": "Italia",
+      "cod": "IT",
+      "precio": 288.25,
+      "dif": null,
+      "plazas": 4,
+      "fases": [
+       "puesto en puerto",
+       "salida de almacén"
+      ],
+      "semana": "2026-12-20"
+     },
+     {
       "pais": "Austria",
       "cod": "AT",
-      "precio": 246.0,
+      "precio": 251.5,
       "dif": null,
       "plazas": 1,
       "fases": [
        "salida de almacén"
       ],
-      "semana": "2026-12-06"
+      "semana": "2026-12-20"
      },
      {
       "pais": "Grecia",
       "cod": "EL",
-      "precio": 220.0,
-      "dif": 2.0,
+      "precio": 200.0,
+      "dif": null,
       "plazas": 1,
       "fases": [
        "en la explotación"
       ],
-      "semana": "2026-12-13"
+      "semana": "2026-12-20"
      }
     ]
    }
