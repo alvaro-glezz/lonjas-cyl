@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23T19:18+00:00",
+ "generado": "2026-12-24T00:48+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -405,7 +405,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
    "error": null,
-   "ultima_lectura": "2026-12-23T00:45+00:00",
+   "ultima_lectura": "2026-12-24T00:48+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -976,7 +976,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.lonjadeleon.es/lonja-patata-23-12-2026/",
    "error": null,
-   "ultima_lectura": "2026-12-23T00:45+00:00"
+   "ultima_lectura": "2026-12-24T00:48+00:00"
   },
   {
    "id": "segovia",
@@ -1250,7 +1250,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-17.12.2026.pdf",
    "error": null,
-   "ultima_lectura": "2026-12-23T00:45+00:00",
+   "ultima_lectura": "2026-12-24T00:48+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1262,43 +1262,8 @@
    "fuente": "https://lerma.burgos.es/lonja",
    "estado": "activa",
    "nota": "Precios tomados del boletín semanal de la Junta de Castilla y León: la web de la lonja no deja entrar al robot. Llegan con unos días de retraso respecto a la sesión.",
-   "fecha": "2026-12-11",
+   "fecha": "2026-12-18",
    "precios": [
-    {
-     "id": "lerma-trigo-tipo-iii",
-     "cat": "Cereales",
-     "producto": "Trigo tipo III",
-     "unidad": "€/t",
-     "ant": 234.0,
-     "act": 234.0,
-     "clave": "trigo"
-    },
-    {
-     "id": "lerma-cebada-dos-carreras",
-     "cat": "Cereales",
-     "producto": "Cebada dos carreras",
-     "unidad": "€/t",
-     "ant": 229.0,
-     "act": 229.0,
-     "clave": "cebada"
-    },
-    {
-     "id": "lerma-cerdo-normal",
-     "cat": "Porcino",
-     "producto": "Cerdo normal",
-     "unidad": "€/kg vivo",
-     "ant": 1.05,
-     "act": 1.05,
-     "clave": "cerdo-normal"
-    },
-    {
-     "id": "lerma-cerdas-de-desvieje",
-     "cat": "Porcino",
-     "producto": "Cerdas de desvieje",
-     "unidad": "€/kg vivo",
-     "ant": 0.32,
-     "act": 0.32
-    },
     {
      "id": "lerma-terneras-carne-blanca",
      "cat": "Vacuno",
@@ -1372,6 +1337,57 @@
      "act": 1.56
     },
     {
+     "id": "lerma-trigo-tipo-iii",
+     "cat": "Cereales",
+     "producto": "Trigo tipo III",
+     "unidad": "€/t",
+     "clave": "trigo",
+     "ant": null,
+     "act": null,
+     "ult": [
+      "2026-12-11",
+      234.0
+     ]
+    },
+    {
+     "id": "lerma-cebada-dos-carreras",
+     "cat": "Cereales",
+     "producto": "Cebada dos carreras",
+     "unidad": "€/t",
+     "clave": "cebada",
+     "ant": null,
+     "act": null,
+     "ult": [
+      "2026-12-11",
+      229.0
+     ]
+    },
+    {
+     "id": "lerma-cerdo-normal",
+     "cat": "Porcino",
+     "producto": "Cerdo normal",
+     "unidad": "€/kg vivo",
+     "clave": "cerdo-normal",
+     "ant": null,
+     "act": null,
+     "ult": [
+      "2026-12-11",
+      1.05
+     ]
+    },
+    {
+     "id": "lerma-cerdas-de-desvieje",
+     "cat": "Porcino",
+     "producto": "Cerdas de desvieje",
+     "unidad": "€/kg vivo",
+     "ant": null,
+     "act": null,
+     "ult": [
+      "2026-12-11",
+      0.32
+     ]
+    },
+    {
      "id": "lerma-lechon-tipo-lerma",
      "cat": "Porcino",
      "producto": "Lechón tipo Lerma",
@@ -1387,7 +1403,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-23T00:45+00:00",
+   "ultima_lectura": "2026-12-24T00:48+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1494,25 +1510,25 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-23T00:45+00:00"
+   "ultima_lectura": "2026-12-24T00:48+00:00"
   },
   {
    "id": "mercado-ganados-salamanca",
    "nombre": "Mercado Regional de Ganados de Salamanca",
    "provincia": "Salamanca",
-   "dia": "Miércoles",
+   "dia": "Lunes",
    "fuente": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "estado": "activa",
    "nota": "Precios del boletín semanal de la Junta de Castilla y León (Mercado Regional de Ganados de Salamanca). Llegan con unos días de retraso respecto a la sesión.",
-   "fecha": "2026-12-09",
+   "fecha": "2026-12-14",
    "precios": [
     {
      "id": "mercado-ganados-salamanca-vacuno-de-carne-anojos",
      "cat": "Vacuno",
      "producto": "Vacuno de carne Añojos",
      "unidad": "€/kg vivo",
-     "ant": 3.74,
-     "act": 3.76
+     "ant": 3.76,
+     "act": 3.79
     },
     {
      "id": "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados",
@@ -1565,7 +1581,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-23T00:45+00:00"
+   "ultima_lectura": "2026-12-24T00:48+00:00"
   },
   {
    "id": "mesa-lechazo",
@@ -1604,7 +1620,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-23T00:45+00:00"
+   "ultima_lectura": "2026-12-24T00:48+00:00"
   },
   {
    "id": "zamora",
@@ -4770,6 +4786,10 @@
    [
     "2026-12-11",
     5.89
+   ],
+   [
+    "2026-12-18",
+    5.89
    ]
   ],
   "lerma-terneras-carne-rosada": [
@@ -4795,6 +4815,10 @@
    ],
    [
     "2026-12-11",
+    5.7
+   ],
+   [
+    "2026-12-18",
     5.7
    ]
   ],
@@ -4822,6 +4846,10 @@
    [
     "2026-12-11",
     5.68
+   ],
+   [
+    "2026-12-18",
+    5.68
    ]
   ],
   "lerma-anojos-primera": [
@@ -4847,6 +4875,10 @@
    ],
    [
     "2026-12-11",
+    5.36
+   ],
+   [
+    "2026-12-18",
     5.36
    ]
   ],
@@ -4874,6 +4906,10 @@
    [
     "2026-12-11",
     5.31
+   ],
+   [
+    "2026-12-18",
+    5.31
    ]
   ],
   "lerma-vacas-extra": [
@@ -4899,6 +4935,10 @@
    ],
    [
     "2026-12-11",
+    3.0
+   ],
+   [
+    "2026-12-18",
     3.0
    ]
   ],
@@ -4926,6 +4966,10 @@
    [
     "2026-12-11",
     2.5
+   ],
+   [
+    "2026-12-18",
+    2.5
    ]
   ],
   "lerma-vacas-segunda": [
@@ -4952,6 +4996,10 @@
    [
     "2026-12-11",
     2.0
+   ],
+   [
+    "2026-12-18",
+    2.0
    ]
   ],
   "lerma-vacas-industria": [
@@ -4977,6 +5025,10 @@
    ],
    [
     "2026-12-11",
+    1.56
+   ],
+   [
+    "2026-12-18",
     1.56
    ]
   ],
@@ -7218,6 +7270,10 @@
    [
     "2026-12-09",
     3.76
+   ],
+   [
+    "2026-12-14",
+    3.79
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-carne-terneros-as-cruzados": [
@@ -7235,6 +7291,10 @@
    ],
    [
     "2026-12-09",
+    4.2
+   ],
+   [
+    "2026-12-14",
     4.2
    ]
   ],
@@ -7254,6 +7314,10 @@
    [
     "2026-12-09",
     2.77
+   ],
+   [
+    "2026-12-14",
+    2.77
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-carne-vacas": [
@@ -7271,6 +7335,10 @@
    ],
    [
     "2026-12-09",
+    3.17
+   ],
+   [
+    "2026-12-14",
     3.17
    ]
   ],
@@ -7290,6 +7358,10 @@
    [
     "2026-12-09",
     936.0
+   ],
+   [
+    "2026-12-14",
+    936.0
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-vida-machos-cruzados-destetados-para-cebadero-200-kg": [
@@ -7308,6 +7380,10 @@
    [
     "2026-12-09",
     982.0
+   ],
+   [
+    "2026-12-14",
+    982.0
    ]
   ],
   "mercado-ganados-salamanca-vacuno-de-vida-machos-morucha-para-cebadero": [
@@ -7325,6 +7401,10 @@
    ],
    [
     "2026-12-09",
+    798.0
+   ],
+   [
+    "2026-12-14",
     798.0
    ]
   ],
