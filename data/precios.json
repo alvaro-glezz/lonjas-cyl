@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24T19:14+00:00",
+ "generado": "2026-12-25T00:45+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -405,7 +405,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
    "error": null,
-   "ultima_lectura": "2026-12-24T00:48+00:00",
+   "ultima_lectura": "2026-12-25T00:45+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -976,7 +976,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.lonjadeleon.es/lonja-patata-23-12-2026/",
    "error": null,
-   "ultima_lectura": "2026-12-24T00:48+00:00"
+   "ultima_lectura": "2026-12-25T00:45+00:00"
   },
   {
    "id": "segovia",
@@ -1250,7 +1250,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-23.12.2026.pdf",
    "error": null,
-   "ultima_lectura": "2026-12-24T00:48+00:00",
+   "ultima_lectura": "2026-12-25T00:45+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1403,7 +1403,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-24T00:48+00:00",
+   "ultima_lectura": "2026-12-25T00:45+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1510,7 +1510,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-24T00:48+00:00"
+   "ultima_lectura": "2026-12-25T00:45+00:00"
   },
   {
    "id": "mercado-ganados-salamanca",
@@ -1581,7 +1581,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-24T00:48+00:00"
+   "ultima_lectura": "2026-12-25T00:45+00:00"
   },
   {
    "id": "mesa-lechazo",
@@ -1620,7 +1620,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-24T00:48+00:00"
+   "ultima_lectura": "2026-12-25T00:45+00:00"
   },
   {
    "id": "zamora",
