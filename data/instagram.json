@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "tarde",
+ "franja": "extra",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -233,6 +233,9 @@
   "2026-12-25": [
    "extra",
    "diario"
+  ],
+  "2026-12-26": [
+   "extra"
   ]
  },
  "historias": [
@@ -1745,6 +1748,12 @@
    "fecha": "2026-12-25T20:04",
    "id": "2026-12-25-diario-fijo-feliz-navidad",
    "media": "18205401553387831"
+  },
+  {
+   "facebook": "2241356863403856",
+   "fecha": "2026-12-26T13:50",
+   "id": "2026-12-26-extra-uso-goteo",
+   "media": "18094892051706788"
   }
  ],
  "token_renovado": "2026-11-07"
