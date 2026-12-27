@@ -662,6 +662,7 @@ def grabacion_app(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
 FECHAS_USO = {"2026-12-23": "uso-abierto", "2026-12-24": "uso-empezar", "2026-12-25": "uso-reyes", "2026-12-26": "uso-goteo",
               "2026-12-27": "uso-bomba"}          # del 28 al 31, las historias 3D con personajes (FECHAS_HISTORIAS)
 FECHAS_HISTORIAS = {"2026-12-28": "historia-tomas", "2026-12-29": "historia-factura", "2026-12-30": "historia-huerta", "2026-12-31": "historia-ladera"}
+FECHAS_APP = {"2027-01-02": "app-parcela", "2027-01-03": "app-suelo"}   # grabados en la propia app (grabar_app.py)
 
 
 def uso_riego(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:

@@ -56,3 +56,11 @@ def test_historias_3d_con_mundo_y_personajes_distintos():
                     assert v["de"] in ids
         largo = reels30.ajustar(sp, 30.0)
         assert largo["duracion"] == 30.0 and largo["cierre"]["t0"] > sp["cierre"]["t0"]
+
+
+def test_grabaciones_de_la_app():
+    prog = {p["fecha"]: p for p in json.loads((RAIZ / "data" / "programados.json").read_text())["programados"]}
+    for f, n in reels30.FECHAS_APP.items():
+        assert prog[f]["nombre"] == n and prog[f]["hora_utc"] == "13:30"
+        it = reels30.item_extra(n, date.fromisoformat(f), "13:30")
+        assert it["tipo"] == "tres" and it["grabacion"] == n and it["voz"] and it["texto"].count(reels30.LLAMADA_RIEGO) == 1

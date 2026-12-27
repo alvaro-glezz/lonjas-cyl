@@ -90,6 +90,16 @@
    "nombre": "historia-ladera",
    "fecha": "2026-12-31",
    "hora_utc": "13:30"
+  },
+  {
+   "nombre": "app-parcela",
+   "fecha": "2027-01-02",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "app-suelo",
+   "fecha": "2027-01-03",
+   "hora_utc": "13:30"
   }
  ]
 }

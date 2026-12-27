@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       nombre:
-        description: "app-3d, app-suelo o todas"
+        description: "app-parcela, app-suelo o todas"
         default: "todas"
 permissions:
   contents: write          # sube unas fotos de muestra a la rama «previas-grabacion» (no toca main)
@@ -29,7 +29,7 @@ jobs:
           NOMBRE: ${{ inputs.nombre }}
         run: |
           mkdir -p salida
-          for n in app-3d app-suelo; do
+          for n in app-parcela app-suelo; do
             if [ "$NOMBRE" = "todas" ] || [ "$NOMBRE" = "$n" ]; then
               python scraper/grabar_app.py "$n" "salida/$n.mp4" --sin-voz || echo "FALLÓ $n"
             fi

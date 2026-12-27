@@ -4,7 +4,7 @@ Un Chromium sin pantalla maneja la página de verdad (datos reales del SIGPAC y 
 toque, un rótulo abajo y la marca arriba; la imagen sale del «screencast» de Chromium y los ratos de carga se
 recortan solos (cada cuadro dura como mucho MAX_QUIETO s). Después se mezcla la voz y la música como en los demás reels.
 
-  python grabar_app.py app-3d destino.mp4      (necesita red: en GitHub Actions)
+  python grabar_app.py app-parcela destino.mp4      (necesita red: en GitHub Actions)
 """
 from __future__ import annotations
 
@@ -28,7 +28,8 @@ CAPA = r"""
 (() => {
   const css = `#__marca{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:rgba(20,40,32,.86);color:#f4efe2;
     font:600 15px/1 system-ui,sans-serif;padding:8px 14px;border-radius:999px;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
-  #__rot{position:fixed;left:16px;right:16px;bottom:22px;z-index:99999;text-align:center;font:800 27px/1.15 system-ui,sans-serif;color:#fff;
+  #as-abrir{display:none!important}
+  #__rot{position:fixed;left:16px;right:16px;bottom:64px;z-index:99999;text-align:center;font:800 27px/1.15 system-ui,sans-serif;color:#fff;
     text-shadow:0 0 4px #000,0 2px 6px rgba(0,0,0,.8);pointer-events:none;transition:opacity .25s,transform .25s}
   #__rot.oculto{opacity:0;transform:translateY(12px)}
   .__dedo{position:fixed;z-index:99998;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.55);
@@ -55,13 +56,13 @@ CAPA = r"""
 """
 
 GRABACIONES = {
-    "app-3d": {
-        "gancho": "Tu parcela del SIGPAC, en 3D, en un minuto",
+    "app-parcela": {
+        "gancho": "Tu parcela del SIGPAC: pendiente y agua, en un minuto",
         "locucion": ("Así se usa el simulador de riego de Lonjas Castilla y León. Escribes la referencia de tu parcela del SIGPAC "
-                     "y aparece en el mapa, con su superficie, su pendiente y su altitud. La abres en tres dimensiones, con el relieve "
-                     "real, y ves las curvas de nivel, por dónde baja el agua y dónde se para. Gratis y sin clave."),
+                     "y aparece en el mapa, con su superficie, su pendiente y su altitud, sacadas del relieve del IGN. "
+                     "Ves las curvas de nivel, por dónde baja el agua y dónde se para. Gratis y sin clave."),
         "texto": ["📱 Así se usa el simulador de riego: grabado en la propia app, con una parcela real de regadío.",
-                  "Escribes la referencia SIGPAC, ves la superficie, la pendiente y la altitud, la abres en 3D con el relieve del IGN y ves las curvas de nivel, por dónde baja el agua y dónde se para."],
+                  "Escribes la referencia SIGPAC y ves la superficie, la pendiente y la altitud (relieve del IGN), las curvas de nivel, por dónde baja el agua y dónde se para. También la puedes abrir en 3D."],
     },
     "app-suelo": {
         "gancho": "Cuánta agua pide tu maíz, según tu suelo",
@@ -128,7 +129,7 @@ async def _rot(pag, t: str):
     await pag.evaluate("t => __rot(t)", t)
 
 
-async def guion_app_3d(pag, ref: str):
+async def guion_app_parcela(pag, ref: str):
     await _rot(pag, "Escribe la referencia de tu parcela")
     await _escribir(pag, "#ref", ref)
     await pag.wait_for_timeout(400)
@@ -137,20 +138,6 @@ async def guion_app_3d(pag, ref: str):
     await pag.wait_for_timeout(1500)
     await _rot(pag, "Superficie, pendiente y altitud")
     await _ver(pag, "#zona", 3.0)
-    await _rot(pag, "Ábrela en 3D, con el relieve real")
-    await _toque(pag, "#b-3d")
-    await pag.wait_for_selector("#visor:not([hidden])", timeout=60000)
-    await pag.wait_for_timeout(3500)
-    lienzo = await pag.locator("#visor-lienzo").bounding_box()
-    cx, cy = lienzo["x"] + lienzo["width"] / 2, lienzo["y"] + lienzo["height"] / 2
-    await pag.mouse.move(cx, cy); await pag.mouse.down()
-    for i in range(40):
-        await pag.mouse.move(cx - i * 3.5, cy + i * 0.6); await pag.wait_for_timeout(45)
-    await pag.mouse.up()
-    await pag.wait_for_timeout(1200)
-    # la lluvia en 3D es demasiado pesada para el Chromium sin tarjeta gráfica de GitHub: se vuelve al mapa
-    await _toque(pag, "#b-volver")
-    await pag.wait_for_selector("#visor", state="hidden", timeout=30000)
     await _rot(pag, "Curvas de nivel y por dónde baja el agua")
     await pag.evaluate("() => window.scrollTo({top: 0, behavior: 'smooth'})")
     await pag.wait_for_timeout(2600)
@@ -216,7 +203,7 @@ async def _grabar(nombre: str, fotos: Path | None = None) -> list[tuple[float, b
         await cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 88, "maxWidth": 1080, "maxHeight": 1920, "everyNthFrame": 1})
         await pag.wait_for_timeout(800)
         try:
-            await {"app-3d": guion_app_3d, "app-suelo": guion_app_suelo}[nombre](pag, ref)
+            await {"app-parcela": guion_app_parcela, "app-suelo": guion_app_suelo}[nombre](pag, ref)
         finally:
             if fotos:
                 await pag.screenshot(path=str(fotos))
