@@ -56,12 +56,12 @@ CAPA = r"""
 
 GRABACIONES = {
     "app-3d": {
-        "gancho": "Tu parcela del SIGPAC, en 3D y con lluvia",
+        "gancho": "Tu parcela del SIGPAC, en 3D, en un minuto",
         "locucion": ("Así se usa el simulador de riego de Lonjas Castilla y León. Escribes la referencia de tu parcela del SIGPAC "
                      "y aparece en el mapa, con su superficie, su pendiente y su altitud. La abres en tres dimensiones, con el relieve "
-                     "real, y haces llover para ver por dónde corre el agua. Gratis y sin clave."),
+                     "real, y ves las curvas de nivel, por dónde baja el agua y dónde se para. Gratis y sin clave."),
         "texto": ["📱 Así se usa el simulador de riego: grabado en la propia app, con una parcela real de regadío.",
-                  "Escribes la referencia SIGPAC, ves la superficie, la pendiente y la altitud, la abres en 3D con el relieve del IGN y haces llover para ver por dónde corre el agua."],
+                  "Escribes la referencia SIGPAC, ves la superficie, la pendiente y la altitud, la abres en 3D con el relieve del IGN y ves las curvas de nivel, por dónde baja el agua y dónde se para."],
     },
     "app-suelo": {
         "gancho": "Cuánta agua pide tu maíz, según tu suelo",
@@ -147,11 +147,19 @@ async def guion_app_3d(pag, ref: str):
     for i in range(40):
         await pag.mouse.move(cx - i * 3.5, cy + i * 0.6); await pag.wait_for_timeout(45)
     await pag.mouse.up()
-    await _rot(pag, "Haz llover…")
-    await _toque(pag, "#b-lluvia")
-    await pag.wait_for_timeout(5500)
-    await _rot(pag, "…y mira por dónde corre el agua")
-    await pag.wait_for_timeout(4500)
+    await pag.wait_for_timeout(1200)
+    # la lluvia en 3D es demasiado pesada para el Chromium sin tarjeta gráfica de GitHub: se vuelve al mapa
+    await _toque(pag, "#b-volver")
+    await pag.wait_for_selector("#visor", state="hidden", timeout=30000)
+    await _rot(pag, "Curvas de nivel y por dónde baja el agua")
+    await pag.evaluate("() => window.scrollTo({top: 0, behavior: 'smooth'})")
+    await pag.wait_for_timeout(2600)
+    await _toque(pag, "#capas [data-color=pendiente]")
+    await _rot(pag, "La pendiente, en colores")
+    await pag.evaluate("() => window.scrollTo({top: 0, behavior: 'smooth'})")
+    await pag.wait_for_timeout(2600)
+    await _rot(pag, "Y los puntos bajos, donde se para el agua")
+    await pag.wait_for_timeout(2600)
 
 
 async def guion_app_suelo(pag, ref: str):
