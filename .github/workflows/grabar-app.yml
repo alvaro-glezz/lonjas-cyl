@@ -8,7 +8,7 @@ on:
         description: "app-3d, app-suelo o todas"
         default: "todas"
 permissions:
-  contents: read
+  contents: write          # sube unas fotos de muestra a la rama «previas-grabacion» (no toca main)
 jobs:
   grabar:
     runs-on: ubuntu-latest
@@ -35,6 +35,12 @@ jobs:
             fi
           done
           ls -la salida
+      - name: Fotos de muestra (rama previas-grabacion)
+        run: |
+          mkdir -p fotos
+          for f in salida/*.mp4; do n=$(basename "$f" .mp4); ffmpeg -loglevel error -i "$f" -vf "fps=1/1.5,scale=270:-1" "fotos/$n-%02d.jpg"; ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" > "fotos/$n.duracion.txt" 2>/dev/null || true; done
+          cd fotos && git init -q && git checkout -q -b previas-grabacion && git add . && git -c user.name=robot -c user.email=robot@lonjas-cyl commit -qm "Fotos de la grabación" && \
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" previas-grabacion
       - uses: actions/upload-artifact@v4
         with:
           name: grabaciones

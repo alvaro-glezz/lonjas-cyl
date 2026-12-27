@@ -80,12 +80,12 @@ def _ref(r: dict) -> str:
     return ":".join(str(x[k]) for k in ("provincia", "municipio", "agregado", "zona", "poligono", "parcela", "recinto"))
 
 
-def elegir_recinto(pag) -> str:
-    """Un recinto real de tierra arable en regadío (de más de 2 ha) en alguna zona regable de la lista."""
+async def elegir_recinto(pag) -> str:
+    """Un recinto real de tierra arable en regadío (de 1,5 ha o más) en alguna zona regable de la lista."""
     for lon, lat in PUNTOS:
         try:
-            resp = pag.request.get(f"{WEB}/api/terreno?accion=recinto&lon={lon}&lat={lat}", timeout=30000)
-            r = resp.json()
+            resp = await pag.request.get(f"{WEB}/api/terreno?accion=recinto&lon={lon}&lat={lat}", timeout=30000)
+            r = await resp.json()
             if not resp.ok:
                 print(f"[grabar] {lon},{lat}: HTTP {resp.status} {str(r)[:120]}")
         except Exception as e:  # noqa: BLE001
@@ -100,112 +100,125 @@ def elegir_recinto(pag) -> str:
     raise RuntimeError("No encontré un recinto de regadío en las zonas de la lista")
 
 
-def _toque(pag, sel: str):
+async def _toque(pag, sel: str):
     el = pag.locator(sel).first
-    el.scroll_into_view_if_needed()
-    b = el.bounding_box()
-    pag.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+    await el.scroll_into_view_if_needed()
+    await pag.wait_for_timeout(350)
+    b = await el.bounding_box()
+    await pag.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
 
 
-def _escribir(pag, sel: str, texto: str):
-    _toque(pag, sel)
-    pag.locator(sel).first.fill("")
-    pag.keyboard.type(texto, delay=85)
+async def _escribir(pag, sel: str, texto: str):
+    await _toque(pag, sel)
+    await pag.locator(sel).first.fill("")
+    await pag.keyboard.type(texto, delay=85)
 
 
-def _ver(pag, sel: str, pausa: float = 0.9):
-    pag.evaluate("s => document.querySelector(s).scrollIntoView({behavior: 'smooth', block: 'start'})", sel)
-    pag.wait_for_timeout(int(pausa * 1000))
+async def _ver(pag, sel: str, pausa: float = 0.9):
+    await pag.evaluate("s => document.querySelector(s).scrollIntoView({behavior: 'smooth', block: 'start'})", sel)
+    await pag.wait_for_timeout(int(pausa * 1000))
 
 
-def guion_app_3d(pag, ref: str):
-    pag.evaluate("__rot('Escribe la referencia de tu parcela')")
-    _escribir(pag, "#ref", ref)
-    pag.wait_for_timeout(400)
-    _toque(pag, "#f-ref button[type=submit]")
-    pag.wait_for_selector("#b-3d:not([disabled])", timeout=60000)
-    pag.evaluate("__rot('Superficie, pendiente y altitud')")
-    _ver(pag, "#zona", 3.0)
-    pag.evaluate("__rot('Ábrela en 3D, con el relieve real')")
-    _toque(pag, "#b-3d")
-    pag.wait_for_selector("#visor:not([hidden])", timeout=60000)
-    pag.wait_for_timeout(3500)
-    lienzo = pag.locator("#visor-lienzo").bounding_box()
+async def _rot(pag, t: str):
+    await pag.evaluate("t => __rot(t)", t)
+
+
+async def guion_app_3d(pag, ref: str):
+    await _rot(pag, "Escribe la referencia de tu parcela")
+    await _escribir(pag, "#ref", ref)
+    await pag.wait_for_timeout(400)
+    await _toque(pag, "#f-ref button[type=submit]")
+    await pag.wait_for_selector("#b-3d:not([disabled])", timeout=60000)
+    await pag.wait_for_timeout(1500)
+    await _rot(pag, "Superficie, pendiente y altitud")
+    await _ver(pag, "#zona", 3.0)
+    await _rot(pag, "Ábrela en 3D, con el relieve real")
+    await _toque(pag, "#b-3d")
+    await pag.wait_for_selector("#visor:not([hidden])", timeout=60000)
+    await pag.wait_for_timeout(3500)
+    lienzo = await pag.locator("#visor-lienzo").bounding_box()
     cx, cy = lienzo["x"] + lienzo["width"] / 2, lienzo["y"] + lienzo["height"] / 2
-    pag.mouse.move(cx, cy); pag.mouse.down()
+    await pag.mouse.move(cx, cy); await pag.mouse.down()
     for i in range(40):
-        pag.mouse.move(cx - i * 3.5, cy + i * 0.6); pag.wait_for_timeout(45)
-    pag.mouse.up()
-    pag.evaluate("__rot('Haz llover…')")
-    _toque(pag, "#b-lluvia")
-    pag.wait_for_timeout(5500)
-    pag.evaluate("__rot('…y mira por dónde corre el agua')")
-    pag.wait_for_timeout(4500)
+        await pag.mouse.move(cx - i * 3.5, cy + i * 0.6); await pag.wait_for_timeout(45)
+    await pag.mouse.up()
+    await _rot(pag, "Haz llover…")
+    await _toque(pag, "#b-lluvia")
+    await pag.wait_for_timeout(5500)
+    await _rot(pag, "…y mira por dónde corre el agua")
+    await pag.wait_for_timeout(4500)
 
 
-def guion_app_suelo(pag, ref: str):
-    pag.evaluate("__rot('Tu parcela del SIGPAC')")
-    _escribir(pag, "#ref", ref)
-    _toque(pag, "#f-ref button[type=submit]")
-    pag.wait_for_selector("#b-3d:not([disabled])", timeout=60000)
-    pag.wait_for_selector("#suelo:not([hidden])", timeout=30000)
-    pag.evaluate("__rot('Su suelo, del mapa mundial de suelos')")
-    _ver(pag, "#suelo", 1.2)
-    _toque(pag, "#su-buscar")
+async def guion_app_suelo(pag, ref: str):
+    await _rot(pag, "Tu parcela del SIGPAC")
+    await _escribir(pag, "#ref", ref)
+    await _toque(pag, "#f-ref button[type=submit]")
+    await pag.wait_for_selector("#b-3d:not([disabled])", timeout=60000)
+    await pag.wait_for_selector("#suelo:not([hidden])", timeout=30000)
+    await _rot(pag, "Su suelo, del mapa mundial de suelos")
+    await _ver(pag, "#suelo", 1.2)
+    await _toque(pag, "#su-buscar")
     try:
-        pag.wait_for_function("() => !document.querySelector('#su-buscar').disabled && document.querySelector('#su-arena1').value !== '40'", timeout=25000)
+        await pag.wait_for_function("() => !document.querySelector('#su-buscar').disabled && document.querySelector('#su-arena1').value !== '40'", timeout=25000)
     except Exception:  # noqa: BLE001
         print("[grabar] SoilGrids no respondió: sigo con los valores de la página")
-    pag.wait_for_timeout(1200)
-    pag.evaluate("__rot('O escribe tu análisis')")
-    _toque(pag, "#su-calcular")
-    pag.wait_for_selector("#su-res:not([hidden])", timeout=30000)
-    _ver(pag, "#su-res", 2.6)
-    pag.evaluate("__rot('Elige el cultivo: maíz')")
-    _ver(pag, "#diseno", 1.0)
-    pag.select_option("#dz-cultivo", "maiz")
-    pag.wait_for_timeout(600)
-    _toque(pag, "#dz-calcular")
-    pag.wait_for_selector("#dz-res:not([hidden])", timeout=60000)
-    pag.evaluate("__rot('Cuánta agua necesita en un año seco')")
-    _ver(pag, "#dz-res", 4.5)
+    await pag.wait_for_timeout(1200)
+    await _rot(pag, "O escribe tu análisis")
+    await _toque(pag, "#su-calcular")
+    await pag.wait_for_selector("#su-res:not([hidden])", timeout=30000)
+    await _ver(pag, "#su-res", 2.6)
+    await _rot(pag, "Elige el cultivo: maíz")
+    await _ver(pag, "#diseno", 1.0)
+    await pag.select_option("#dz-cultivo", "maiz")
+    await pag.wait_for_timeout(600)
+    await _toque(pag, "#dz-calcular")
+    await pag.wait_for_selector("#dz-res:not([hidden])", timeout=60000)
+    await _rot(pag, "Cuánta agua necesita en un año seco")
+    await _ver(pag, "#dz-res", 4.5)
 
 
-def grabar(nombre: str, destino_frames: Path) -> list[tuple[float, bytes]]:
-    from playwright.sync_api import sync_playwright
+async def _grabar(nombre: str, fotos: Path | None = None) -> list[tuple[float, bytes]]:
+    import asyncio
+    from playwright.async_api import async_playwright
     cuadros: list[tuple[float, bytes]] = []
-    with sync_playwright() as p:
-        nav = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        ctx = nav.new_context(viewport={"width": 432, "height": 768}, device_scale_factor=2.5, is_mobile=True, has_touch=False,
-                              locale="es-ES", timezone_id="Europe/Madrid")
-        ctx.add_init_script(CAPA)
-        pag = ctx.new_page()
+    async with async_playwright() as p:
+        nav = await p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+        ctx = await nav.new_context(viewport={"width": 432, "height": 768}, device_scale_factor=2.5, is_mobile=True,
+                                    locale="es-ES", timezone_id="Europe/Madrid")
+        await ctx.add_init_script(CAPA)
+        pag = await ctx.new_page()
         errores: list[str] = []
         pag.on("pageerror", lambda e: errores.append(str(e)))
-        ref = elegir_recinto(pag)
-        pag.goto(URL, wait_until="networkidle", timeout=90000)
-        pag.wait_for_selector("#app:not([hidden])", timeout=60000)
-        pag.wait_for_timeout(2500)
-        cdp = ctx.new_cdp_session(pag)
+        ref = await elegir_recinto(pag)
+        await pag.goto(URL, wait_until="networkidle", timeout=90000)
+        await pag.wait_for_selector("#app:not([hidden])", timeout=60000)
+        await pag.wait_for_timeout(2500)
+        cdp = await ctx.new_cdp_session(pag)
 
         def cuadro(ev):
             cuadros.append((time.monotonic(), base64.b64decode(ev["data"])))
-            try:
-                cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]})
-            except Exception:  # noqa: BLE001
-                pass
+            asyncio.ensure_future(cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]}))
         cdp.on("Page.screencastFrame", cuadro)
-        cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 88, "maxWidth": 1080, "maxHeight": 1920, "everyNthFrame": 1})
-        pag.wait_for_timeout(800)
-        {"app-3d": guion_app_3d, "app-suelo": guion_app_suelo}[nombre](pag, ref)
-        pag.evaluate("__rot('')")
-        pag.evaluate("([a, b, c]) => __fin(a, b, c)", list(FIN))
-        pag.wait_for_timeout(3200)
-        cdp.send("Page.stopScreencast")
+        await cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 88, "maxWidth": 1080, "maxHeight": 1920, "everyNthFrame": 1})
+        await pag.wait_for_timeout(800)
+        try:
+            await {"app-3d": guion_app_3d, "app-suelo": guion_app_suelo}[nombre](pag, ref)
+        finally:
+            if fotos:
+                await pag.screenshot(path=str(fotos))
+        await _rot(pag, "")
+        await pag.evaluate("([a, b, c]) => __fin(a, b, c)", list(FIN))
+        await pag.wait_for_timeout(3200)
+        await cdp.send("Page.stopScreencast")
         if errores:
             print("[grabar] Errores de la página:", errores[:3])
-        nav.close()
+        await nav.close()
     return cuadros
+
+
+def grabar(nombre: str, destino: Path) -> list[tuple[float, bytes]]:
+    import asyncio
+    return asyncio.run(_grabar(nombre))
 
 
 def montar(cuadros: list[tuple[float, bytes]], destino: Path, minimo: float = 0.0) -> float:
