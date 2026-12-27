@@ -119,7 +119,12 @@ async def _ver(pag, sel: str, pausa: float = 0.9):
     await pag.wait_for_timeout(int(pausa * 1000))
 
 
+CUENTA: list = []
+
+
 async def _rot(pag, t: str):
+    if CUENTA:
+        print(f"[grabar] {time.monotonic() - CUENTA[1]:5.1f} s · {len(CUENTA[0])} cuadros · «{t}»")
     await pag.evaluate("t => __rot(t)", t)
 
 
@@ -183,8 +188,8 @@ async def _grabar(nombre: str, fotos: Path | None = None) -> list[tuple[float, b
     cuadros: list[tuple[float, bytes]] = []
     async with async_playwright() as p:
         nav = await p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        ctx = await nav.new_context(viewport={"width": 432, "height": 768}, device_scale_factor=2.5, is_mobile=True,
-                                    locale="es-ES", timezone_id="Europe/Madrid")
+        ctx = await nav.new_context(viewport={"width": 432, "height": 768}, device_scale_factor=2.0, is_mobile=True, bypass_csp=True,
+                                    locale="es-ES", timezone_id="Europe/Madrid")   # bypass_csp: la capa de rótulos lleva su <style>
         await ctx.add_init_script(CAPA)
         pag = await ctx.new_page()
         errores: list[str] = []
@@ -199,6 +204,7 @@ async def _grabar(nombre: str, fotos: Path | None = None) -> list[tuple[float, b
             cuadros.append((time.monotonic(), base64.b64decode(ev["data"])))
             asyncio.ensure_future(cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]}))
         cdp.on("Page.screencastFrame", cuadro)
+        CUENTA[:] = [cuadros, time.monotonic()]
         await cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 88, "maxWidth": 1080, "maxHeight": 1920, "everyNthFrame": 1})
         await pag.wait_for_timeout(800)
         try:
