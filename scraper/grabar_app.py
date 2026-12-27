@@ -84,12 +84,18 @@ def elegir_recinto(pag) -> str:
     """Un recinto real de tierra arable en regadío (de más de 2 ha) en alguna zona regable de la lista."""
     for lon, lat in PUNTOS:
         try:
-            r = pag.request.get(f"{WEB}/api/terreno?accion=recinto&lon={lon}&lat={lat}", timeout=30000).json()
+            resp = pag.request.get(f"{WEB}/api/terreno?accion=recinto&lon={lon}&lat={lat}", timeout=30000)
+            r = resp.json()
+            if not resp.ok:
+                print(f"[grabar] {lon},{lat}: HTTP {resp.status} {str(r)[:120]}")
         except Exception as e:  # noqa: BLE001
             print(f"[grabar] {lon},{lat}: {e}"); continue
         for rc in r.get("recintos", []):
-            if rc.get("uso") in ("TA", "TH") and (rc.get("regadio") or 0) > 0 and (rc.get("superficie") or 0) > 20000:
-                print(f"[grabar] Recinto elegido: {_ref(rc)} ({rc['uso']}, {rc['superficie'] / 10000:.1f} ha)")
+            print(f"[grabar] {lon},{lat}: {_ref(rc)} uso={rc.get('uso')} regadio={rc.get('regadio')} superficie={rc.get('superficie')}")
+            sup = rc.get("superficie") or 0
+            ha = sup / 10000 if sup > 1000 else sup                  # el SIGPAC da m² o ha según la versión
+            if rc.get("uso") in ("TA", "TH") and (rc.get("regadio") or 0) > 0 and ha >= 1.5:
+                print(f"[grabar] Recinto elegido: {_ref(rc)} ({rc['uso']}, {ha:.1f} ha)")
                 return _ref(rc)
     raise RuntimeError("No encontré un recinto de regadío en las zonas de la lista")
 
