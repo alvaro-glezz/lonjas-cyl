@@ -625,8 +625,30 @@ USO_RIEGO = {
                 "Diseño (aspersores, sectores y tuberías), calidad del agua y abonado, economía de la instalación y de la campaña,",
                 "y un resumen del proyecto para llevar a la cooperativa o al instalador."]),
 }
+def _guiones_historias():
+    import importlib.util
+    mod = importlib.util.spec_from_file_location("guiones_historias", Path(__file__).parent / "historias" / "guiones.py")
+    g = importlib.util.module_from_spec(mod); mod.loader.exec_module(g)
+    return g
+
+
+def historia_3d(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
+    """Historias 3D con personajes y terrenos (orden del dueño, 27 dic): cada una con su mundo, sus personajes y su guion."""
+    g = _guiones_historias()
+    h = g.HISTORIAS.get(nombre)
+    if not h:
+        return None
+    base = f"{hoy}-extra-{nombre}"
+    t = "\n".join([h["texto"][0], "", LLAMADA_RIEGO, *h["texto"][1:], "",
+                   "Historia inventada: las personas no existen; lo que hace la herramienta, sí.", redes.aviso_voz(), "",
+                   etiquetas("#regadio", "#riego", "#agricultores", "#castillayleon")])[:2150]
+    return {"tipo": "tres", "n": 0, "id": base, "texto": t, "video": base + ".mp4", "spec": g.spec(nombre), "pagina": "historias/escena.html",
+            "voz": True, "guion": h["locucion"], **({"hora_utc": hora_utc} if hora_utc else {})}
+
+
 FECHAS_USO = {"2026-12-23": "uso-abierto", "2026-12-24": "uso-empezar", "2026-12-25": "uso-reyes", "2026-12-26": "uso-goteo",
-              "2026-12-27": "uso-bomba", "2026-12-28": "uso-suelo", "2026-12-29": "uso-cuaderno", "2026-12-30": "uso-repaso"}
+              "2026-12-27": "uso-bomba"}          # del 28 al 31, las historias 3D con personajes (FECHAS_HISTORIAS)
+FECHAS_HISTORIAS = {"2026-12-28": "historia-tomas", "2026-12-29": "historia-factura", "2026-12-30": "historia-huerta", "2026-12-31": "historia-ladera"}
 
 
 def uso_riego(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
@@ -716,6 +738,8 @@ def item_extra(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
         return trigo_papel(hoy)
     if nombre in USO_RIEGO:
         return uso_riego(nombre, hoy, hora_utc)
+    if nombre.startswith("historia-"):
+        return historia_3d(nombre, hoy, hora_utc)
     r = riego(nombre)
     if r:
         spec, lineas = r
@@ -902,6 +926,11 @@ def guion_lleno(n: int) -> str | None:
 
 def ajustar(spec: dict, segundos: float) -> dict:
     """Alarga las escenas centrales (no la portada ni el cierre) para que la voz quepa entera."""
+    if "escenas" not in spec:                                   # historias 3D con personajes (historias/historia.js)
+        import importlib.util
+        mod = importlib.util.spec_from_file_location("guiones_historias", Path(__file__).parent / "historias" / "guiones.py")
+        g = importlib.util.module_from_spec(mod); mod.loader.exec_module(g)
+        return g.estirar(spec, segundos)
     total = sum(e["dur"] for e in spec["escenas"])
     falta = segundos - total
     medio = spec["escenas"][1:-1]

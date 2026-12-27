@@ -72,18 +72,23 @@
    "hora_utc": "13:30"
   },
   {
-   "nombre": "uso-suelo",
+   "nombre": "historia-tomas",
    "fecha": "2026-12-28",
    "hora_utc": "13:30"
   },
   {
-   "nombre": "uso-cuaderno",
+   "nombre": "historia-factura",
    "fecha": "2026-12-29",
    "hora_utc": "13:30"
   },
   {
-   "nombre": "uso-repaso",
+   "nombre": "historia-huerta",
    "fecha": "2026-12-30",
+   "hora_utc": "13:30"
+  },
+  {
+   "nombre": "historia-ladera",
+   "fecha": "2026-12-31",
    "hora_utc": "13:30"
   }
  ]
