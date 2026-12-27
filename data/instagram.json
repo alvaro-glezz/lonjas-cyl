@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra",
+ "franja": "extra:historia-tomas",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -906,6 +906,423 @@
    "texto": "🍽️ ¿Goteo o pivot? Padre e hijo, en la cocina (historia inventada).\n\n👉 Gratis y sin clave: enlace del perfil → Herramientas → «Simulador de riego».\n\nEl simulador de riego compara aspersión, goteo y pivot en tu parcela y los ordena según lo que más te importe: agua, dinero o trabajo.\n\nHistoria inventada: las personas no existen; lo que hace la herramienta, sí.\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-22-extra-uso-goteo.mp4",
+   "voz": true
+  },
+  {
+   "guion": "Agosto, en la vega. Tomás riega como siempre: a ojo. Su hija le pregunta cuánta agua le está echando, y él no lo sabe. Ella abre el simulador de riego: marca la parcela, elige maíz y pivot, y ve cuándo regar y cuánto cada vez. Gratis y sin clave, en Lonjas Castilla y León.",
+   "id": "2026-12-27-extra-historia-tomas",
+   "n": 0,
+   "pagina": "historias/escena.html",
+   "spec": {
+    "acciones": [
+     {
+      "anda": [
+       [
+        -4,
+        -29.6
+       ],
+       [
+        0.6,
+        -27.4
+       ]
+      ],
+      "quien": "lucia",
+      "t0": 3.6,
+      "t1": 7.4
+     },
+     {
+      "mira": "lucia",
+      "quien": "tomas",
+      "t0": 7.8
+     },
+     {
+      "mira": "tomas",
+      "quien": "lucia",
+      "t0": 7.4,
+      "t1": 11.6
+     },
+     {
+      "gesto": "rasca",
+      "quien": "tomas",
+      "t0": 9.6,
+      "t1": 11.8
+     },
+     {
+      "gesto": "movil",
+      "quien": "lucia",
+      "t0": 11.6,
+      "t1": 17.6
+     },
+     {
+      "mira": [
+       0.6,
+       -27.4
+      ],
+      "quien": "tomas",
+      "t0": 12.2
+     },
+     {
+      "gesto": "asiente",
+      "quien": "tomas",
+      "t0": 18.0,
+      "t1": 19.6
+     },
+     {
+      "mira": "tomas",
+      "quien": "lucia",
+      "t0": 18.2
+     },
+     {
+      "gesto": "enseña",
+      "quien": "lucia",
+      "t0": 19.8,
+      "t1": 21.4
+     }
+    ],
+    "bocadillos": [
+     {
+      "quien": "lucia",
+      "t0": 7.6,
+      "t1": 9.8,
+      "texto": "Papá, ¿cuánta agua le estás echando?"
+     },
+     {
+      "quien": "tomas",
+      "t0": 9.9,
+      "t1": 12.0,
+      "texto": "La de siempre. A ojo."
+     },
+     {
+      "quien": "tomas",
+      "t0": 18.0,
+      "t1": 20.0,
+      "texto": "Pues eso lo quiero yo."
+     },
+     {
+      "dx": -40,
+      "quien": "lucia",
+      "t0": 20.0,
+      "t1": 21.8,
+      "texto": "Es gratis, papá. Y sin clave."
+     }
+    ],
+    "cierre": {
+     "boton": "Enlace del perfil → Herramientas",
+     "t0": 21.8,
+     "texto": "Tu parcela, tu cultivo y tu agua. Gratis y sin clave.",
+     "titulo": "Simulador de riego"
+    },
+    "duracion": 24,
+    "ficcion": true,
+    "moviles": [
+     {
+      "nota": "Ejemplo de uso",
+      "sub": "Tu parcela · maíz · pivot",
+      "t0": 12.4,
+      "t1": 17.8,
+      "tarjetas": [
+       {
+        "texto": "Recinto del SIGPAC y su relieve en 3D",
+        "titulo": "Tu parcela"
+       },
+       {
+        "color": "#2f6b9a",
+        "texto": "Maíz regado con pivot",
+        "titulo": "Cultivo y sistema"
+       },
+       {
+        "color": "#b5762c",
+        "texto": "Cuándo regar y cuánto agua cada vez",
+        "titulo": "Balance de la campaña"
+       },
+       {
+        "color": "#7a4a9a",
+        "texto": "Lo que cuesta cada riego",
+        "titulo": "Bombeo y energía"
+       }
+      ]
+     }
+    ],
+    "mundo": {
+     "arboles": [
+      {
+       "n": 14,
+       "r": 18,
+       "tipo": "chopo",
+       "x": -60,
+       "z": 110
+      }
+     ],
+     "caminos": [
+      [
+       -380,
+       -31,
+       380,
+       -27
+      ],
+      [
+       60,
+       -29,
+       120,
+       220
+      ]
+     ],
+     "hora": "mediodia",
+     "llanos": [
+      {
+       "h": 0.4,
+       "r": 90,
+       "x": 0,
+       "z": 10
+      }
+     ],
+     "maizales": [
+      {
+       "alto": 2.3,
+       "n": 3600,
+       "x0": -18,
+       "x1": 20,
+       "z0": -6,
+       "z1": 14
+      }
+     ],
+     "pivots": [
+      {
+       "angulo": 1.2,
+       "r": 50,
+       "tramos": 5,
+       "vel": 0.06,
+       "x": 0,
+       "z": 42
+      }
+     ],
+     "pueblos": [
+      {
+       "n": 30,
+       "r": 34,
+       "silo": true,
+       "x": 150,
+       "z": 190
+      }
+     ],
+     "rio": {
+      "curva": 12,
+      "z": -95
+     },
+     "semilla": 4,
+     "tipo": "vega",
+     "vehiculos": [
+      {
+       "color": 15328988,
+       "giro": 0.05,
+       "tipo": "pickup",
+       "x": -12,
+       "z": -32.5
+      }
+     ],
+     "zonas": [
+      {
+       "cultivo": "maiz",
+       "r": 56,
+       "x": 0,
+       "z": 42
+      }
+     ]
+    },
+    "personajes": [
+     {
+      "bigote": true,
+      "camisa": 10111546,
+      "chaleco": 5065276,
+      "colorNombre": "#9a4a3a",
+      "colorSombrero": 2829102,
+      "edad": "mayor",
+      "id": "tomas",
+      "nombre": "Tomás",
+      "pantalon": 4867126,
+      "pelo": 10986395,
+      "piel": 13210223,
+      "rot": 0.15,
+      "sombrero": "boina",
+      "x": 2.5,
+      "z": -26.2
+     },
+     {
+      "altura": 0.96,
+      "camisa": 3107738,
+      "colorNombre": "#2f6b9a",
+      "colorSombrero": 3107642,
+      "id": "lucia",
+      "mangaCorta": true,
+      "nombre": "Lucía",
+      "pantalon": 3029580,
+      "peinado": "coleta",
+      "pelo": 5913124,
+      "piel": 14462607,
+      "rot": 1.2,
+      "sombrero": "gorra",
+      "x": -9.5,
+      "z": -30.8
+     }
+    ],
+    "planos": [
+     {
+      "desde": [
+       70,
+       48,
+       -95
+      ],
+      "fov": 40,
+      "hasta": [
+       26,
+       22,
+       -62
+      ],
+      "mira": [
+       0,
+       2,
+       42
+      ],
+      "miraHasta": [
+       2,
+       2,
+       -20
+      ],
+      "t0": 0,
+      "t1": 3.8
+     },
+     {
+      "desde": [
+       5.5,
+       2.5,
+       -36.5
+      ],
+      "fov": 42,
+      "hasta": [
+       3.2,
+       2.2,
+       -35.0
+      ],
+      "mira": [
+       0.5,
+       2.6,
+       -8
+      ],
+      "miraHasta": [
+       0.2,
+       1.6,
+       -24
+      ],
+      "t0": 3.8,
+      "t1": 7.6
+     },
+     {
+      "desde": {
+       "de": "tomas",
+       "off": [
+        0.8,
+        1.78,
+        -2.0
+       ]
+      },
+      "fov": 34,
+      "mira": "@lucia",
+      "t0": 7.6,
+      "t1": 9.9
+     },
+     {
+      "desde": {
+       "de": "lucia",
+       "off": [
+        -0.8,
+        1.7,
+        -2.0
+       ]
+      },
+      "fov": 33,
+      "mira": "@tomas",
+      "t0": 9.9,
+      "t1": 12.2
+     },
+     {
+      "desde": {
+       "de": "lucia",
+       "off": [
+        0.5,
+        1.8,
+        -1.1
+       ]
+      },
+      "fov": 44,
+      "mira": {
+       "de": "lucia",
+       "off": [
+        0.1,
+        1.25,
+        0.6
+       ]
+      },
+      "t0": 12.2,
+      "t1": 17.9
+     },
+     {
+      "desde": [
+       6.4,
+       1.7,
+       -34.4
+      ],
+      "fov": 38,
+      "hasta": [
+       5.7,
+       1.75,
+       -33.4
+      ],
+      "mira": [
+       1.55,
+       1.25,
+       -26.8
+      ],
+      "t0": 17.9,
+      "t1": 21.9
+     },
+     {
+      "desde": [
+       5.7,
+       1.75,
+       -33.4
+      ],
+      "fov": 42,
+      "hasta": [
+       12,
+       26,
+       -44
+      ],
+      "mira": [
+       1.55,
+       1.45,
+       -26.8
+      ],
+      "miraHasta": [
+       0,
+       2,
+       40
+      ],
+      "t0": 21.9,
+      "t1": 24
+     }
+    ],
+    "rotulos": [
+     {
+      "t0": 0.6,
+      "t1": 3.6,
+      "texto": "Agosto. Vega del Duero.",
+      "y": 1560
+     }
+    ]
+   },
+   "texto": "🌽 Agosto en la vega. Tomás riega su maíz como siempre: a ojo (historia inventada).\n\n👉 Gratis y sin clave: enlace del perfil → Herramientas → «Simulador de riego».\nSu hija abre el simulador de riego, marca la parcela del SIGPAC, elige maíz y pivot, y ve cuándo regar y cuánto agua cada vez.\n\nHistoria inventada: las personas no existen; lo que hace la herramienta, sí.\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-27-extra-historia-tomas.mp4",
    "voz": true
   }
  ],
