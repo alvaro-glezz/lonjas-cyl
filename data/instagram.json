@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra:historia-tomas",
+ "franja": "extra:app-parcela",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -1323,6 +1323,17 @@
    "texto": "🌽 Agosto en la vega. Tomás riega su maíz como siempre: a ojo (historia inventada).\n\n👉 Gratis y sin clave: enlace del perfil → Herramientas → «Simulador de riego».\nSu hija abre el simulador de riego, marca la parcela del SIGPAC, elige maíz y pivot, y ve cuándo regar y cuánto agua cada vez.\n\nHistoria inventada: las personas no existen; lo que hace la herramienta, sí.\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-27-extra-historia-tomas.mp4",
+   "voz": true
+  },
+  {
+   "grabacion": "app-parcela",
+   "guion": "Así se usa el simulador de riego de Lonjas Castilla y León. Escribes la referencia de tu parcela del SIGPAC y aparece en el mapa, con su superficie, su pendiente y su altitud, sacadas del relieve del IGN. Ves las curvas de nivel, por dónde baja el agua y dónde se para. Gratis y sin clave.",
+   "id": "2026-12-27-extra-app-parcela",
+   "n": 0,
+   "spec": {},
+   "texto": "📱 Así se usa el simulador de riego: grabado en la propia app, con una parcela real de regadío.\n\n👉 Gratis y sin clave: enlace del perfil → Herramientas → «Simulador de riego».\nEscribes la referencia SIGPAC y ves la superficie, la pendiente y la altitud (relieve del IGN), las curvas de nivel, por dónde baja el agua y dónde se para. También la puedes abrir en 3D.\n\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-27-extra-app-parcela.mp4",
    "voz": true
   }
  ],
