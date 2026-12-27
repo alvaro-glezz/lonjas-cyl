@@ -1,0 +1,42 @@
+name: Grabar la app (prueba)
+# Graba el simulador de riego (scraper/grabar_app.py) sin voz y deja los vídeos como artefacto, para revisarlos.
+# No publica nada.
+on:
+  workflow_dispatch:
+    inputs:
+      nombre:
+        description: "app-3d, app-suelo o todas"
+        default: "todas"
+permissions:
+  contents: read
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r scraper/requirements.txt "playwright==1.49.1" imageio-ffmpeg
+      - name: ffmpeg y Chromium
+        run: |
+          F=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+          mkdir -p "$HOME/bin" && ln -sf "$F" "$HOME/bin/ffmpeg" && echo "$HOME/bin" >> "$GITHUB_PATH"
+          python -m playwright install chromium || python -m playwright install --with-deps chromium
+      - name: Grabar
+        env:
+          NOMBRE: ${{ inputs.nombre }}
+        run: |
+          mkdir -p salida
+          for n in app-3d app-suelo; do
+            if [ "$NOMBRE" = "todas" ] || [ "$NOMBRE" = "$n" ]; then
+              python scraper/grabar_app.py "$n" "salida/$n.mp4" --sin-voz || echo "FALLÓ $n"
+            fi
+          done
+          ls -la salida
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grabaciones
+          path: salida/
+          retention-days: 3

@@ -646,6 +646,19 @@ def historia_3d(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
             "voz": True, "guion": h["locucion"], **({"hora_utc": hora_utc} if hora_utc else {})}
 
 
+def grabacion_app(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
+    """Reel grabado en la propia app (grabar_app.py): el simulador de verdad, con una parcela real de regadío."""
+    import grabar_app
+    g = grabar_app.GRABACIONES.get(nombre)
+    if not g:
+        return None
+    base = f"{hoy}-extra-{nombre}"
+    t = "\n".join([g["texto"][0], "", LLAMADA_RIEGO, *g["texto"][1:], "", redes.aviso_voz(), "",
+                   etiquetas("#regadio", "#riego", "#agricultores", "#castillayleon")])[:2150]
+    return {"tipo": "tres", "n": 0, "id": base, "texto": t, "video": base + ".mp4", "grabacion": nombre, "spec": {},
+            "voz": True, "guion": g["locucion"], **({"hora_utc": hora_utc} if hora_utc else {})}
+
+
 FECHAS_USO = {"2026-12-23": "uso-abierto", "2026-12-24": "uso-empezar", "2026-12-25": "uso-reyes", "2026-12-26": "uso-goteo",
               "2026-12-27": "uso-bomba"}          # del 28 al 31, las historias 3D con personajes (FECHAS_HISTORIAS)
 FECHAS_HISTORIAS = {"2026-12-28": "historia-tomas", "2026-12-29": "historia-factura", "2026-12-30": "historia-huerta", "2026-12-31": "historia-ladera"}
@@ -740,6 +753,8 @@ def item_extra(nombre: str, hoy: date, hora_utc: str = "") -> dict | None:
         return uso_riego(nombre, hoy, hora_utc)
     if nombre.startswith("historia-"):
         return historia_3d(nombre, hoy, hora_utc)
+    if nombre.startswith("app-"):
+        return grabacion_app(nombre, hoy, hora_utc)
     r = riego(nombre)
     if r:
         spec, lineas = r
@@ -941,6 +956,9 @@ def ajustar(spec: dict, segundos: float) -> dict:
 
 
 def reel(it: dict, destino: Path) -> Path:
+    if it.get("grabacion"):                                     # grabado en la propia app (grabar_app.py)
+        import grabar_app
+        return grabar_app.reel(it, destino)
     import tres3d
     spec, habla = it["spec"], None
     if it.get("voz"):
