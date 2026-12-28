@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-27T00:03+00:00",
+ "generado": "2026-12-28T22:59+00:00",
  "lonjas": [
   {
    "id": "salamanca",
@@ -9,7 +9,7 @@
    "fuente": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
    "estado": "activa",
    "nota": "Datos abiertos de la Diputación de Salamanca (licencia CC BY 4.0)",
-   "fecha": "2026-12-21",
+   "fecha": "2026-12-28",
    "precios": [
     {
      "id": "salamanca-trigo-blando",
@@ -86,7 +86,7 @@
      "cat": "Forrajes",
      "producto": "Paja",
      "unidad": "€/t",
-     "ant": 81.0,
+     "ant": 82.0,
      "act": 82.0,
      "clave": "paja"
     },
@@ -96,7 +96,7 @@
      "producto": "Lechazo extra",
      "unidad": "€/kg vivo",
      "ant": 10.55,
-     "act": 10.55
+     "act": 10.35
     },
     {
      "id": "salamanca-lechazo-hasta-11-kg",
@@ -104,7 +104,7 @@
      "producto": "Lechazo hasta 11 kg",
      "unidad": "€/kg vivo",
      "ant": 10.15,
-     "act": 10.15,
+     "act": 9.95,
      "clave": "lechazo"
     },
     {
@@ -113,7 +113,7 @@
      "producto": "Lechazo 11-13 kg",
      "unidad": "€/kg vivo",
      "ant": 9.35,
-     "act": 9.35
+     "act": 9.15
     },
     {
      "id": "salamanca-lechazo-13-15-kg",
@@ -233,7 +233,7 @@
      "cat": "Porcino blanco",
      "producto": "Lechones base 20 kg",
      "unidad": "€/ud",
-     "ant": 39.0,
+     "ant": 41.0,
      "act": 41.0,
      "clave": "lechones"
     },
@@ -334,16 +334,16 @@
      "cat": "Vacuno de carne",
      "producto": "Añojos menos de 350 kg",
      "unidad": "€/kg canal",
-     "ant": 6.62,
-     "act": 6.66
+     "ant": 6.66,
+     "act": 6.69
     },
     {
      "id": "salamanca-anojos-mas-de-350-kg",
      "cat": "Vacuno de carne",
      "producto": "Añojos más de 350 kg",
      "unidad": "€/kg canal",
-     "ant": 6.56,
-     "act": 6.6
+     "ant": 6.6,
+     "act": 6.63
     },
     {
      "id": "salamanca-erales",
@@ -405,7 +405,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://datosabiertossalamanca.es/dataset/cotizaciones-semanales-de-la-lonja-de-salamanca",
    "error": null,
-   "ultima_lectura": "2026-12-27T00:03+00:00",
+   "ultima_lectura": "2026-12-28T22:59+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -976,7 +976,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.lonjadeleon.es/lonja-patata-23-12-2026/",
    "error": null,
-   "ultima_lectura": "2026-12-27T00:03+00:00"
+   "ultima_lectura": "2026-12-28T22:59+00:00"
   },
   {
    "id": "segovia",
@@ -1250,7 +1250,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://www.fessegovia.es/wp-content/uploads/2026/12/LONJA-CEREALES-OVINO-Y-PORCINO-23.12.2026.pdf",
    "error": null,
-   "ultima_lectura": "2026-12-27T00:03+00:00",
+   "ultima_lectura": "2026-12-28T22:59+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1403,7 +1403,7 @@
    "comprobado": "2026-11-03T23:45:00+01:00",
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-27T00:03+00:00",
+   "ultima_lectura": "2026-12-28T22:59+00:00",
    "fallos": 0,
    "fallo_desde": null
   },
@@ -1510,7 +1510,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-27T00:03+00:00"
+   "ultima_lectura": "2026-12-28T22:59+00:00"
   },
   {
    "id": "mercado-ganados-salamanca",
@@ -1581,7 +1581,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-27T00:03+00:00"
+   "ultima_lectura": "2026-12-28T22:59+00:00"
   },
   {
    "id": "mesa-lechazo",
@@ -1620,7 +1620,7 @@
    ],
    "origen": "https://agriculturaganaderia.jcyl.es/web/es/estadistica-informacion-agraria/lonjas-2026.html",
    "error": null,
-   "ultima_lectura": "2026-12-27T00:03+00:00"
+   "ultima_lectura": "2026-12-28T22:59+00:00"
   },
   {
    "id": "zamora",
@@ -2420,6 +2420,10 @@
    [
     "2026-12-21",
     244.0
+   ],
+   [
+    "2026-12-28",
+    244.0
    ]
   ],
   "salamanca-trigo-blando": [
@@ -2465,6 +2469,10 @@
    ],
    [
     "2026-12-21",
+    244.0
+   ],
+   [
+    "2026-12-28",
     244.0
    ]
   ],
@@ -2512,6 +2520,10 @@
    [
     "2026-12-21",
     239.0
+   ],
+   [
+    "2026-12-28",
+    239.0
    ]
   ],
   "salamanca-triticale": [
@@ -2545,6 +2557,10 @@
    ],
    [
     "2026-12-21",
+    234.0
+   ],
+   [
+    "2026-12-28",
     234.0
    ]
   ],
@@ -2580,6 +2596,10 @@
    [
     "2026-12-21",
     82.0
+   ],
+   [
+    "2026-12-28",
+    82.0
    ]
   ],
   "salamanca-garbanzo-pedrosillano": [
@@ -2613,6 +2633,10 @@
    ],
    [
     "2026-12-21",
+    750.0
+   ],
+   [
+    "2026-12-28",
     750.0
    ]
   ],
@@ -2648,6 +2672,10 @@
    [
     "2026-12-21",
     1100.0
+   ],
+   [
+    "2026-12-28",
+    1100.0
    ]
   ],
   "salamanca-terneras-12-meses-menos-de-270-kg": [
@@ -2681,6 +2709,10 @@
    ],
    [
     "2026-12-21",
+    7.4
+   ],
+   [
+    "2026-12-28",
     7.4
    ]
   ],
@@ -2716,6 +2748,10 @@
    [
     "2026-12-21",
     7.14
+   ],
+   [
+    "2026-12-28",
+    7.14
    ]
   ],
   "salamanca-anojos-menos-de-350-kg": [
@@ -2750,6 +2786,10 @@
    [
     "2026-12-21",
     6.66
+   ],
+   [
+    "2026-12-28",
+    6.69
    ]
   ],
   "salamanca-anojos-mas-de-350-kg": [
@@ -2784,6 +2824,10 @@
    [
     "2026-12-21",
     6.6
+   ],
+   [
+    "2026-12-28",
+    6.63
    ]
   ],
   "salamanca-erales": [
@@ -2817,6 +2861,10 @@
    ],
    [
     "2026-12-21",
+    5.24
+   ],
+   [
+    "2026-12-28",
     5.24
    ]
   ],
@@ -2852,6 +2900,10 @@
    [
     "2026-12-21",
     5.13
+   ],
+   [
+    "2026-12-28",
+    5.13
    ]
   ],
   "salamanca-vacas": [
@@ -2885,6 +2937,10 @@
    ],
    [
     "2026-12-21",
+    6.06
+   ],
+   [
+    "2026-12-28",
     6.06
    ]
   ],
@@ -2920,6 +2976,10 @@
    [
     "2026-12-21",
     5.26
+   ],
+   [
+    "2026-12-28",
+    5.26
    ]
   ],
   "salamanca-terneros": [
@@ -2953,6 +3013,10 @@
    ],
    [
     "2026-12-21",
+    5.82
+   ],
+   [
+    "2026-12-28",
     5.82
    ]
   ],
@@ -2988,6 +3052,10 @@
    [
     "2026-12-21",
     5.36
+   ],
+   [
+    "2026-12-28",
+    5.36
    ]
   ],
   "salamanca-terneros-del-pais": [
@@ -3021,6 +3089,10 @@
    ],
    [
     "2026-12-21",
+    3.99
+   ],
+   [
+    "2026-12-28",
     3.99
    ]
   ],
@@ -3056,6 +3128,10 @@
    [
     "2026-12-21",
     10.15
+   ],
+   [
+    "2026-12-28",
+    9.95
    ]
   ],
   "salamanca-lechazo-11-13-kg": [
@@ -3090,6 +3166,10 @@
    [
     "2026-12-21",
     9.35
+   ],
+   [
+    "2026-12-28",
+    9.15
    ]
   ],
   "salamanca-cordero-15-19-kg": [
@@ -3123,6 +3203,10 @@
    ],
    [
     "2026-12-21",
+    7.4
+   ],
+   [
+    "2026-12-28",
     7.4
    ]
   ],
@@ -3158,6 +3242,10 @@
    [
     "2026-12-21",
     1.055
+   ],
+   [
+    "2026-12-28",
+    1.055
    ]
   ],
   "salamanca-cerdo-normal": [
@@ -3191,6 +3279,10 @@
    ],
    [
     "2026-12-21",
+    1.045
+   ],
+   [
+    "2026-12-28",
     1.045
    ]
   ],
@@ -3226,6 +3318,10 @@
    [
     "2026-12-21",
     1.61
+   ],
+   [
+    "2026-12-28",
+    1.61
    ]
   ],
   "salamanca-lechones-base-20-kg": [
@@ -3259,6 +3355,10 @@
    ],
    [
     "2026-12-21",
+    41.0
+   ],
+   [
+    "2026-12-28",
     41.0
    ]
   ],
@@ -3294,6 +3394,10 @@
    [
     "2026-12-21",
     41.0
+   ],
+   [
+    "2026-12-28",
+    41.0
    ]
   ],
   "salamanca-tostones-6-8-kg": [
@@ -3327,6 +3431,10 @@
    ],
    [
     "2026-12-21",
+    41.0
+   ],
+   [
+    "2026-12-28",
     41.0
    ]
   ],
@@ -3362,6 +3470,10 @@
    [
     "2026-12-21",
     3.21
+   ],
+   [
+    "2026-12-28",
+    3.21
    ]
   ],
   "salamanca-iberico-cebo": [
@@ -3396,6 +3508,10 @@
    [
     "2026-12-21",
     3.08
+   ],
+   [
+    "2026-12-28",
+    3.08
    ]
   ],
   "salamanca-lechones-ibericos": [
@@ -3429,6 +3545,10 @@
    ],
    [
     "2026-12-21",
+    6.32
+   ],
+   [
+    "2026-12-28",
     6.32
    ]
   ],
@@ -5644,6 +5764,10 @@
    [
     "2026-12-21",
     210.0
+   ],
+   [
+    "2026-12-28",
+    210.0
    ]
   ],
   "salamanca-centeno": [
@@ -5677,6 +5801,10 @@
    ],
    [
     "2026-12-21",
+    229.0
+   ],
+   [
+    "2026-12-28",
     229.0
    ]
   ],
@@ -5712,6 +5840,10 @@
    [
     "2026-12-21",
     10.55
+   ],
+   [
+    "2026-12-28",
+    10.35
    ]
   ],
   "salamanca-lechazo-13-15-kg": [
@@ -5745,6 +5877,10 @@
    ],
    [
     "2026-12-21",
+    7.85
+   ],
+   [
+    "2026-12-28",
     7.85
    ]
   ],
@@ -5780,6 +5916,10 @@
    [
     "2026-12-21",
     6.8
+   ],
+   [
+    "2026-12-28",
+    6.8
    ]
   ],
   "salamanca-cordero-23-25-5-kg": [
@@ -5813,6 +5953,10 @@
    ],
    [
     "2026-12-21",
+    6.5
+   ],
+   [
+    "2026-12-28",
     6.5
    ]
   ],
@@ -5848,6 +5992,10 @@
    [
     "2026-12-21",
     6.1
+   ],
+   [
+    "2026-12-28",
+    6.1
    ]
   ],
   "salamanca-cordero-28-34-kg": [
@@ -5878,6 +6026,10 @@
    [
     "2026-12-21",
     5.35
+   ],
+   [
+    "2026-12-28",
+    5.35
    ]
   ],
   "salamanca-cordero-mas-de-34-kg": [
@@ -5907,6 +6059,10 @@
    ],
    [
     "2026-12-21",
+    5.1
+   ],
+   [
+    "2026-12-28",
     5.1
    ]
   ],
@@ -5942,6 +6098,10 @@
    [
     "2026-12-21",
     1.4
+   ],
+   [
+    "2026-12-28",
+    1.4
    ]
   ],
   "salamanca-oveja-de-vida": [
@@ -5976,6 +6136,10 @@
    [
     "2026-12-21",
     162.5
+   ],
+   [
+    "2026-12-28",
+    162.5
    ]
   ],
   "salamanca-cerdas-de-desvieje": [
@@ -6009,6 +6173,10 @@
    ],
    [
     "2026-12-21",
+    0.375
+   ],
+   [
+    "2026-12-28",
     0.375
    ]
   ],
@@ -7569,6 +7737,10 @@
    ],
    [
     "2026-12-21",
+    4.13
+   ],
+   [
+    "2026-12-28",
     4.13
    ]
   ],
