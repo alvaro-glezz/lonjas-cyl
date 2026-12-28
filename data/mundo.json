@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24",
+ "generado": "2026-12-28",
  "europa": {
   "semana": {
    "ini": "2026-12-14",
@@ -551,17 +551,17 @@
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Valladolid",
-      "cyl": true,
-      "precio": 247.0,
-      "ant": 247.0,
-      "fase": "salida de almacén"
-     },
-     {
       "plaza": "Huesca",
       "cyl": false,
       "precio": 247.0,
       "ant": 248.0,
+      "fase": "salida de almacén"
+     },
+     {
+      "plaza": "Valladolid",
+      "cyl": true,
+      "precio": 247.0,
+      "ant": 247.0,
       "fase": "salida de almacén"
      },
      {
@@ -586,17 +586,17 @@
       "fase": "salida de almacén"
      },
      {
-      "plaza": "Burgos",
-      "cyl": true,
-      "precio": 238.0,
-      "ant": 241.0,
-      "fase": "salida de almacén"
-     },
-     {
       "plaza": "Palencia",
       "cyl": true,
       "precio": 238.0,
       "ant": 240.0,
+      "fase": "salida de almacén"
+     },
+     {
+      "plaza": "Burgos",
+      "cyl": true,
+      "precio": 238.0,
+      "ant": 241.0,
       "fase": "salida de almacén"
      },
      {
