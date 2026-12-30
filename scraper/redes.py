@@ -674,6 +674,15 @@ def elegir(franja: str, datos: dict, estado: dict, hoy: date) -> dict | None:
     """Qué toca publicar en esa franja (o None). No crea archivos."""
     dia = hoy.weekday()
     import campana
+    if franja.startswith("fabrica:"):                # ensayo a mano: «fabrica:AAAA-MM-DD:extra|tarde|diario» (con probar=si)
+        import importlib.util
+        mod = importlib.util.spec_from_file_location("fabrica", Path(__file__).parent / "historias" / "fabrica.py")
+        fab = importlib.util.module_from_spec(mod); mod.loader.exec_module(fab)
+        _, dia_f, fr = franja.split(":")
+        it = fab.item_franja(fr, date.fromisoformat(dia_f), datos)
+        if it:
+            it = {**it, "id": it["id"].replace(dia_f, hoy.isoformat(), 1), "video": it["video"].replace(dia_f, hoy.isoformat(), 1)}
+        return it
     if campana.triple(hoy) and franja in campana.FRANJAS_TRIPLE:   # 30 dic – 10 ene: 3 reels 3D al día
         try:
             import importlib.util
