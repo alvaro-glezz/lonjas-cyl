@@ -467,14 +467,14 @@ def item(franja: str, hoy: date, datos: dict | None = None) -> dict | None:
 
 # ------------------------------------------------------------------ 14:30: vídeos de los plugins, todos en 3D y con datos reales
 # monedas (money-split), dominó (chain-reaction), videojuego de vóxeles (pixel-game), diorama de papel (papercut)
-# y silo abierto en corte (cross-section).
+# silo abierto en corte (cross-section) y muñeco de plastilina con rayos X de la cartera (zack-d-films).
 EXTRA = {"2026-12-31": ("monedas", "trigo"), "2027-01-01": ("pixel", "cebada"), "2027-01-02": ("silo", "trigo"),
-         "2027-01-03": ("papel", "cebada"), "2027-01-04": ("domino", "centeno"), "2027-01-05": ("pixel", "trigo"),
+         "2027-01-03": ("papel", "cebada"), "2027-01-04": ("domino", "centeno"), "2027-01-05": ("cartera", "trigo"),
          "2027-01-06": ("silo", "maiz"), "2027-01-07": ("monedas", "cebada"), "2027-01-08": ("papel", "centeno"),
-         "2027-01-09": ("pixel", "triticale"), "2027-01-10": ("silo", "cebada")}
+         "2027-01-09": ("pixel", "triticale"), "2027-01-10": ("cartera", "cebada")}
 CAMIONES = 24          # ejemplo de una cosecha: 100 ha × 6 t/ha = 600 t = 24 camiones de 25 t
 PAGINA = {"monedas": "videos/monedas.html", "domino": "videos/domino.html", "pixel": "videos/pixel.html", "papel": "papel/escena.html",
-          "silo": "videos/silo.html"}
+          "silo": "videos/silo.html", "cartera": "videos/cartera.html"}
 CON_PAPEL = ("trigo", "cebada", "centeno", "triticale")     # el diorama dibuja una espiga: no vale para maíz ni avena
 
 
@@ -558,6 +558,13 @@ def extra(hoy: date, datos: dict | None = None) -> dict | None:
                  f"El mismo silo, {_miles(dif * 100)} € de diferencia. Sin portes ni calidad."]
         voz = (f"¿Qué hay dentro de tu silo? Cien toneladas de {nom}. En {la} valen {_miles(pa * 100)} euros; en {lb}, {_miles(pb * 100)}. "
                f"El mismo silo, {_miles(dif * 100)} euros de diferencia. Compara gratis en Lonjas Castilla y León.")
+    elif estilo == "cartera":
+        spec["datos"] = {"producto": nom.upper(), "filas": [[la, pa], [lb, pb]], "camion": round(dif * 25),
+                         "nota": "Un camión de 25 t. Precios publicados por cada lonja, sin portes ni calidad."}
+        texto = [f"🤔 ¿Y si vendes {art} {nom} en la lonja que más paga?", *lista,
+                 f"En un camión de 25 t: {_miles(dif * 25)} € más en tu cartera ({la} frente a {lb}). Sin portes ni calidad."]
+        voz = (f"¿Y si vendes {art} {nom} en la lonja que más paga? {la}, {_n(pa)} euros la tonelada; {lb}, {_n(pb)}. "
+               f"En un camión de veinticinco toneladas, {_miles(dif * 25)} euros más en tu cartera. Compara gratis en Lonjas Castilla y León.")
     else:
         return None
     base = f"{hoy}-extra-{estilo}-{clave}"
