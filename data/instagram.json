@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "extra",
+ "franja": "fabrica:2027-01-01:extra",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -1865,6 +1865,44 @@
    "texto": "🪙 Un camión de 25 t de trigo: lo que paga cada lonja, en monedas.\n\n👉 Todas las lonjas, comparadas y gratis: enlace del perfil, «Precios de hoy».\n• Salamanca: 244 €/t × 25 t = 6.100 € (28 dic)\n• Segovia: 234 €/t × 25 t = 5.850 € (23 dic)\n• León: 233 €/t × 25 t = 5.825 € (30 dic)\nEntre Salamanca y León: 275 € por el mismo camión. Sin portes ni calidad.\n\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#lonjas #cereal #agricultores #castillayleon #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-30-extra-monedas-trigo.mp4",
+   "voz": true
+  },
+  {
+   "guion": "Nivel uno: vender la cebada. Jefe final: vender a ciegas. Tu arma: comparar lonjas. Salamanca paga 239 euros la tonelada; León, 228. Son 275 euros más por camión. Compara gratis en Lonjas Castilla y León.",
+   "hora_utc": "13:30",
+   "id": "2026-12-30-extra-pixel-cebada",
+   "n": 0,
+   "pagina": "videos/pixel.html",
+   "spec": {
+    "datos": {
+     "camion": 275,
+     "filas": [
+      [
+       "Salamanca",
+       "239"
+      ],
+      [
+       "Segovia",
+       "229"
+      ],
+      [
+       "León",
+       "228"
+      ]
+     ],
+     "nota": "Precios publicados por cada lonja (€/t). Sin portes ni calidad.",
+     "producto": "CEBADA"
+    },
+    "llamada": [
+     "Compara todas las lonjas, gratis",
+     "Enlace del perfil · Precios de hoy"
+    ],
+    "marca": "LONJAS CyL · PRECIOS DE VERDAD",
+    "vueltas": 2
+   },
+   "texto": "🎮 Vender la cebada, nivel 1-1. Jefe final: «vender a ciegas». Tu arma: comparar lonjas.\n\n👉 Todas las lonjas, comparadas y gratis: enlace del perfil, «Precios de hoy».\n• Salamanca: 239 €/t (28 dic)\n• Segovia: 229 €/t (23 dic)\n• León: 228 €/t (30 dic)\nEntre Salamanca y León: 11 €/t, 275 € por un camión de 25 t. Sin portes ni calidad.\n\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#lonjas #cereal #agricultores #castillayleon #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-30-extra-pixel-cebada.mp4",
    "voz": true
   }
  ],
