@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "fabrica:2027-01-05:extra",
+ "franja": "fabrica:2026-12-30:tarde",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -1971,6 +1971,409 @@
    "texto": "🤔 ¿Y si vendes el trigo en la lonja que más paga?\n\n👉 Todas las lonjas, comparadas y gratis: enlace del perfil, «Precios de hoy».\n• Salamanca: 244 €/t (28 dic)\n• Segovia: 234 €/t (23 dic)\n• León: 233 €/t (30 dic)\nEn un camión de 25 t: 275 € más en tu cartera (Salamanca frente a León). Sin portes ni calidad.\n\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#lonjas #cereal #agricultores #castillayleon #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-30-extra-cartera-trigo.mp4",
+   "voz": true
+  },
+  {
+   "guion": "¿Cuánta agua le echas al maíz? Con el simulador de riego marcas tu parcela, eliges cultivo y sistema, y ves cuándo regar y cuánto cada vez. Gratis y sin clave, en Lonjas Castilla y León.",
+   "h3d": {
+    "guion": "agua",
+    "mundo": "vega-pivot",
+    "pareja": 0,
+    "tipo": "riego",
+    "var": 0
+   },
+   "hora_utc": "17:47",
+   "id": "2026-12-30-tarde-h3d-agua",
+   "n": 0,
+   "pagina": "historias/escena.html",
+   "spec": {
+    "acciones": [
+     {
+      "anda": [
+       [
+        6.730990290162003,
+        -28.920317520907226
+       ],
+       [
+        4.332091286650636,
+        -26.122918761174862
+       ]
+      ],
+      "quien": "b",
+      "t0": 3.4,
+      "t1": 7.2
+     },
+     {
+      "mira": "b",
+      "quien": "a",
+      "t0": 6.6
+     },
+     {
+      "mira": "a",
+      "quien": "b",
+      "t0": 7.2
+     },
+     {
+      "gesto": "brazos",
+      "quien": "b",
+      "t0": 7.5,
+      "t1": 9.7
+     },
+     {
+      "gesto": "rasca",
+      "quien": "a",
+      "t0": 9.9,
+      "t1": 11.8
+     },
+     {
+      "gesto": "enseña",
+      "quien": "b",
+      "t0": 12.0,
+      "t1": 17.8
+     },
+     {
+      "gesto": "movil",
+      "quien": "a",
+      "t0": 12.2,
+      "t1": 17.8
+     },
+     {
+      "gesto": "asiente",
+      "quien": "a",
+      "t0": 17.9,
+      "t1": 19.8
+     },
+     {
+      "gesto": "señala",
+      "quien": "b",
+      "t0": 19.9,
+      "t1": 21.6
+     }
+    ],
+    "aviso": "Historia inventada",
+    "bocadillos": [
+     {
+      "quien": "b",
+      "t0": 7.5,
+      "t1": 9.8,
+      "texto": "¿Cuánta agua le echas al maíz?"
+     },
+     {
+      "quien": "a",
+      "t0": 9.9,
+      "t1": 12.0,
+      "texto": "La de siempre. A ojo."
+     },
+     {
+      "quien": "a",
+      "t0": 17.9,
+      "t1": 19.9,
+      "texto": "Pues eso lo quiero yo."
+     },
+     {
+      "dx": -30,
+      "quien": "b",
+      "t0": 19.9,
+      "t1": 21.8,
+      "texto": "Gratis y sin clave."
+     }
+    ],
+    "cierre": {
+     "boton": "Enlace del perfil → Herramientas",
+     "t0": 21.8,
+     "texto": "Gratis y sin clave, con tu parcela del SIGPAC.",
+     "titulo": "Simulador de riego"
+    },
+    "duracion": 24.0,
+    "ficcion": true,
+    "moviles": [
+     {
+      "nota": "Ejemplo de uso",
+      "sub": "Tu parcela · maíz",
+      "t0": 12.2,
+      "t1": 17.8,
+      "tarjetas": [
+       {
+        "texto": "Recinto del SIGPAC y su relieve",
+        "titulo": "Tu parcela"
+       },
+       {
+        "color": "#2f6b9a",
+        "texto": "Maíz con pivot, cobertura o goteo",
+        "titulo": "Cultivo y sistema"
+       },
+       {
+        "color": "#b5762c",
+        "texto": "Cuándo regar y cuánto cada vez",
+        "titulo": "Balance de la campaña"
+       }
+      ]
+     }
+    ],
+    "mundo": {
+     "caminos": [
+      [
+       -380,
+       -31,
+       380,
+       -27
+      ]
+     ],
+     "hora": "mediodia",
+     "llanos": [
+      {
+       "h": 0.4,
+       "r": 90,
+       "x": 0,
+       "z": 10
+      }
+     ],
+     "maizales": [
+      {
+       "alto": 2.3,
+       "n": 3200,
+       "x0": -18,
+       "x1": 20,
+       "z0": -6,
+       "z1": 14
+      }
+     ],
+     "pivots": [
+      {
+       "angulo": 1.2,
+       "r": 50,
+       "tramos": 5,
+       "vel": 0.06,
+       "x": 0,
+       "z": 42
+      }
+     ],
+     "pueblos": [
+      {
+       "n": 30,
+       "r": 34,
+       "silo": true,
+       "x": 150,
+       "z": 190
+      }
+     ],
+     "rio": {
+      "curva": 12,
+      "z": -95
+     },
+     "semilla": 4,
+     "tipo": "vega",
+     "vehiculos": [
+      {
+       "giro": 0.05,
+       "tipo": "pickup",
+       "x": -12,
+       "z": -32.5
+      }
+     ],
+     "zonas": [
+      {
+       "cultivo": "maiz",
+       "r": 56,
+       "x": 0,
+       "z": 42
+      }
+     ]
+    },
+    "personajes": [
+     {
+      "bigote": true,
+      "camisa": 9071178,
+      "chaqueta": 4872762,
+      "colorNombre": "#2f6b9a",
+      "colorSombrero": 3103370,
+      "id": "a",
+      "nombre": "Julián",
+      "pantalon": 3815990,
+      "pelo": 3811870,
+      "piel": 13144942,
+      "rot": 0.15,
+      "sombrero": "gorra",
+      "x": 2.5,
+      "z": -26.2
+     },
+     {
+      "altura": 0.96,
+      "camisa": 10132122,
+      "chaqueta": 3103306,
+      "colorNombre": "#b5762c",
+      "colorSombrero": 11551290,
+      "id": "b",
+      "nombre": "Marta",
+      "pantalon": 3029580,
+      "peinado": "coleta",
+      "pelo": 2759186,
+      "piel": 14462607,
+      "rot": -0.7088588084910223,
+      "sombrero": "gorro",
+      "x": 9.662977961120342,
+      "z": -32.339360449469005
+     }
+    ],
+    "planos": [
+     {
+      "desde": [
+       70,
+       48,
+       -95
+      ],
+      "fov": 42,
+      "hasta": [
+       26,
+       22,
+       -62
+      ],
+      "mira": [
+       0,
+       2,
+       42
+      ],
+      "miraHasta": [
+       2,
+       2,
+       -20
+      ],
+      "t0": 0,
+      "t1": 3.6
+     },
+     {
+      "desde": [
+       1.0741392324750891,
+       2.0,
+       -18.905007123263704
+      ],
+      "fov": 44,
+      "hasta": [
+       1.8387531117007325,
+       1.7,
+       -20.53760187264137
+      ],
+      "mira": [
+       4.2533849571616855,
+       1.3,
+       -27.982032881851264
+      ],
+      "miraHasta": [
+       3.416045643325318,
+       1.35,
+       -26.16145938058743
+      ],
+      "t0": 3.6,
+      "t1": 7.4
+     },
+     {
+      "desde": {
+       "de": "a",
+       "off": [
+        1.05,
+        1.74,
+        -2.9
+       ]
+      },
+      "fov": 30,
+      "mira": "@b",
+      "t0": 7.4,
+      "t1": 9.8
+     },
+     {
+      "desde": {
+       "de": "b",
+       "off": [
+        -1.05,
+        1.7,
+        -2.9
+       ]
+      },
+      "fov": 30,
+      "mira": "@a",
+      "t0": 9.8,
+      "t1": 12.0
+     },
+     {
+      "desde": {
+       "de": "a",
+       "off": [
+        0.45,
+        1.85,
+        -1.1
+       ]
+      },
+      "fov": 44,
+      "mira": {
+       "de": "a",
+       "off": [
+        0.1,
+        1.3,
+        0.6
+       ]
+      },
+      "t0": 12.0,
+      "t1": 17.8
+     },
+     {
+      "desde": [
+       3.649372636525733,
+       1.7,
+       -31.707249221259623
+      ],
+      "fov": 38,
+      "hasta": [
+       3.6118736554756663,
+       1.8,
+       -30.81596156829445
+      ],
+      "mira": [
+       3.416045643325318,
+       1.25,
+       -26.16145938058743
+      ],
+      "t0": 17.8,
+      "t1": 21.9
+     },
+     {
+      "desde": [
+       3.6118736554756663,
+       1.8,
+       -30.81596156829445
+      ],
+      "fov": 42,
+      "hasta": [
+       4.166025264326652,
+       20,
+       -43.98721243989091
+      ],
+      "mira": [
+       3.416045643325318,
+       1.25,
+       -26.16145938058743
+      ],
+      "miraHasta": [
+       0,
+       2,
+       42
+      ],
+      "t0": 21.9,
+      "t1": 24.0
+     }
+    ],
+    "rotulos": [
+     {
+      "t0": 0.4,
+      "t1": 3.5,
+      "tam": 74,
+      "texto": "¿Cuánta agua le echas? «La de siempre»",
+      "y": 1540
+     }
+    ]
+   },
+   "texto": "💧 ¿Cuánta agua le echas al maíz? «La de siempre» (historia inventada).\n\n👉 Gratis y sin clave: enlace del perfil → Herramientas → «Simulador de riego».\nEn el simulador de riego marcas tu parcela, eliges cultivo y sistema, y ves cuándo regar y cuánto cada vez.\n\nHistoria inventada: las personas no existen; lo que hace la herramienta, sí.\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#regadio #riego #agricultores #castillayleon #lonjas #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-30-tarde-h3d-agua.mp4",
    "voz": true
   }
  ],
