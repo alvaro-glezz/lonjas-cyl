@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "fabrica:2027-01-02:extra",
+ "franja": "fabrica:2027-01-05:extra",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -1937,6 +1937,40 @@
    "texto": "🔎 ¿Qué hay dentro de tu silo? 100 t de trigo (silo de ejemplo) y lo que valen en cada lonja.\n\n👉 Todas las lonjas, comparadas y gratis: enlace del perfil, «Precios de hoy».\n• En Salamanca: 244 €/t × 100 t = 24.400 € (28 dic)\n• En León: 233 €/t × 100 t = 23.300 € (30 dic)\nEl mismo silo, 1.100 € de diferencia. Sin portes ni calidad.\n\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#lonjas #cereal #agricultores #castillayleon #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
    "tipo": "tres",
    "video": "2026-12-30-extra-silo-trigo.mp4",
+   "voz": true
+  },
+  {
+   "guion": "¿Y si vendes el trigo en la lonja que más paga? Salamanca, 244 euros la tonelada; León, 233. En un camión de veinticinco toneladas, 275 euros más en tu cartera. Compara gratis en Lonjas Castilla y León.",
+   "hora_utc": "13:30",
+   "id": "2026-12-30-extra-cartera-trigo",
+   "n": 0,
+   "pagina": "videos/cartera.html",
+   "spec": {
+    "datos": {
+     "camion": 275,
+     "filas": [
+      [
+       "Salamanca",
+       244.0
+      ],
+      [
+       "León",
+       233.0
+      ]
+     ],
+     "nota": "Un camión de 25 t. Precios publicados por cada lonja, sin portes ni calidad.",
+     "producto": "TRIGO"
+    },
+    "llamada": [
+     "Compara todas las lonjas, gratis",
+     "Enlace del perfil · Precios de hoy"
+    ],
+    "marca": "LONJAS CyL · PRECIOS DE VERDAD",
+    "vueltas": 2
+   },
+   "texto": "🤔 ¿Y si vendes el trigo en la lonja que más paga?\n\n👉 Todas las lonjas, comparadas y gratis: enlace del perfil, «Precios de hoy».\n• Salamanca: 244 €/t (28 dic)\n• Segovia: 234 €/t (23 dic)\n• León: 233 €/t (30 dic)\nEn un camión de 25 t: 275 € más en tu cartera (Salamanca frente a León). Sin portes ni calidad.\n\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#lonjas #cereal #agricultores #castillayleon #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-30-extra-cartera-trigo.mp4",
    "voz": true
   }
  ],
