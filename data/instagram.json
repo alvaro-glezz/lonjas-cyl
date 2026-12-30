@@ -1826,6 +1826,43 @@
    "tipo": "tres",
    "video": "2026-12-27-extra-historia-ladera.mp4",
    "voz": true
+  },
+  {
+   "guion": "Un camión de veinticinco toneladas de trigo. Salamanca paga 6.100 euros; León, 5.825. La diferencia, 275 euros, en oro. Compara gratis en Lonjas Castilla y León.",
+   "hora_utc": "13:30",
+   "id": "2026-12-30-extra-monedas-trigo",
+   "n": 0,
+   "pagina": "videos/monedas.html",
+   "spec": {
+    "datos": {
+     "filas": [
+      [
+       "Salamanca",
+       6100
+      ],
+      [
+       "Segovia",
+       5850
+      ],
+      [
+       "León",
+       5825
+      ]
+     ],
+     "nota": "Precios publicados por cada lonja. Sin portes ni calidad.",
+     "producto": "TRIGO"
+    },
+    "llamada": [
+     "Compara todas las lonjas, gratis",
+     "Enlace del perfil · Precios de hoy"
+    ],
+    "marca": "LONJAS CyL · PRECIOS DE VERDAD",
+    "vueltas": 2
+   },
+   "texto": "🪙 Un camión de 25 t de trigo: lo que paga cada lonja, en monedas.\n\n👉 Todas las lonjas, comparadas y gratis: enlace del perfil, «Precios de hoy».\n• Salamanca: 244 €/t × 25 t = 6.100 € (28 dic)\n• Segovia: 234 €/t × 25 t = 5.850 € (23 dic)\n• León: 233 €/t × 25 t = 5.825 € (30 dic)\nEntre Salamanca y León: 275 € por el mismo camión. Sin portes ni calidad.\n\n🔊 Voz generada por ordenador (Kokoro, voz «em_santa», licencia Apache 2.0).\n\n#lonjas #cereal #agricultores #castillayleon #CastillayLeón #preciosagrarios #agricultura #ganadería #campo",
+   "tipo": "tres",
+   "video": "2026-12-30-extra-monedas-trigo.mp4",
+   "voz": true
   }
  ],
  "publicado": {
