@@ -234,203 +234,232 @@
     "cat": "Leche de vaca",
     "unidad": "€/litro",
     "ant": 0.475,
-    "act": 0.475
+    "act": 0.475,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Leche de oveja",
     "cat": "Leche de oveja y de cabra",
     "unidad": "€/e.q.",
     "ant": 0.11419,
-    "act": 0.11419
+    "act": 0.11419,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Leche de cabra",
     "cat": "Leche de oveja y de cabra",
     "unidad": "€/e.q.",
     "ant": 0.12621,
-    "act": 0.12621
+    "act": 0.12621,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Alfalfa paquete rama",
     "cat": "Forrajes",
     "unidad": "€/t",
     "ant": 235.0,
-    "act": 235.0
+    "act": 235.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Alfalfa paquete deshidratado",
     "cat": "Forrajes",
     "unidad": "€/t",
     "ant": 260.0,
-    "act": 260.0
+    "act": 260.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Paja 1ª (Cebada)",
     "cat": "Forrajes",
     "unidad": "€/t",
     "ant": 67.0,
-    "act": 67.0
+    "act": 67.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Veza forraje de 1ª",
     "cat": "Forrajes",
     "unidad": "€/t",
     "ant": 180.0,
-    "act": 180.0
+    "act": 180.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Forraje",
     "cat": "Forrajes",
     "unidad": "€/t",
     "ant": 135.0,
-    "act": 135.0
+    "act": 135.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Frisones",
     "cat": "Ganado vida",
     "unidad": "€/ud",
     "ant": 100.0,
-    "act": 100.0
+    "act": 100.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Pasteros macho (200 kg)",
     "cat": "Ganado vida",
     "unidad": "€/ud",
     "ant": 1100.0,
-    "act": 1100.0
+    "act": 1100.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Pasteros hembra (200 kg)",
     "cat": "Ganado vida",
     "unidad": "€/ud",
     "ant": 1000.0,
-    "act": 1000.0
+    "act": 1000.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras 180-200 kg U",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.95,
-    "act": 7.0
+    "act": 7.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras 180-200 kg R",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.85,
-    "act": 6.9
+    "act": 6.9,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras 180-200 kg O",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 5.0,
-    "act": 5.05
+    "act": 5.05,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras 201-250 kg U",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.95,
-    "act": 7.0
+    "act": 7.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras 201-250 kg R",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.85,
-    "act": 6.9
+    "act": 6.9,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras 201-250 kg O",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 5.0,
-    "act": 5.05
+    "act": 5.05,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras más 250 kg U",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.95,
-    "act": 7.0
+    "act": 7.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras más 250 kg R",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.85,
-    "act": 6.9
+    "act": 6.9,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Hembras más 250 kg O",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 5.0,
-    "act": 5.05
+    "act": 5.05,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos 200-250 kg U",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.2,
-    "act": 6.3
+    "act": 6.3,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos 200-250 kg R",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.1,
-    "act": 6.2
+    "act": 6.2,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos 200-250 kg O",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 5.0,
-    "act": 5.05
+    "act": 5.05,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos 251-300 kg U",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.2,
-    "act": 6.3
+    "act": 6.3,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos 251-300 kg R",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.1,
-    "act": 6.2
+    "act": 6.2,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos 251-300 kg O",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 5.0,
-    "act": 5.05
+    "act": 5.05,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos más de 300 kg U",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.2,
-    "act": 6.3
+    "act": 6.3,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos más de 300 kg R",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 6.1,
-    "act": 6.2
+    "act": 6.2,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Machos más de 300 kg O",
     "cat": "Bovino carne",
     "unidad": "€/kg canal",
     "ant": 5.0,
-    "act": 5.05
+    "act": 5.05,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Fábrica y Segunda",
@@ -438,7 +467,8 @@
     "unidad": "€/kg canal",
     "ant": 4.1,
     "act": 4.1,
-    "rango": "3,60–4,60"
+    "rango": "3,60–4,60",
+    "previa": "2026-11-26"
    },
    {
     "producto": "Primera y Extra (Engrasada)",
@@ -446,77 +476,88 @@
     "unidad": "€/kg canal",
     "ant": 5.35,
     "act": 5.35,
-    "rango": "4,60–6,10"
+    "rango": "4,60–6,10",
+    "previa": "2026-11-26"
    },
    {
     "producto": "Lechazos hasta 12 kg",
     "cat": "Ovino",
     "unidad": "€/kg vivo",
     "ant": 8.2,
-    "act": 8.2
+    "act": 8.2,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Cabritos hasta 11 kg",
     "cat": "Ovino",
     "unidad": "€/kg vivo",
     "ant": 8.2,
-    "act": 8.2
+    "act": 8.2,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Corderos 12,1-15 kg",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 100.0,
-    "act": 110.0
+    "act": 110.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Corderos 15,1-18 kg",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 110.0,
-    "act": 120.0
+    "act": 120.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Corderos 18,1-23 kg",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 130.0,
-    "act": 140.0
+    "act": 140.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Corderos 23,1-27 kg",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 140.0,
-    "act": 150.0
+    "act": 150.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Corderos 27,1-35 kg",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 150.0,
-    "act": 170.0
+    "act": 170.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Ovejas vida merina",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 130.0,
-    "act": 130.0
+    "act": 130.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Ovejas vida leche",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 90.0,
-    "act": 90.0
+    "act": 90.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Ovejas vida Assaf (Sin carta)",
     "cat": "Ovino",
     "unidad": "€/ud",
     "ant": 180.0,
-    "act": 180.0
+    "act": 180.0,
+    "previa": "2026-11-26"
    },
    {
     "producto": "Ovejas sacrificio 1ª",
@@ -524,7 +565,8 @@
     "unidad": "€/kg vivo",
     "ant": 1.35,
     "act": 1.35,
-    "rango": "1,20–1,50"
+    "rango": "1,20–1,50",
+    "previa": "2026-11-26"
    },
    {
     "producto": "Ovejas sacrificio 2ª",
@@ -532,7 +574,8 @@
     "unidad": "€/kg vivo",
     "ant": 0.85,
     "act": 0.85,
-    "rango": "0,50–1,20"
+    "rango": "0,50–1,20",
+    "previa": "2026-11-26"
    }
   ]
  }

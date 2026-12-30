@@ -13,8 +13,10 @@ Resultado (la app solo lee estos archivos):
     data/historico/indice.json   lonjas, series (producto + unidad + lonja) y archivos importados
     data/historico/<año>.json    puntos de cada serie: [fecha de celebración, semana ISO, precio o mínimo, máximo]
 
-Reglas: no se corrige ni se inventa ningún valor. Se guardan tal cual el precio, la unidad, el nombre del
-producto y la fecha de celebración que publica la Junta. Una misma sesión repetida en dos Excel seguidos
+Reglas: no se inventa ningún valor. Se guardan tal cual el precio, la unidad, el nombre del
+producto y la fecha de celebración que publica la Junta. Única excepción: las erratas de la lista ERRATAS,
+comprobadas una a una contra lo que publica la propia lonja; cada una dice de dónde sale el dato bueno y queda
+anotada en el registro de la importación y en indice.json («erratas»). Una misma sesión repetida en dos Excel seguidos
 se guarda una sola vez. Si una lonja no indica fecha de celebración, el punto queda sin fecha y se
 identifica por la semana del Excel.
 """
@@ -480,6 +482,49 @@ def descargar() -> list[str]:
 # ---------------------------------------------------------------------------
 # Proceso completo
 # ---------------------------------------------------------------------------
+# Erratas del Excel de la Junta comprobadas contra la propia lonja. No se aplican a ciegas: cada una dice qué toca,
+# en qué semanas y de dónde sale el dato bueno.
+_LECHAZO_IGP = "mesa-lechazo--ovino-y-caprino--lechazos-igp-10-12-kgs--kg"
+_LECHAZO_SACRIFICIO = "mesa-lechazo--ovino-y-caprino--lechazos-sacrificio-10-12-kgs--kg"
+ERRATAS = [
+    {"cambiar": (_LECHAZO_IGP, _LECHAZO_SACRIFICIO), "desde": "2026-W36", "hasta": "2026-W49",
+     "motivo": "Mesa del Lechazo, semanas 36 a 49 de 2026: la Junta puso el precio del lechazo IGP en la fila del lechazo "
+               "de sacrificio y al revés. Según la Mesa, el IGP estaba a 8,05 €/kg el 2 oct, 8,25 el 16 oct y 8,15 el "
+               "30 oct (sacrificio: 7,40, 7,60 y 7,50); en la semana 50 la Junta vuelve al orden bueno y su columna de "
+               "diferencias parte de esos precios."},
+    {"serie": _LECHAZO_IGP, "semana": "2026-W35", "valor": 8.05,
+     "motivo": "Mesa del Lechazo, 28 ago 2026: el lechazo IGP subió a 8,05 €/kg (+0,70, como las otras dos categorías); "
+               "la Junta publicó 7,40, el precio del lechazo de sacrificio."},
+]
+
+
+def aplicar_erratas(puntos: dict, avisos: list) -> list[str]:
+    """Corrige en `puntos` las erratas de ERRATAS que encuentre. Devuelve los motivos de las que ha aplicado."""
+    aplicadas = []
+    for e in ERRATAS:
+        if "cambiar" in e:
+            a, b = (puntos.get(sid, {}) for sid in e["cambiar"])
+            hechas = 0
+            for pa in a.values():
+                if not (e["desde"] <= pa["w"] <= e["hasta"]):
+                    continue
+                pb = next((q for q in b.values() if q["w"] == pa["w"] and q["f"] == pa["f"]), None)
+                if pb is None:
+                    continue
+                for campo in ("a", "b", "d"):
+                    pa[campo], pb[campo] = pb[campo], pa[campo]
+                hechas += 1
+        else:
+            hechas = 0
+            for p in puntos.get(e["serie"], {}).values():
+                if p["w"] == e["semana"] and p["a"] != e["valor"]:
+                    p["a"], p["b"], hechas = e["valor"], None, 1
+        if hechas:
+            aplicadas.append(e["motivo"])
+            avisos.append(f"errata corregida ({hechas} {'semana' if hechas == 1 else 'semanas'}): {e['motivo']}")
+    return aplicadas
+
+
 def importar() -> dict:
     series, puntos, archivos, avisos, vistos = {}, collections.defaultdict(dict), [], [], set()
     total_leidos = repetidos = 0
@@ -534,7 +579,8 @@ def importar() -> dict:
             archivos.append({"anio": anio, "semana": num, "semana_iso": sem, "archivo": f"{anio}/{ruta.name}",
                              "importado": True, "registros": nuevos,
                              "sha256": hashlib.sha256(ruta.read_bytes()).hexdigest()})
-    return {"series": series, "puntos": puntos, "archivos": archivos, "avisos": avisos,
+    erratas = aplicar_erratas(puntos, avisos)
+    return {"series": series, "puntos": puntos, "archivos": archivos, "avisos": avisos, "erratas": erratas,
             "leidos": total_leidos, "repetidos": repetidos}
 
 
@@ -607,6 +653,8 @@ def escribir(res: dict) -> dict:
         "series": indice_series,
         "archivos": res["archivos"],
     }
+    if res.get("erratas"):
+        indice["erratas"] = res["erratas"]
     # Si los datos no han cambiado se conserva la fecha de generación: así el robot no publica commits vacíos
     previo = SALIDA / "indice.json"
     if previo.exists():

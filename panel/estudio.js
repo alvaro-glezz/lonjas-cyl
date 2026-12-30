@@ -18,11 +18,14 @@
 
   // Lo que el robot intentará publicar (redes.elegir): el producto previsto puede cambiar si ese día no hay precios.
   function previsto(franja, dia, plan) {
+    // El calendario tiene producto de lunes a sábado: el domingo no hay (antes salía «Precios de undefined»)
     if (franja === "reel") {
+      if (!plan.producto_reel[dia]) return "Movimientos de la semana (el domingo no hay producto fijo)";
       const k = nombre(plan.producto_reel[dia]);
       return dia % 2 === 0 ? `Ranking de ${k} (o movimientos de la semana)` : `Movimientos de la semana (o ranking de ${k})`;
     }
-    if (franja === "manana") return `Precios de ${nombre(plan.producto_dia[dia])} o sesión de lonja`;
+    if (franja === "manana") return plan.producto_dia[dia] ? `Precios de ${nombre(plan.producto_dia[dia])} o sesión de lonja`
+      : "Sesión de lonja o tema del día (el domingo no hay producto fijo)";
     if (franja === "hortalizas") return "Precios de las patatas de la sesión del miércoles";
     if (franja === "extra") return "Solo los días con un reel extra programado";
     if (franja === "diario") return REELS30[fechaDe(dia)] || "Fuera de la serie de 30 reels";

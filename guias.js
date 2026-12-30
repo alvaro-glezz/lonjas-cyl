@@ -67,6 +67,7 @@ const GUIAS = [
       "<b>Unidades:</b> el cereal va en €/t (euros por tonelada). La Junta lo publica en €/100 kg; aquí se pasa a €/t multiplicando por 10. El ganado va en €/kg vivo, €/kg canal o €/unidad, según la mesa.",
       "<b>▲ sube, ▼ baja, = repite:</b> se compara con la sesión anterior de la misma lonja, no con otra lonja.",
       "<b>«Sin cotizar»:</b> esa semana no hubo precio para ese producto (no hubo operaciones o la mesa no lo fijó). Se muestra el último precio que hubo y su fecha.",
+      "<b>«Aún sin publicar»:</b> la lonja todavía no ha subido esa mesa en la sesión de esta semana (la de León publica cada mesa por separado, a veces al día siguiente). Mientras, se muestra el último precio y su fecha.",
       "<b>Mínimo–máximo:</b> algunas mesas dan un rango en vez de un precio. En ese caso la app enseña el punto medio y, al lado, el rango.",
       "<b>Comparar lonjas con cuidado:</b> «trigo pienso sobre almacén» y «trigo tipo III en origen» no son lo mismo. Compara la misma descripción y la misma unidad; para eso está <a href=\"#comparar\">Comparar</a>.",
     ],

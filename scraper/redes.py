@@ -651,15 +651,51 @@ def hay_programado(hoy: date) -> bool:
     return any(p.get("fecha") == hoy.isoformat() for p in lista)
 
 
-def franja_pendiente(ahora: datetime, estado: dict, hoy: date) -> str | None:
-    """La primera franja de hoy que ya toca y aún no se ha publicado (None si no queda ninguna)."""
+def franjas_pendientes(ahora: datetime, estado: dict, hoy: date) -> list[str]:
+    """Las franjas de hoy que ya tocan y aún no se han publicado, en orden de prioridad."""
     import campana
     hm = (ahora.hour, ahora.minute)
+    out = []
     for franja, desde, hasta, dias in VENTANAS:
         if campana.activa(hoy) and franja not in campana.franjas(hoy) and not (franja == "extra" and hay_programado(hoy)):
             continue                     # diciembre: post, reel 2D y 3D; desde el 15 dic, sesión de la tarde y reel 3D (+ extras)
         if hoy.weekday() in dias and desde <= hm <= hasta and not hecha(estado, franja, hoy):
-            return franja
+            out.append(franja)
+    return out
+
+
+def franja_pendiente(ahora: datetime, estado: dict, hoy: date) -> str | None:
+    """La primera franja de hoy que ya toca y aún no se ha publicado (None si no queda ninguna)."""
+    p = franjas_pendientes(ahora, estado, hoy)
+    return p[0] if p else None
+
+
+def crear_pendiente(datos: dict, estado: dict, hoy: date, ahora: datetime, fija: str = "", forzar: bool = False,
+                    pausada=None, crear_fn=None) -> dict | None:
+    """Crea lo de la primera franja pendiente QUE TENGA ALGO que publicar. Si una no tiene nada (el reel 3D en un día de
+    descanso, la sesión de la tarde sin sesiones nuevas…), se prueba la siguiente: antes se quedaba «pendiente» toda su
+    ventana y tapaba a las de después (p. ej. el reel diario sin guion dejaba sin salir la publicación de la tarde).
+    `fija`: la franja pedida a mano (solo esa). `pausada(franja, hoy)`: las que el dueño paró por Telegram."""
+    crear_fn = crear_fn or crear
+    candidatas = [fija] if fija else franjas_pendientes(ahora, estado, hoy)
+    if not candidatas:
+        print("[redes] Todo lo de esta hora ya está publicado: nada que hacer.")
+        estado["preparado"] = []
+        return None
+    for franja in candidatas:
+        if not fija and pausada and pausada(franja, hoy):          # «no publiques …» desde Telegram
+            print(f"[redes] Franja «{franja}»: pausada desde Telegram, hoy no se publica.")
+            marcar(estado, franja, hoy)
+            pausas = estado.setdefault("pausas", {})
+            pausas.setdefault(hoy.isoformat(), []).append(franja)
+            for viejo in sorted(pausas)[:-10]:
+                del pausas[viejo]
+            continue
+        item = crear_fn(datos, estado, franja, hoy, forzar=forzar)
+        print(f"[redes] Franja «{franja}»: " + (f"creado {item['id']}" if item else "nada que publicar"))
+        if item:
+            return item
+    estado["preparado"] = []
     return None
 
 
@@ -910,24 +946,9 @@ def main(argv: list[str]) -> int:
     estado = json.loads(ig.ESTADO.read_text(encoding="utf-8")) if ig.ESTADO.is_file() else {}
     try:
         if "--crear" in argv:
-            franja = os.environ.get("FRANJA", "").strip() or franja_pendiente(datetime.utcnow(), estado, hoy)
-            if not franja:
-                print("[redes] Todo lo de esta hora ya está publicado: nada que hacer.")
-                estado["preparado"] = []
-                return 0
-            if not os.environ.get("FRANJA", "").strip():
-                import ordenes
-                if ordenes.pausada(franja, hoy):              # «no publiques …» desde Telegram
-                    print(f"[redes] Franja «{franja}»: pausada desde Telegram, hoy no se publica.")
-                    estado["preparado"] = []
-                    marcar(estado, franja, hoy)
-                    pausas = estado.setdefault("pausas", {})
-                    pausas.setdefault(hoy.isoformat(), []).append(franja)
-                    for viejo in sorted(pausas)[:-10]:
-                        del pausas[viejo]
-                    return 0
-            item = crear(datos, estado, franja, hoy, forzar=os.environ.get("FORZAR") == "si")
-            print(f"[redes] Franja «{franja}»: " + (f"creado {item['id']}" if item else "nada que publicar"))
+            import ordenes
+            crear_pendiente(datos, estado, hoy, datetime.utcnow(), fija=os.environ.get("FRANJA", "").strip(),
+                            forzar=os.environ.get("FORZAR") == "si", pausada=ordenes.pausada)
         elif "--publicar" in argv:
             if not estado.get("preparado"):
                 print("[redes] Nada que publicar.")

@@ -39,6 +39,8 @@ jobs:
         run: |
           mkdir -p fotos
           for f in salida/*.mp4; do n=$(basename "$f" .mp4); ffmpeg -loglevel error -i "$f" -vf "fps=1/1.5,scale=270:-1" "fotos/$n-%02d.jpg"; ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" > "fotos/$n.duracion.txt" 2>/dev/null || true; done
+          # Rama solo de fotos: que Vercel no intente publicarla como web (daba «Preview deployment failed»)
+          echo '{"git": {"deploymentEnabled": false}}' > fotos/vercel.json
           cd fotos && git init -q && git checkout -q -b previas-grabacion && git add . && git -c user.name=robot -c user.email=robot@lonjas-cyl commit -qm "Fotos de la grabación" && \
             git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" previas-grabacion
       - uses: actions/upload-artifact@v4

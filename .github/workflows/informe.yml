@@ -15,20 +15,51 @@ on:
         description: "si = mandar también el boletín por correo (Brevo)"
         required: false
         default: "si"
+      origen:
+        description: "Lo pone el reloj de Vercel (api/_reloj.js). A mano, déjalo vacío."
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
+# Grupo propio: compartiéndolo con «Actualizar precios», GitHub cancelaba la que estuviera esperando en la cola.
 concurrency:
-  group: actualizar-precios
+  group: comentario-semanal
   cancel-in-progress: false
 
 jobs:
+  # Arranque automático (reloj de GitHub o de Vercel; el de GitHub llega a veces con horas de retraso): el comentario
+  # se hace el sábado de día. Si llega fuera de su hora, la tarea se salta entera (sale en gris, sin aviso de error).
+  # A mano, siempre.
+  hora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      seguir: ${{ steps.h.outputs.seguir }}
+    steps:
+      - id: h
+        env:
+          AUTOMATICO: ${{ (github.event_name == 'schedule' || inputs.origen == 'reloj') && 'si' || 'no' }}
+        run: |
+          d=$(TZ=Europe/Madrid date +%u); h=$(TZ=Europe/Madrid date +%-H)
+          if [ "$AUTOMATICO" = "si" ] && { [ "$d" != "6" ] || [ "$h" -lt 9 ] || [ "$h" -ge 23 ]; }; then
+            echo "Hoy es el día $d de la semana, a las $h h en Madrid: el comentario se hace los sábados de 9 a 23 h. No se hace."
+            echo "seguir=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "seguir=si" >> "$GITHUB_OUTPUT"
+          fi
+
   informe:
+    needs: hora
+    if: needs.hora.outputs.seguir == 'si'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # La última versión de la rama: si otra pasada ya mandó el boletín, esta lo ve (data/boletin.json).
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -74,13 +105,30 @@ jobs:
           git add data/informes/ audio/ mercado/ sitemap.xml
           if ! git diff --cached --quiet; then
             git commit -qm "Comentario semanal $(date -u +%F)"
-            git pull -q --rebase --autostash && git push -q
+            ok=""
+            for intento in 1 2 3 4; do
+              if git pull -q --rebase --autostash origin main && git push -q; then ok=1; break; fi
+              git rebase --abort 2>/dev/null || true
+              sleep 7
+            done
+            [ -n "$ok" ]
           fi
       - name: Telegram
         if: inputs.telegram != 'no'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-        run: python scraper/informe.py --telegram
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          AUTOMATICO: ${{ (github.event_name == 'schedule' || inputs.origen == 'reloj') && 'si' || 'no' }}
+        run: |
+          # Automático: una sola vez por semana aunque arranquen los dos relojes (scraper/una_vez.py). A mano, siempre.
+          if [ "$AUTOMATICO" = "si" ]; then
+            C="informe:$(TZ=Europe/Madrid date +%G-W%V)"
+            python scraper/una_vez.py reservar "$C" 150 || exit 0
+            python scraper/informe.py --telegram || { python scraper/una_vez.py soltar "$C"; exit 1; }
+          else
+            python scraper/informe.py --telegram
+          fi
       # Boletín por correo (Brevo). Sin los secretos BREVO_API_KEY y BREVO_REMITENTE, o sin la lista en
       # data/boletin.json, no hace nada. Nunca se envía dos veces la misma semana.
       - name: Boletín por correo
@@ -96,5 +144,5 @@ jobs:
             git config user.email "actions@users.noreply.github.com"
             git add data/boletin.json
             git commit -qm "Boletín enviado $(date -u +%F)"
-            git pull -q --rebase && git push -q
+            for intento in 1 2 3 4; do git pull -q --rebase origin main && git push -q && break; git rebase --abort 2>/dev/null || true; sleep 7; done
           fi

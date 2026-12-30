@@ -5,7 +5,8 @@
    GET                          -> { fichas: [...] }
    POST {accion:"guardar", ficha}   crea o cambia una ficha (devuelve la ficha guardada)
    POST {accion:"borrar", id}
-   POST {accion:"previa", id}       pide la vista previa por Telegram (la lanza «Órdenes de Telegram» en ≤ 15 min) */
+   POST {accion:"previa", id}       pide la vista previa por Telegram (la lanza «Órdenes de Telegram»: al momento si
+                                     Vercel tiene GITHUB_DISPARO_TOKEN; si no, en su pasada de cada hora) */
 const crypto = require("crypto");
 const { config, pipeline, hoyMadrid } = require("./_almacen");
 
@@ -79,7 +80,9 @@ async function manejador(req, res) {
       const [existe] = await pipeline([["HEXISTS", CLAVE_HASH, c.id]]);
       if (!existe) return res.status(404).json({ error: "Guarda la ficha antes de pedir la vista previa" });
       await pipeline([["SET", "redes:previa_ficha", c.id, "EX", 86400]]);
-      return res.status(200).json({ ok: true });
+      // Al momento si Vercel tiene el token de GitHub; si no, la recoge «Órdenes de Telegram» en su pasada de cada hora
+      const ya = await require("./_github").dispararTarea("ordenes").catch(() => ({ ok: false }));
+      return res.status(200).json({ ok: true, inmediata: ya.ok });
     }
     return res.status(400).json({ error: "Acción desconocida" });
   } catch {

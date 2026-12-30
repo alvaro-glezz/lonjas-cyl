@@ -199,7 +199,8 @@ def tabla_precios(filas: list[tuple[dict, dict]], *, con_lonja: bool, nivel: int
         lon = f'<td><a href="{up}lonja/{l["id"]}/">{escape(l["nombre"].replace("Lonja de ", ""))}</a></td>' if con_lonja else ""
         if p.get("act") is None:
             ult = p.get("ult")
-            precio = f'<span class="tenue">sin cotizar{f" · último {num(ult[1])} ({fecha_corta(ult[0])})" if ult else ""}</span>'
+            estado = "aún sin publicar" if p.get("pend") else "sin cotizar"
+            precio = f'<span class="tenue">{estado}{f" · último {num(ult[1])} ({fecha_corta(ult[0])})" if ult else ""}</span>'
         else:
             precio = f"<b>{num(p['act'])}</b> <small>{escape(p['unidad'])}</small>"
         out.append(f'<tr>{lon}<td>{escape(p["producto"])}</td><td class="n">{precio}</td><td class="n opc">{num(p.get("ant"))}</td>'

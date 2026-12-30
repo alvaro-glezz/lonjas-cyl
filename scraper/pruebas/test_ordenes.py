@@ -43,3 +43,26 @@ def test_sin_almacen_no_hay_pausa(monkeypatch):
     monkeypatch.delenv("UPSTASH_REDIS_REST_URL", raising=False)
     monkeypatch.delenv("KV_REST_API_URL", raising=False)
     assert ordenes.conectar() is None and not ordenes.pausada("reel", date(2026, 11, 19))
+
+
+class ConNX(Falso):
+    def __call__(self, cmd, k, *v):
+        if cmd == "SET" and "NX" in v:
+            if k in self.d:
+                return None
+            self.d[k] = v[0]
+            return "OK"
+        return super().__call__(cmd, k, *v)
+
+
+def test_avisa_una_vez_al_dia_si_los_relojes_de_vercel_fallan():
+    mandados = []
+    enviar = lambda tk, chat, texto: mandados.append((chat, texto))
+    r = ConNX()
+    assert not ordenes.avisar_reloj(r, "tk", "12345", enviar)                 # sin fallo: nada
+    r.d["reloj:fallo"] = json.dumps({"cuando": "2026-12-30T12:40:00Z", "tarea": "precios", "motivo": "token de GitHub no válido o caducado"})
+    assert ordenes.avisar_reloj(r, "tk", "12345", enviar)
+    assert mandados[0][0] == "12345" and "caducado" in mandados[0][1] and "GITHUB_DISPARO_TOKEN" in mandados[0][1]
+    assert not ordenes.avisar_reloj(r, "tk", "12345", enviar) and len(mandados) == 1   # hoy ya avisado
+    assert not ordenes.avisar_reloj(ConNX({"reloj:fallo": "{}"}), "", "12345", enviar)  # sin token de Telegram
+    assert not ordenes.avisar_reloj(ConNX({"reloj:fallo": "{}"}), "tk", "", enviar)     # sin tu chat

@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import traceback
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -302,8 +303,10 @@ def mesa_leon(titulo: str) -> str:
 def interpretar_leon(entradas: list):
     """La Lonja de León publica cada mesa en su día (cereal, girasol, patata y alubia los miércoles; vacuno, ovino,
     leche y forraje los jueves). Se toma la última entrada de cada mesa publicada en los 10 días anteriores a la
-    más reciente, y la sesión de la lonja es la fecha más reciente. Devuelve también las entradas usadas, que se
-    guardan como caso de prueba."""
+    más reciente, y la sesión de la lonja es la fecha más reciente. Una mesa que aún no ha salido esta semana (su
+    última entrada es de la sesión anterior, 4 días o más antes) se marca «previa»: aplicar() la enseña con su
+    último precio y sin la variación de la semana pasada. Devuelve también las entradas usadas, que se guardan como
+    caso de prueba."""
     ultimas: dict[str, tuple] = {}
     for e in entradas:
         titulo = BeautifulSoup(e["title"]["rendered"], "html.parser").get_text()
@@ -319,12 +322,17 @@ def interpretar_leon(entradas: list):
         raise RuntimeError("No hay entradas de cotizaciones en la web de la Lonja de León")
     fecha = max(f for f, _, _ in ultimas.values())
     limite = (date.fromisoformat(fecha) - timedelta(days=10)).isoformat()
+    esta_sesion = (date.fromisoformat(fecha) - timedelta(days=3)).isoformat()   # miércoles y jueves: la misma
     elegidas = sorted((v for v in ultimas.values() if v[0] >= limite), key=lambda v: (v[0], v[1]), reverse=True)
     filas = []
     for f, titulo, e in elegidas:
         mesa = re.sub(r"(?i)lonja( de)?|\d{1,2}-\d{1,2}-\d{2,4}", "", titulo).strip(" -") or "General"
         unidad = "€/t" if re.search(r"cereal|forraj|patat|girasol", mesa, re.I) else ""
-        filas += filas_de_tablas_html(e["content"]["rendered"], mesa.capitalize(), unidad)
+        de_mesa = filas_de_tablas_html(e["content"]["rendered"], mesa.capitalize(), unidad)
+        if f < esta_sesion:
+            for x in de_mesa:
+                x["previa"] = f
+        filas += de_mesa
     usadas = [{"date": e["date"], "link": e["link"], "title": {"rendered": e["title"]["rendered"]},
                "content": {"rendered": e["content"]["rendered"]}} for _, _, e in elegidas]
     principal = next(e for f, _, e in elegidas if f == fecha)
@@ -755,21 +763,90 @@ MINIMO_FILAS_MERCADO = {"mesa-lechazo": 3}
 DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 
 
+FECHA_ESTIMADA: set[str] = set()          # mercados cuya última sesión vino sin fecha de celebración (ver leer_junta)
+
+
+def _fecha_semana(semana: str, dia: int) -> str | None:
+    """«2026-W51», 6 (domingo) -> «2026-12-20»."""
+    try:
+        a, w = str(semana).split("-W")
+        return date.fromisocalendar(int(a), int(w), dia + 1).isoformat()
+    except (ValueError, TypeError):
+        return None
+
+
 def leer_junta(mercado: str, raiz: Path | None = None):
-    """Última sesión de un mercado de CyL según el Excel semanal de la Junta: (fecha, filas, página de la Junta)."""
+    """Última sesión de un mercado de CyL según el Excel semanal de la Junta: (fecha, filas, página de la Junta).
+
+    Dos arreglos sobre lo que publica la Junta (vistos en diciembre de 2026):
+      · A veces da los precios de una semana sin fecha de celebración. Si alguno cambia respecto a la sesión
+        anterior, es una sesión: se toma el día habitual de ese mercado en esa semana y la app avisa de que la fecha
+        es estimada (FECHA_ESTIMADA). Si todos son iguales, lo normal es que no hubiera sesión: no cuenta.
+      · Cambia el rótulo de la unidad de una semana a otra para la misma serie («€/unidad», luego «€/kg vivo»,
+        con los mismos precios): eran dos series y se perdía la variación. Si las dos nunca coinciden en fecha, se unen
+        y vale el rótulo más reciente."""
     raiz = raiz or Path(__file__).resolve().parent.parent
     indice = json.loads((raiz / "data" / "historico" / "indice.json").read_text(encoding="utf-8")).get("series", {})
-    puntos: dict[str, list] = {}
+    crudos: dict[str, list] = {}
     for anio in (date.today().year - 1, date.today().year):
         f = raiz / "data" / "historico" / f"{anio}.json"
         if f.is_file():
             for k, v in json.loads(f.read_text(encoding="utf-8")).get("series", {}).items():
                 if k.startswith(mercado + "--") and k in indice:
-                    puntos.setdefault(k, []).extend(x for x in v if x and x[0] and len(x) >= 3 and x[2] is not None)
-    fechas = sorted({p[0] for v in puntos.values() for p in v})
-    if not fechas:
+                    crudos.setdefault(k, []).extend(x for x in v if x and len(x) >= 3 and x[2] is not None and (x[0] or x[1]))
+    dias = Counter(date.fromisoformat(p[0]).weekday() for v in crudos.values() for p in v if p[0])
+    if not dias:
         raise RuntimeError(f"La Junta no tiene sesiones de {mercado}")
+    habitual = dias.most_common(1)[0][0]
+    # Semana sin fecha con TODOS los precios iguales a los de la sesión anterior: lo normal es que no hubiera sesión y la
+    # Junta repitiera los precios (Medina del Campo, semana 51 de 2026: los 10 iguales). Esa semana no cuenta.
+    repetidas: set[str] = set()
+    por_prod: dict[str, list] = {}           # por producto: la Junta reparte una serie en dos si cambia el rótulo de unidad
+    for k, v in crudos.items():
+        por_prod.setdefault(indice[k].get("p", k), []).extend(v)
+    for sem in {p[1] for v in crudos.values() for p in v if not p[0]}:
+        iguales = []
+        for v in por_prod.values():
+            sin = [p for p in v if not p[0] and p[1] == sem]
+            if not sin:
+                continue
+            antes = sorted((p for p in v if p[0] and p[1] < sem), key=lambda p: p[0])
+            iguales.append(bool(antes) and list(antes[-1][2:4]) == list(sin[0][2:4]))
+        if iguales and all(iguales):
+            repetidas.add(sem)
+            print(f"[{mercado}] semana {sem} sin fecha y con los mismos precios que la anterior: se toma como sin sesión")
+    estimadas: set[str] = set()
+    puntos: dict[str, list] = {}
+    for k, v in crudos.items():
+        for p in v:
+            if not p[0] and p[1] in repetidas:
+                continue
+            fe = p[0] or _fecha_semana(p[1], habitual)
+            if not fe:
+                continue
+            if not p[0]:
+                estimadas.add(fe)
+            puntos.setdefault(k, []).append([fe, *p[1:]])
+    if not puntos:
+        raise RuntimeError(f"La Junta no tiene sesiones de {mercado}")
+    # La misma serie con otro rótulo de unidad: se une si nunca coinciden en fecha (si coinciden, son dos precios distintos)
+    por_producto: dict[str, list[str]] = {}
+    for k in puntos:
+        por_producto.setdefault(indice[k].get("p", k), []).append(k)
+    for ks in por_producto.values():
+        if len(ks) < 2:
+            continue
+        conjuntos = [{p[0] for p in puntos[k]} for k in ks]
+        if sum(map(len, conjuntos)) != len(set().union(*conjuntos)):
+            continue
+        ultimo = max(ks, key=lambda k: max(p[0] for p in puntos[k]))
+        puntos[ultimo] = [p for k in ks for p in puntos[k]]
+        for k in ks:
+            if k != ultimo:
+                del puntos[k]
+    fechas = sorted({p[0] for v in puntos.values() for p in v})
     fecha = fechas[-1]
+    (FECHA_ESTIMADA.add if fecha in estimadas else FECHA_ESTIMADA.discard)(mercado)
 
     def valor(p):
         if len(p) >= 4 and p[3] is not None and p[3] != p[2]:
@@ -928,6 +1005,8 @@ def limpiar_fila(f: dict) -> dict | None:
     out = {"producto": producto, "cat": cat, "unidad": unidad, "ant": f.get("ant"), "act": f.get("act")}
     if f.get("rango"):
         out["rango"] = txt(f["rango"], 30)
+    if isinstance(f.get("previa"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", f["previa"]):
+        out["previa"] = f["previa"]
     return out
 
 
@@ -1013,6 +1092,18 @@ def aplicar(lonja: dict, historial: dict, fecha: str, filas: list[dict], origen:
                 previo["act"] if previo.get("act") is not None else (previo.get("ult") or [None, None])[1])
         if previo and previo["id"] != f["id"] and f["id"] not in historial and previo["id"] in historial:
             historial[f["id"]] = list(historial[previo["id"]])
+        if f.get("previa") and f["previa"] < fecha:
+            # Su mesa aún no ha publicado esta sesión (León publica cada mesa por separado): se enseña con el último
+            # precio y su fecha, sin la variación de la semana pasada, y no entra en el histórico con la fecha nueva.
+            ult = [f["previa"], f["act"]] if f.get("act") is not None else (previo or {}).get("ult")
+            pendiente = {k: f[k] for k in ("id", "cat", "producto", "unidad", "clave") if k in f} | {"ant": None, "act": None, "pend": True}
+            if ult and ult[0] and ult[1] is not None:
+                pendiente["ult"] = [ult[0], ult[1]]
+            serie = historial.get(f["id"])
+            if serie and serie[-1][0] == fecha:
+                serie.pop()   # lo apuntó una lectura anterior que daba la mesa vieja por nueva
+            nuevas.append(pendiente)
+            continue
         if f.get("act") is None:
             serie = historial.get(f["id"]) or []
             anteriores = [p for p in serie if p[0] < fecha]
@@ -1078,6 +1169,9 @@ def main(solo: list[str]) -> int:
                     lonja["fuente"], lonja["nota"] = SALAMANCA_DATASET, SALAMANCA_NOTA  # atribución que pide la licencia
                 if lid in JUNTA_MERCADOS:
                     lonja["nota"], lonja["fuente"] = JUNTA_MERCADOS[lid], lectura[2]
+                    if lid in FECHA_ESTIMADA:
+                        lonja["nota"] += (" La Junta no publicó la fecha de la última sesión: se toma el día habitual "
+                                          "del mercado en esa semana.")
                     lonja["dia"] = DIAS_SEMANA[date.fromisoformat(lectura[0]).weekday()]
                 if lid == "lerma":   # si su web no deja leerla, los precios vienen del boletín de la Junta: se dice
                     lonja["nota"] = LERMA_NOTA_JUNTA if "jcyl.es" in (lectura[2] or "") else None

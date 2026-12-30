@@ -19,6 +19,7 @@ const AYUDA = [
       "Usa los botones de arriba para quedarte con una mesa, o el buscador para encontrar un producto escribiendo parte de su nombre.",
       "Cada fila tiene el precio de hoy y la diferencia con la sesión anterior: <b>▲</b> sube, <b>▼</b> baja, <b>=</b> repite.",
       "«Sin cotizar» quiere decir que ese producto no salió en la última sesión; verás su último precio y la fecha.",
+      "«Aún sin publicar» quiere decir que la lonja todavía no ha subido esa mesa en esta sesión (León publica cada mesa por separado): verás su último precio hasta que salga.",
       "Toca cualquier producto para abrir su ficha (más abajo). Toca la estrella ☆ para guardarlo en Favoritos.",
       "Al final están «Estado de las fuentes», «Fuentes y método» y «Datos abiertos y widget».",
     ] },

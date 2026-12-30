@@ -79,6 +79,53 @@ def test_leon_combina_mesas_de_dias_distintos(act):
     assert fecha == f1.isoformat()
     assert sorted(f["producto"] for f in filas) == ["Frisones", "Trigo"]
     assert len(usadas) == 2
+    por = {f["producto"]: f for f in filas}
+    assert "previa" not in por["Trigo"]
+    assert por["Frisones"]["previa"] == f2.isoformat()     # su mesa aún no ha salido esta semana
+
+
+def _entrada_leon(titulo, fecha, producto, ant="10,00", actual="11,00"):
+    return {"date": fecha + "T10:00:00", "link": "https://www.lonjadeleon.es/x", "title": {"rendered": titulo},
+            "content": {"rendered": f"<table><tr><td>X</td><td>COTIZACION ANTERIOR</td><td>COTIZACION ACTUAL</td></tr>"
+                                    f"<tr><td></td><td>€/t</td><td>€/t</td></tr><tr><td>{producto}</td><td>{ant}</td><td>{actual}</td></tr></table>"}}
+
+
+def test_leon_miercoles_y_jueves_son_la_misma_sesion(act):
+    """Cereal el miércoles y vacuno el jueves de la misma semana: los dos son de esta sesión (nada «previa»)."""
+    jueves = act.date.today() - act.timedelta(days=1)
+    miercoles = jueves - act.timedelta(days=1)
+    ent = [_entrada_leon(f"Lonja cereal {miercoles:%d-%m-%Y}", miercoles.isoformat(), "Trigo"),
+           _entrada_leon(f"Lonja carne de vacuno {jueves:%d-%m-%Y}", jueves.isoformat(), "Frisones")]
+    fecha, filas, _, _ = act.interpretar_leon(ent)
+    assert fecha == jueves.isoformat()
+    assert not any("previa" in f for f in filas)
+
+
+def test_mesa_aun_sin_publicar_sale_con_su_ultimo_precio_y_sin_variacion(act):
+    """30 dic: León sube la patata y el cereal, pero el vacuno sigue siendo el del 23. La app no debe decir que los
+    frisones han bajado un 10 % «hoy» ni apuntar en el histórico un precio del 30 que la lonja no ha dado."""
+    hoy = act.date.today()
+    nueva, vieja = (hoy - act.timedelta(days=1)).isoformat(), (hoy - act.timedelta(days=8)).isoformat()
+    lonja = {"id": "leon", "fecha": nueva, "origen": "https://www.lonjadeleon.es/a", "precios": [
+        {"id": "leon-trigo", "cat": "Cereal", "producto": "Trigo", "unidad": "€/t", "ant": 233, "act": 233},
+        {"id": "leon-frisones", "cat": "Vacuno", "producto": "Frisones", "unidad": "€/ud", "ant": 100, "act": 90}]}
+    historial = {"leon-trigo": [[vieja, 233], [nueva, 233]], "leon-frisones": [[vieja, 90], [nueva, 90]]}
+    filas = [{"cat": "Cereal", "producto": "Trigo", "unidad": "€/t", "ant": 233, "act": 233},
+             {"cat": "Cereal", "producto": "Cebada", "unidad": "€/t", "ant": 228, "act": 228},
+             {"cat": "Patata", "producto": "Agria", "unidad": "€/t", "ant": 350, "act": 350},
+             {"cat": "Vacuno", "producto": "Frisones", "unidad": "€/ud", "ant": 100, "act": 90, "previa": vieja}]
+    assert act.aplicar(lonja, historial, nueva, filas, "https://www.lonjadeleon.es/a")
+    por = {f["producto"]: f for f in lonja["precios"]}
+    assert por["Frisones"] == {"id": "leon-frisones", "cat": "Vacuno", "producto": "Frisones", "unidad": "€/ud",
+                               "ant": None, "act": None, "pend": True, "ult": [vieja, 90]}
+    assert historial["leon-frisones"] == [[vieja, 90]]            # el punto falso del 30 se quita
+    assert historial["leon-trigo"][-1] == [nueva, 233]
+    # Cuando la lonja sube el vacuno de esta semana, vuelve a ser una fila normal y entra en el histórico
+    filas[-1] = {"cat": "Vacuno", "producto": "Frisones", "unidad": "€/ud", "ant": 90, "act": 95}
+    assert act.aplicar(lonja, historial, nueva, filas, "https://www.lonjadeleon.es/a")
+    por = {f["producto"]: f for f in lonja["precios"]}
+    assert por["Frisones"]["act"] == 95 and "pend" not in por["Frisones"]
+    assert historial["leon-frisones"] == [[vieja, 90], [nueva, 95]]
 
 
 def test_segovia_texto_real(act):
@@ -176,3 +223,91 @@ def test_mercados_de_la_junta(act, tmp_path):
     assert cord == {"cat": "Ovino y caprino", "producto": "Corderos de 15 a 19 kg", "unidad": "€/kg vivo", "ant": 7.595, "act": 7.695, "rango": "7,67–7,72"}
     lech = next(f for f in filas if f["producto"].startswith("Lechazos"))
     assert lech["act"] == 9.45 and lech["ant"] is None and "rango" not in lech
+
+
+def _junta(tmp_path, series, indice):
+    import json
+    from datetime import date
+    (tmp_path / "data" / "historico").mkdir(parents=True)
+    (tmp_path / "data" / "historico" / "indice.json").write_text(json.dumps({"series": indice}), encoding="utf-8")
+    (tmp_path / "data" / "historico" / f"{date.today().year}.json").write_text(json.dumps({"series": series}), encoding="utf-8")
+
+
+IND_MEDINA = {
+    "medina--ovino--lechazos--kg-vivo": {"p": "Lechazos 10-12 Kgs.", "u": "€/kg vivo", "s": "Ovino y caprino"},
+    "medina--ovino--sacrificio--unidad": {"p": "Ganado sacrificio · Extra", "u": "€/unidad", "s": "Ovino y caprino"},
+    "medina--ovino--sacrificio--kg-vivo": {"p": "Ganado sacrificio · Extra", "u": "€/kg vivo", "s": "Ovino y caprino"},
+}
+
+
+def test_junta_semana_sin_fecha_con_precios_nuevos_es_una_sesion(tmp_path):
+    # La Junta publica una semana sin fecha de celebración, pero con precios que cambian: se toma el domingo habitual
+    import actualizar
+    _junta(tmp_path, {
+        "medina--ovino--lechazos--kg-vivo": [["2026-12-06", "2026-W49", 9.4, 9.5], ["2026-12-13", "2026-W50", 9.55, 9.6], [None, "2026-W51", 9.8, 9.9]],
+        "medina--ovino--sacrificio--unidad": [["2026-12-06", "2026-W49", 1.65, 1.7]],
+        "medina--ovino--sacrificio--kg-vivo": [["2026-12-13", "2026-W50", 1.75, 1.8], [None, "2026-W51", 1.75, 1.8]],
+    }, IND_MEDINA)
+    fecha, filas, _ = actualizar.leer_junta("medina", tmp_path)
+    assert fecha == "2026-12-20" and "medina" in actualizar.FECHA_ESTIMADA        # domingo de la semana 51
+    por = {f["producto"]: f for f in filas}
+    assert por["Lechazos 10-12 Kgs."]["act"] == 9.85 and por["Lechazos 10-12 Kgs."]["ant"] == 9.575
+    # «€/unidad» y luego «€/kg vivo» con los mismos precios: una sola serie, con el rótulo más reciente y su variación
+    assert len([f for f in filas if f["producto"].startswith("Ganado sacrificio")]) == 1
+    assert por["Ganado sacrificio Extra"]["unidad"] == "€/kg vivo" and por["Ganado sacrificio Extra"]["ant"] == 1.775
+
+
+def test_junta_semana_sin_fecha_y_precios_repetidos_no_es_sesion(tmp_path):
+    # Medina del Campo, semana 51 de 2026: los 10 precios iguales que la semana anterior y sin fecha -> sin sesión
+    import actualizar
+    _junta(tmp_path, {
+        "medina--ovino--lechazos--kg-vivo": [["2026-12-06", "2026-W49", 9.4, 9.5], ["2026-12-13", "2026-W50", 9.55, 9.6], [None, "2026-W51", 9.55, 9.6]],
+        "medina--ovino--sacrificio--unidad": [["2026-12-06", "2026-W49", 1.65, 1.7]],
+        "medina--ovino--sacrificio--kg-vivo": [["2026-12-13", "2026-W50", 1.75, 1.8], [None, "2026-W51", 1.75, 1.8]],
+    }, IND_MEDINA)
+    fecha, filas, _ = actualizar.leer_junta("medina", tmp_path)
+    assert fecha == "2026-12-13" and "medina" not in actualizar.FECHA_ESTIMADA
+    assert {f["producto"]: f["act"] for f in filas}["Lechazos 10-12 Kgs."] == 9.575
+
+
+def test_junta_dos_unidades_el_mismo_dia_no_se_mezclan(tmp_path):
+    # Si las dos series coinciden en fecha, son dos precios distintos (por kilo y por cabeza): se quedan separadas
+    import actualizar
+    ind = {"m--o--cabra--unidad": {"p": "Cabra vida", "u": "€/unidad", "s": "Ovino"}, "m--o--cabra--kg": {"p": "Cabra vida", "u": "€/kg vivo", "s": "Ovino"}}
+    _junta(tmp_path, {"m--o--cabra--unidad": [["2026-12-13", "2026-W50", 60, None]], "m--o--cabra--kg": [["2026-12-13", "2026-W50", 1.7, None]]}, ind)
+    fecha, filas, _ = actualizar.leer_junta("m", tmp_path)
+    assert sorted(f["unidad"] for f in filas) == ["€/kg vivo", "€/unidad"]
+
+
+def test_erratas_de_la_junta_mesa_del_lechazo(jcyl):
+    """La Junta cambió de fila el lechazo IGP y el de sacrificio (semanas 36-49 de 2026) y dio al IGP el precio del
+    de sacrificio el 28 ago. Se corrige solo eso, contra lo que publicó la Mesa del Lechazo."""
+    def p(fecha, semana, valor):
+        return {"f": fecha, "w": semana, "a": valor, "b": None, "d": 0, "o": "x"}
+    igp, sac = jcyl._LECHAZO_IGP, jcyl._LECHAZO_SACRIFICIO
+    puntos = {
+        igp: {"2026-08-18": p("2026-08-18", "2026-W34", 7.35), "2026-08-28": p("2026-08-28", "2026-W35", 7.4),
+              "2026-10-16": p("2026-10-16", "2026-W42", 7.6), "2026-12-11": p("2026-12-11", "2026-W50", 8.65)},
+        sac: {"2026-08-18": p("2026-08-18", "2026-W34", 6.7), "2026-08-28": p("2026-08-28", "2026-W35", 7.4),
+              "2026-10-16": p("2026-10-16", "2026-W42", 8.25), "2026-12-11": p("2026-12-11", "2026-W50", 8.0)},
+    }
+    avisos = []
+    aplicadas = jcyl.aplicar_erratas(puntos, avisos)
+    v = {sid: {k: x["a"] for k, x in pts.items()} for sid, pts in puntos.items()}
+    assert v[igp] == {"2026-08-18": 7.35, "2026-08-28": 8.05, "2026-10-16": 8.25, "2026-12-11": 8.65}
+    assert v[sac] == {"2026-08-18": 6.7, "2026-08-28": 7.4, "2026-10-16": 7.6, "2026-12-11": 8.0}
+    assert len(aplicadas) == 2 and len(avisos) == 2
+
+
+def test_el_historico_de_la_junta_ya_lleva_corregido_el_lechazo():
+    """Lo guardado en data/historico tiene el orden de siempre de la Mesa del Lechazo: IGP > Tierra de Sabor > sacrificio."""
+    import json
+    from pathlib import Path
+    s = json.loads((Path(__file__).resolve().parents[2] / "data" / "historico" / "2026.json").read_text("utf-8"))["series"]
+    def serie(nombre):
+        return {p[1]: p[2] for p in s[f"mesa-lechazo--ovino-y-caprino--lechazos-{nombre}-10-12-kgs--kg"]}
+    igp, tds, sac = serie("igp"), serie("tierra-de-sabor"), serie("sacrificio")
+    for w in sorted(set(igp) & set(tds) & set(sac)):
+        if w == "2026-W29":
+            continue   # la Junta subió el de sacrificio una sesión antes de tiempo (sin fuente para corregirlo)
+        assert igp[w] > tds[w] >= sac[w], (w, igp[w], tds[w], sac[w])

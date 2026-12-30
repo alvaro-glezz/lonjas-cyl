@@ -11,6 +11,9 @@ const ZOOM_LETRA = 1.18;
 const leerLS = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? def; } catch { return def; } };
 const guardarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const nombreClave = c => (PRODUCTOS_CLAVE.find(p => p[0] === c) || [c, c])[1];
+/* «el trigo», «la cebada», «los lechones»: el artículo de cada producto (antes salía «paga el cebada más caro»). */
+const FEMENINOS = new Set(["cebada", "avena", "alfalfa", "paja", "cerda-extra"]);
+const conArticulo = c => { const n = nombreClave(c).toLowerCase(); return (/s$/.test(n) ? (FEMENINOS.has(c) ? "las " : "los ") : FEMENINOS.has(c) ? "la " : "el ") + n; };
 const corto = l => l.nombre.replace(/^Lonja de(l)? /, "");
 const euros = v => v.toLocaleString("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 /** Precios de sesiones recientes (lo de hace más de 3 semanas no se compara con lo de hoy). */
@@ -208,7 +211,7 @@ function generarTitulares() {
     const mejor = mismas.reduce((m, f) => f.act > m.act ? f : m), med = mismas.reduce((s, f) => s + f.act, 0) / mismas.length;
     const dif = mejor.act - med;
     if (dif / med < 0.01) continue;
-    tit.push({ peso: 8, clave: c, txt: `${corto(mejor.lonja)} paga el ${nombreClave(c).toLowerCase()} más caro`, valor: `${precio(mejor.act, u)} ${u}, ${precio(Math.round(dif * 100) / 100, u)} sobre la media de ${mismas.length} lonjas`, dir: 0, fila: mejor.id });
+    tit.push({ peso: 8, clave: c, txt: `${corto(mejor.lonja)} es la que más paga por ${conArticulo(c)}`, valor: `${precio(mejor.act, u)} ${u}, ${precio(Math.round(dif * 100) / 100, u)} sobre la media de ${mismas.length} lonjas`, dir: 0, fila: mejor.id });
   }
   // Un titular por producto (el de más peso) y como mucho 5
   const vistos = new Set();

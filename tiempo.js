@@ -344,8 +344,13 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   const k = e.target.dataset?.umbral;
   if (!k) return;
-  const v = parseFloat(e.target.value);
+  let v = parseFloat(String(e.target.value).replace(",", "."));
   if (!isFinite(v)) return;
+  // Dentro de los márgenes del campo: antes se guardaba lo que se escribiera (p. ej. 400 km/h de viento)
+  const min = parseFloat(e.target.min), max = parseFloat(e.target.max);
+  if (isFinite(min)) v = Math.max(min, v);
+  if (isFinite(max)) v = Math.min(max, v);
+  v = Math.round(v);
   const u = { ...leerJSON(CLAVE_UMBRALES, {}), [k]: v };
   guardarJSON(CLAVE_UMBRALES, u);
   // Redibujar después del evento: si se quita el campo con el foco dentro, el navegador lanza otro «change»

@@ -250,3 +250,70 @@ def test_reel_3d_diario(redes, monkeypatch):
     assert redes.elegir("diario", {}, {}, date(2027, 1, 11)) is None               # después de los 3 reels al día (10 ene)
     monkeypatch.setattr(reels30, "spec", lambda *a, **k: None)
     assert redes.elegir("diario", {}, {}, dom) is None                             # sin datos: nada
+
+
+def test_una_franja_vacia_no_tapa_a_las_siguientes(redes):
+    # 28 dic 2026, 19:40 UTC (campaña): tocan «diario» y «tarde». Si el reel diario no tiene nada, sale la tarde.
+    lunes = date(2026, 12, 28)
+    ahora = datetime(2026, 12, 28, 19, 40)
+    assert redes.franjas_pendientes(ahora, {}, lunes) == ["diario", "tarde"]
+    probadas = []
+
+    def falso(datos, estado, franja, hoy, forzar=False):
+        probadas.append(franja)
+        estado["franja"] = franja
+        return None if franja == "diario" else {"id": f"{hoy}-{franja}"}
+    estado = {}
+    item = redes.crear_pendiente({}, estado, lunes, ahora, crear_fn=falso)
+    assert item == {"id": "2026-12-28-tarde"} and probadas == ["diario", "tarde"] and estado["franja"] == "tarde"
+    # Pausada desde Telegram: se apunta como hecha y se pasa a la siguiente
+    probadas.clear()
+    estado = {}
+    item = redes.crear_pendiente({}, estado, lunes, ahora, crear_fn=falso, pausada=lambda f, h: f == "diario")
+    assert item["id"].endswith("tarde") and probadas == ["tarde"] and "diario" in estado["franjas"]["2026-12-28"]
+    # A mano, solo la pedida
+    probadas.clear()
+    assert redes.crear_pendiente({}, {}, lunes, ahora, fija="diario", crear_fn=falso) is None and probadas == ["diario"]
+    # Nada pendiente
+    assert redes.crear_pendiente({}, {}, lunes, datetime(2026, 12, 28, 4, 0), crear_fn=falso) is None
+
+
+def _relojes_redes():
+    import re
+    from pathlib import Path
+    t = (Path(__file__).resolve().parents[2] / "api" / "_reloj.js").read_text(encoding="utf-8")
+    return sorted((int(h), int(m)) for m, h, _, tarea in re.findall(r'\["(\d+) (\d+) \* \* ([^"]+)", "(\w+)"\]', t) if tarea == "redes")
+
+
+@pytest.mark.parametrize("dia,vacias", [
+    (date(2026, 12, 28), set()),                       # campaña, lunes: tarde + reel 3D
+    (date(2026, 12, 31), set()),                       # campaña con reel extra programado
+    (date(2027, 1, 1), {"diario", "tarde"}),           # Año Nuevo: descanso y sin sesiones
+    (date(2027, 1, 3), {"diario"}),                    # domingo de descanso con extra programado
+    *[(date(2027, 1, 11) + timedelta(days=i), {"diario", "extra"}) for i in range(7)],   # semana normal, sin 3D
+    *[(date(2027, 1, 11) + timedelta(days=i), set()) for i in range(7)],                 # semana normal, con todo
+])
+def test_los_relojes_de_vercel_cubren_todas_las_publicaciones(redes, dia, vacias):
+    """Vercel (plan gratuito) lanza cada reloj en cualquier minuto de su hora: en todos los casos tiene que salir todo lo
+    que toca ese día (cada pasada publica una sola cosa)."""
+    import random
+    horas = [h for h, _ in _relojes_redes()]
+    assert len(horas) >= 10
+    toca = set()
+    for minuto in range(0, 24 * 60, 5):                # todo lo que llega a estar pendiente ese día
+        toca |= set(redes.franjas_pendientes(datetime.combine(dia, datetime.min.time()) + timedelta(minutes=minuto), {}, dia))
+    toca -= vacias
+    azar = random.Random(dia.toordinal())
+    casos = [[m] * len(horas) for m in (0, 15, 30, 45, 59)] + [[azar.randrange(60) for _ in horas] for _ in range(300)]
+    for minutos in casos:
+        estado = {}
+
+        def falso(datos, est, franja, hoy, forzar=False):
+            est["franja"] = franja
+            return None if franja in vacias else {"id": franja}
+        for h, m in sorted(zip(horas, minutos)):
+            it = redes.crear_pendiente({}, estado, dia, datetime.combine(dia, datetime.min.time()).replace(hour=h, minute=m), crear_fn=falso)
+            if it:
+                redes.marcar(estado, it["id"], dia)
+        hechas = set(estado.get("franjas", {}).get(dia.isoformat(), []))
+        assert toca <= hechas, f"{dia} {minutos}: sin publicar {toca - hechas}"

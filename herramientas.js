@@ -405,7 +405,9 @@ function pintarCaldo() {
   const c = leerCaldo();
   for (const k of ["ha", "dosis", "volumen", "tanque"]) {
     const i = document.getElementById("caldo-" + k);
-    const v = i ? numero(i.value) : NaN;
+    // «1.000» litros de tanque son mil (antes se leía 1 litro y salían 2.500 cargas). En la dosis, el punto es decimal:
+    // nadie echa 1.250 l/ha de producto, así que «1.250» es 1,25.
+    const v = i ? numero(i.value, k !== "dosis") : NaN;
     if (v > 0 && v < 1e6) c[k] = v;
   }
   const u = document.getElementById("caldo-unidad");

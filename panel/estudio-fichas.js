@@ -60,7 +60,7 @@
   }
 
   async function previa(f) {
-    try { await api("POST", { accion: "previa", id: f.id }); error(""); alertaSuave(`Vista previa de «${f.titulo}» pedida: te llega a Telegram en 15–30 minutos.`); }
+    try { const r = await api("POST", { accion: "previa", id: f.id }); error(""); alertaSuave(`Vista previa de «${f.titulo}» pedida: te llega a Telegram ${r && r.inmediata ? "en unos 10–15 minutos" : "en menos de una hora"}.`); }
     catch (e) { error(e.message); }
   }
   async function borrar(f) {

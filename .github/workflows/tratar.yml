@@ -12,6 +12,10 @@ on:
         default: "si"
         type: choice
         options: ["si", "no"]
+      origen:
+        description: "Lo pone el reloj de Vercel (api/_reloj.js). A mano, déjalo vacío."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -33,9 +37,18 @@ jobs:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           PROBAR: ${{ inputs.probar }}
+          # Arranque automático (reloj de GitHub o de Vercel): pueden llegar los dos, y el de GitHub con horas de
+          # retraso. Entonces solo se manda por la tarde y una vez al día (scraper/una_vez.py). A mano, siempre.
+          AUTOMATICO: ${{ (github.event_name == 'schedule' || inputs.origen == 'reloj') && 'si' || 'no' }}
         run: |
           if [ "$PROBAR" = "si" ]; then
             python scraper/tratar.py --probar "41.6,-4.117,Peñafiel"
+          elif [ "$AUTOMATICO" = "si" ]; then
+            h=$(TZ=Europe/Madrid date +%-H)
+            if [ "$h" -lt 15 ]; then echo "[tratar] Son las $h h en Madrid: fuera de su hora (de 15 a 24 h). No se manda."; exit 0; fi
+            C="tratar:$(TZ=Europe/Madrid date +%F)"
+            python scraper/una_vez.py reservar "$C" 20 || exit 0
+            python scraper/tratar.py --enviar || { python scraper/una_vez.py soltar "$C"; exit 1; }
           else
             python scraper/tratar.py --enviar
           fi

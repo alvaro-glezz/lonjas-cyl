@@ -549,14 +549,16 @@
     "cat": "Girasol",
     "unidad": "€/t",
     "ant": 500.0,
-    "act": null
+    "act": null,
+    "previa": "2026-11-18"
    },
    {
     "producto": "Girasol alto oleico",
     "cat": "Girasol",
     "unidad": "€/t",
     "ant": 515.0,
-    "act": null
+    "act": null,
+    "previa": "2026-11-18"
    }
   ]
  }

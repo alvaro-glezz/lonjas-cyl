@@ -89,6 +89,18 @@ const DIA_NUM = { domingo: 0, lunes: 1, martes: 2, miércoles: 3, miercoles: 3, 
 function hoyISO() { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`; }
 function sumarDias(iso, n) { const f = new Date(iso + "T12:00:00"); f.setDate(f.getDate() + n); return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`; }
 function difDias(a, b) { return Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 86400000); }
+/* Festivos nacionales y de Castilla y León (fijos + Jueves y Viernes Santo): ese día no suele haber sesión.
+   Antes la app anunciaba «Próxima sesión: viernes 1 ene» o daba por perdida la del 25 de diciembre. */
+function festivo(iso) {
+  const [a, m, d] = iso.split("-").map(Number);
+  if (["01-01", "01-06", "04-23", "05-01", "08-15", "10-12", "11-01", "12-06", "12-08", "12-25"].includes(iso.slice(5))) return true;
+  // Domingo de Pascua (algoritmo de Gauss/Butcher) -> Jueves y Viernes Santo
+  const A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25), G = Math.floor((B - F + 1) / 3);
+  const H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4, L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451);
+  const mes = Math.floor((H + L - 7 * M + 114) / 31), dia = ((H + L - 7 * M + 114) % 31) + 1;
+  const pascua = `${a}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+  return iso === sumarDias(pascua, -3) || iso === sumarDias(pascua, -2);
+}
 function proximaSesion(l, hoy = hoyISO()) {
   if (l.estado === "suspendida" || viaBoletin(l)) return null;
   const n = DIA_NUM[(l.dia || "").toLowerCase()];
@@ -105,13 +117,14 @@ function textoProxima(l) {
   if (p.dias < 0) return `Sesión del ${DIAS[new Date(p.fecha + "T12:00:00").getDay()]} ${fechaCorta(p.fecha)}: pendiente de publicar`;
   if (p.dias === 0) return "Hoy hay sesión · aún sin publicar";
   if (p.dias === 1) return `Mañana hay sesión (${fechaCorta(p.fecha)})`;
+  if (festivo(p.fecha)) return `El ${DIAS[new Date(p.fecha + "T12:00:00").getDay()]} ${fechaCorta(p.fecha)} es festivo: la sesión puede cambiar de día o no celebrarse`;
   return `Próxima sesión: ${DIAS[new Date(p.fecha + "T12:00:00").getDay()]} ${fechaCorta(p.fecha)}`;
 }
 /** Lonja que lleva más de una semana sin sesión nueva: explica que es la lonja la que no ha publicado (no un fallo
     de la app) y cuándo la revisó el robot por última vez. */
 function notaPendiente(l) {
   const saltadas = [];
-  for (let f = sumarDias(l.fecha, 7); f < hoyISO(); f = sumarDias(f, 7)) saltadas.push(`${DIAS[new Date(f + "T12:00:00").getDay()]} ${fechaCorta(f)}`);
+  for (let f = sumarDias(l.fecha, 7); f < hoyISO(); f = sumarDias(f, 7)) if (!festivo(f)) saltadas.push(`${DIAS[new Date(f + "T12:00:00").getDay()]} ${fechaCorta(f)}`);
   if (!saltadas.length) return "";
   const lect = l.ultimaLectura ? new Date(l.ultimaLectura) : null;
   const cuando = lect && !isNaN(lect) ? ` La última vez, ${fechaCorta(hoyISO()) === fechaCorta(`${lect.getFullYear()}-${String(lect.getMonth() + 1).padStart(2, "0")}-${String(lect.getDate()).padStart(2, "0")}`) ? "hoy" : "el " + lect.getDate() + " " + MESES[lect.getMonth()]} a las ${String(lect.getHours()).padStart(2, "0")}:${String(lect.getMinutes()).padStart(2, "0")} h.` : "";
@@ -120,6 +133,7 @@ function notaPendiente(l) {
   return `<p class="aviso-red">La lonja no ha publicado en su web ${sesiones}: puede que no la hubiera (un festivo, por ejemplo) o que aún no la haya subido. El robot revisa su web tres veces al día.${cuando} <a href="${esc(l.fuente || l.origen || "#")}" target="_blank" rel="noopener noreferrer">Ver su web</a></p>`;
 }
 /** «último 2,80 · 29 oct» para un producto que no cotizó en la última sesión. */
+function sinCotizar(f) { return f.pend ? "aún sin publicar" : "sin cotizar"; }
 function textoUltimo(f) { return f.act == null && f.ult ? `último ${precio(f.ult[1], f.unidad)} (${fechaCorta(f.ult[0])})` : ""; }
 
 const esc = s => String(s ?? "").replace(/[&<>"'`]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[c]));
@@ -159,6 +173,8 @@ function sanear(crudo) {
       if (typeof f.clave === "string" && RE_ID.test(f.clave)) fila.clave = f.clave;
       // Producto que no cotizó en esta sesión: su último precio conocido y la fecha
       if (fila.act == null && Array.isArray(f.ult) && fechaOk(f.ult[0]) && num(f.ult[1]) !== null) fila.ult = [f.ult[0], f.ult[1]];
+      // …o que su mesa aún no ha publicado esta sesión (León publica cada mesa por separado)
+      if (fila.act == null && f.pend === true) fila.pend = true;
       precios.push(fila);
     }
     out.lonjas.push({
@@ -208,19 +224,29 @@ function pintarCabecera() {
 }
 
 /* Horquilla de la pizarra con los mismos decimales en los dos extremos: «1,065–1,100», no «1,065–1,10». */
+function decimalesPizarra(filas) {
+  return Math.max(2, Math.min(3, Math.max(...filas.map(f => (String(f.act).split(".")[1] || "").length))));
+}
 function horquilla(min, max, filas) {
   const u = filas[0].unidad;
   if (/€\/t/.test(u)) return `${precio(min, u)}–${precio(max, u)}`;
-  const dec = Math.max(2, Math.min(3, Math.max(...filas.map(f => (String(f.act).split(".")[1] || "").length))));
+  const dec = decimalesPizarra(filas);
   const f = x => x.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec });
   return `${f(min)}–${f(max)}`;
+}
+/* La media con los mismos decimales que su horquilla: «1,050 · 1,045–1,055», no «1,05 · 1,045–1,055». */
+function mediaPizarra(media, filas) {
+  const u = filas[0].unidad, v = redondearMedia(media, filas.map(f => f.act));
+  if (/€\/t/.test(u)) return precio(v, u);
+  const dec = decimalesPizarra(filas);
+  return v.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
 /* La media de la pizarra, con los decimales con que cotizan las lonjas: 30,17 €/ud (no 30,167), 1,143 €/kg. */
 function redondearMedia(media, valores) {
   const dec = Math.max(...valores.map(x => (String(x).split(".")[1] || "").length));
   const d = Math.max(2, Math.min(3, dec));
-  return Math.round(media * 10 ** d) / 10 ** d;
+  return Math.round(Number((media * 10 ** d).toFixed(6))) / 10 ** d;   // 9,775 -> 9,78 (sin el error de coma flotante)
 }
 
 /* ---------- vistas ---------- */
@@ -263,7 +289,7 @@ function moduloPizarra() {
       return `<button class="pz-fila" type="button" data-fila="${esc(f.id)}">
         <span class="pz-nom"><b>${esc(f.producto)}</b><small>${esc(f.unidad)} · ${esc(corta(f.lonja))} · ${fechaCorta(f.lonja.fecha)}</small></span>
         <span class="pz-val num">${f.act == null ? "—" : precio(f.act, f.unidad)}</span>
-        <span class="pz-sec ${v.clase}">${f.act == null ? (f.ult ? "sin cotizar" : "—") : v.txt === "nuevo" ? "nuevo" : v.txt === "=" ? "= repite" : v.txt.replace(/^[▲▼] /, "")}</span>
+        <span class="pz-sec ${v.clase}">${f.act == null ? (f.ult ? (f.pend ? "sin publicar" : "sin cotizar") : "—") : v.txt === "nuevo" ? "nuevo" : v.txt === "=" ? "= repite" : v.txt.replace(/^[▲▼] /, "")}</span>
         ${flecha(v.d)}</button>`;
     }).join("");
     pie = `<p class="mod-pie">Tus favoritos. Toca un producto para ver su ficha; quítalo con la ★ de su ficha.</p>`;
@@ -279,7 +305,7 @@ function moduloPizarra() {
       const sub = v.filter(f => variacion(f).d > 0).length, baj = v.filter(f => variacion(f).d < 0).length;
       return `<button class="pz-fila" type="button" data-clave="${esc(clave)}">
         <span class="pz-nom"><b>${nombre}</b><small>${esc(v[0].unidad)} · ${v.length > 1 ? `${v.length} lonjas` : `solo ${esc(corta(v[0].lonja))}`}</small></span>
-        <span class="pz-val num">${precio(redondearMedia(media, v.map(f => f.act)), v[0].unidad)}</span>
+        <span class="pz-val num">${mediaPizarra(media, v)}</span>
         <span class="pz-sec">${v.length > 1 ? horquilla(min, max, v) : "—"}</span>
         ${flecha(sub - baj)}</button>`;
     }).join("");
@@ -360,7 +386,7 @@ function seccionMiPizarra(dondeFavoritos = false) {
     const v = variacion(f);
     const lonja = f.lonja.nombre.replace("Lonja de ", "");
     const pastilla = f.act == null
-      ? `<span class="pastilla p-igual">sin cotizar${f.ult ? ` · último ${precio(f.ult[1], f.unidad)}` : ""}</span>`
+      ? `<span class="pastilla p-igual">${f.pend ? "sin publicar" : "sin cotizar"}${f.ult ? ` · último ${precio(f.ult[1], f.unidad)}` : ""}</span>`
       : v.clase === "s" ? `<span class="pastilla p-sube">${v.txt}</span>`
       : v.clase === "b" ? `<span class="pastilla p-baja">${v.txt}</span>`
       : `<span class="pastilla p-igual">${v.txt === "nuevo" ? "nuevo" : "= repite"}</span>`;
@@ -535,8 +561,8 @@ function filaHTML(f, conLonja = false) {
   // un botón dentro de otro no se puede usar con el teclado).
   return `<div class="fila${f.act == null ? " sin-cot" : ""}" data-fila="${esc(f.id)}">
     <button class="estrella" type="button" data-fav="${esc(f.id)}" aria-pressed="${fav}" aria-label="${fav ? "Quitar" : "Añadir"} ${esc(f.producto)} ${fav ? "de" : "a"} favoritos">${icoEstrella}</button>
-    <button type="button" class="prod" aria-label="${esc(f.producto)}: ${esc(precio(f.act, f.unidad))} ${esc(f.unidad)}${v.txt ? ", " + esc(v.txt) : ""}. Ver ficha"><b>${esc(f.producto)}</b><small>${conLonja ? esc(f.lonja.nombre.replace("Lonja de ", "")) + " · " : ""}${esc(f.unidad)}${f.rango ? " · " + esc(f.rango) : ""}</small>${f.act == null ? `<small class="ult">Sin cotizar${ult ? ` · ${esc(ult)}` : " en esta sesión"}</small>` : ""}</button>
-    <span class="precio num ${f.act == null ? "sc" : ""}" ${f.act == null ? 'title="Sin cotización"' : ""}>${precio(f.act, f.unidad)}</span>
+    <button type="button" class="prod" aria-label="${esc(f.producto)}: ${esc(precio(f.act, f.unidad))} ${esc(f.unidad)}${v.txt ? ", " + esc(v.txt) : ""}. Ver ficha"><b>${esc(f.producto)}</b><small>${conLonja ? esc(f.lonja.nombre.replace("Lonja de ", "")) + " · " : ""}${esc(f.unidad)}${f.rango ? " · " + esc(f.rango) : ""}</small>${f.act == null ? `<small class="ult">${f.pend ? "Aún sin publicar" : "Sin cotizar"}${ult ? ` · ${esc(ult)}` : " en esta sesión"}</small>` : ""}</button>
+    <span class="precio num ${f.act == null ? "sc" : ""}" ${f.act == null ? `title="${f.pend ? "Aún sin publicar en esta sesión" : "Sin cotización"}"` : ""}>${precio(f.act, f.unidad)}</span>
     <span class="var ${v.clase}">${v.txt}</span>
   </div>`;
 }
@@ -578,7 +604,8 @@ function vistaLonja(id) {
   const ordenCat = [...new Set(l.precios.map(f => f.cat))];
   const visibles = filtradas.map((f, i) => ({ f, i })).sort((a, b) =>
     ordenCat.indexOf(a.f.cat) - ordenCat.indexOf(b.f.cat) || (a.f.act == null) - (b.f.act == null) || a.i - b.i).map(x => x.f);
-  const sinCot = l.precios.filter(f => f.act == null).length;
+  const sinCot = l.precios.filter(f => f.act == null && !f.pend).length;
+  const sinPublicar = l.precios.filter(f => f.pend).length;
   const prox = viaBoletin(l) ? "" : textoProxima(l);   // en la ficha ya lo explica la nota de la Junta
   let cuerpo = "", catActual = null;
   for (const f of visibles) {
@@ -606,6 +633,7 @@ function vistaLonja(id) {
       </div>
       ${e.txt === "Pendiente" ? notaPendiente(l) : /Junta/.test(l.nota || "") ? `<p class="nota">ⓘ ${esc(l.nota)}</p>` : ""}
       ${sinCot ? `<p class="nota">${sinCot === 1 ? "Un producto no cotizó" : `${sinCot} productos no cotizaron`} en esta sesión: se muestran al final de su mesa con su último precio.</p>` : ""}
+      ${sinPublicar ? `<p class="nota">${sinPublicar === 1 ? "Un producto aún no se ha publicado" : `${sinPublicar} productos aún no se han publicado`} en esta sesión (la lonja publica cada mesa por separado): se ven al final de su mesa con su último precio y su fecha.</p>` : ""}
       <div class="filtros" role="group" aria-label="Mesas">${cats.map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c === estado.cat}">${esc(c)}</button>`).join("")}</div>
       <input id="buscar-producto" class="buscar" type="search" placeholder="Buscar producto (trigo, cordero, vacas…)" value="${esc(estado.texto)}" aria-label="Buscar producto">
       <div class="tablilla">${cuerpo || '<div class="vacio sin-borde"><b>Nada coincide</b>Prueba con otra palabra o elige «Todas».</div>'}</div>
@@ -628,7 +656,7 @@ function vistaComparar() {
       <span><b>${esc(f.lonja.nombre.replace("Lonja de ", ""))}</b><br><small class="etiqueta">${fechaCorta(f.lonja.fecha)}</small></span>
       <div class="barra-cmp" aria-hidden="true"><i class="${f.act === mejor ? "mejor" : ""}" data-w="${f.act == null || !max ? 0 : Math.round(Math.max(4, f.act / max * 100))}"></i></div>
       <span class="cmp-valor num">${precio(f.act, f.unidad)}<small class="var ${va.clase}">${va.txt}</small></span>
-      <span class="q">${esc(f.producto)} · ${esc(f.unidad)}${f.act == null ? ` · sin cotizar${f.ult ? `, ${esc(textoUltimo(f))}` : ""}` : ""}</span>
+      <span class="q">${esc(f.producto)} · ${esc(f.unidad)}${f.act == null ? ` · ${sinCotizar(f)}${f.ult ? `, ${esc(textoUltimo(f))}` : ""}` : ""}</span>
     </div>`;
   }).join("");
   return `
@@ -714,7 +742,7 @@ function abrirDetalle(id) {
       <div><span class="etiqueta">Anterior</span><b class="num">${precio(f.ant, f.unidad)}</b><small class="var ${v.clase}">${v.txt}</small></div>
       <div><span class="etiqueta">${serie.length > 1 ? "Mín · máx" : "Sesión"}</span><b class="num chico">${serie.length > 1 ? precio(Math.min(...vals), f.unidad) + " · " + precio(Math.max(...vals), f.unidad) : fechaCorta(f.lonja.fecha)}</b><small>${serie.length > 1 ? serie.length + " sesiones" : ""}</small></div>
     </div>
-    ${f.act == null ? `<p class="aviso-red">No cotizó en la sesión del ${fechaLarga(f.lonja.fecha)}.${f.ult ? ` Último precio: <b class="num">${precio(f.ult[1], f.unidad)}</b> ${esc(f.unidad)}, el ${fechaLarga(f.ult[0])}.` : ""}</p>` : ""}
+    ${f.act == null ? `<p class="aviso-red">${f.pend ? `La lonja aún no ha publicado este precio en la sesión del ${fechaLarga(f.lonja.fecha)}.` : `No cotizó en la sesión del ${fechaLarga(f.lonja.fecha)}.`}${f.ult ? ` Último precio: <b class="num">${precio(f.ult[1], f.unidad)}</b> ${esc(f.unidad)}, el ${fechaLarga(f.ult[0])}.` : ""}</p>` : ""}
     <div class="grafico">${grafico(serie, f.unidad)}</div>
     <div id="det-aviso" class="det-aviso"></div>
     <div id="det-hist" class="det-hist"></div>

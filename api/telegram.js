@@ -248,7 +248,9 @@ async function procesarAdmin(t, web, alm, crudo = "") {
   if (/^(prepara|preparame)\b/.test(t)) {
     if (!/reel|semana|vista/.test(t)) return "¿Qué preparo? Escribe: <b>prepara los reels de la semana</b>.";
     await alm.cmd("SET", "redes:preparar", diaMadrid(0), "EX", 86400);
-    return "👍 Hecho. En 15–30 minutos te llegan aquí las <b>5 vistas previas</b> de «La semana en las lonjas». No se publica nada: cada reel sale en su día a las 18:37.";
+    // Al momento, si Vercel tiene el token de GitHub (api/_github.js); si no, la recoge la pasada de cada hora.
+    const ya = await require("./_github").dispararTarea("ordenes").catch(() => ({ ok: false }));
+    return `👍 Hecho. ${ya.ok ? "En unos 10–20 minutos" : "En cuanto arranque la tarea (puede tardar hasta una hora)"} te llegan aquí las <b>5 vistas previas</b> de «La semana en las lonjas». No se publica nada: cada reel sale en su día a las 18:37.`;
   }
   const dia = diaDe(t), clave = `redes:pausa:${dia}`, cuando = dia === diaMadrid(0) ? "hoy" : "mañana";
   const lista = JSON.parse((await alm.cmd("GET", clave)) || "[]");

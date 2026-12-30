@@ -1598,7 +1598,7 @@
      "cat": "Ovino y caprino",
      "producto": "Lechazos IGP 10-12 Kgs.",
      "unidad": "€/kg",
-     "ant": 7.5,
+     "ant": 8.15,
      "act": 8.65
     },
     {
@@ -1606,7 +1606,7 @@
      "cat": "Ovino y caprino",
      "producto": "Lechazos sacrificio 10-12 Kgs.",
      "unidad": "€/kg",
-     "ant": 8.15,
+     "ant": 7.5,
      "act": 8.0
     },
     {
@@ -7931,11 +7931,11 @@
   "mesa-lechazo-lechazos-igp-10-12-kgs": [
    [
     "2026-11-13",
-    7.5
+    8.15
    ],
    [
     "2026-12-04",
-    7.5
+    8.15
    ],
    [
     "2026-12-11",
@@ -7945,11 +7945,11 @@
   "mesa-lechazo-lechazos-sacrificio-10-12-kgs": [
    [
     "2026-11-13",
-    8.15
+    7.5
    ],
    [
     "2026-12-04",
-    8.15
+    7.5
    ],
    [
     "2026-12-11",

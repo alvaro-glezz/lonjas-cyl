@@ -1,11 +1,13 @@
 # Órdenes que el dueño da por Telegram («prepara los reels de la semana»): el robot de Vercel las deja en Upstash
-# y esta tarea las mira cada 15 minutos (de 7:00 a 23:00, hora de Madrid en invierno). Si hay que preparar,
-# lanza «Redes sociales» en modo ensayo (no publica nada: solo manda las vistas previas a tu chat).
+# y arranca esta tarea al momento (api/_github.js, con GITHUB_DISPARO_TOKEN). De reserva, una pasada cada hora de
+# 7:17 a 22:17 (hora de Madrid en invierno): antes era cada 15 minutos, pero GitHub lanzaba muy pocas. Si hay que
+# preparar, lanza «Redes sociales» en modo ensayo (no publica nada: solo manda las vistas previas a tu chat).
+# También avisa al dueño si los relojes de Vercel no pueden arrancar las tareas (reloj:fallo).
 name: Órdenes de Telegram
 
 on:
   schedule:
-    - cron: "*/15 6-21 * * *"
+    - cron: "17 6-21 * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +34,7 @@ jobs:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         run: python scraper/ordenes.py --revisar
       - name: Preparar las vistas previas de la semana
         if: steps.ordenes.outputs.preparar == 'si'
