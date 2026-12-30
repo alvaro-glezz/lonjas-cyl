@@ -64,7 +64,9 @@ function rotular(t, vuelta) {
   if (s) {
     let st = 0; for (const [a, tx] of rotulos()) if (t >= a && tx === s) st = a;
     const k = backOut((t - st) / 0.18, 1.6);
-    g.save(); g.translate(W / 2, ESC.altoRotulo || 1450); g.scale(lerp(0.8, 1, clamp(k)), lerp(0.8, 1, clamp(k)));
+    let alto = ESC.altoRotulo || 1450;
+    if (vuelta > 0 && SPEC.llamada) alto = Math.min(alto, 1560);       // desde la 2.ª vuelta sale la llamada abajo: el subtítulo sube
+    g.save(); g.translate(W / 2, alto); g.scale(lerp(0.8, 1, clamp(k)), lerp(0.8, 1, clamp(k)));
     g.font = `700 ${ESC.tamRotulo || 92}px ${FUENTE}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = 'rgba(15,20,18,.85)'; g.strokeText(s, 0, 0);
     g.fillStyle = '#ffffff'; g.fillText(s, 0, 0); g.restore();
