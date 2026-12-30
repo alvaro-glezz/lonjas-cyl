@@ -1,5 +1,6 @@
 """Campaña de diciembre: 2 reels (2D y 3D) y 1 post al día, sin repetir diseño ni tema."""
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from conftest import _cargar
 from test_redes import _datos
@@ -247,8 +248,13 @@ def test_triple_tres_reels_3d_distintos_cada_dia():
         it = fab.item(f, hoy, datos)
         assert it and it["pagina"] == "historias/escena.html" and it["voz"] and it["spec"]["ficcion"]
         assert len(it["spec"]["personajes"]) == 2 and it["texto"].count("👉") == 1
-    for estilo in ("monedas", "domino"):
+    for estilo in ("monedas", "domino", "pixel", "papel"):
         fab.EXTRA[hoy.isoformat()] = (estilo, "trigo")
         it = fab.extra(hoy, datos)
-        assert it and it["pagina"] == f"videos/{estilo}.html" and it["voz"]
-    assert it and it["pagina"].startswith("videos/") and it["spec"]["datos"] and it["hora_utc"] == "13:30"
+        assert it and it["pagina"] == fab.PAGINA[estilo] and it["voz"] and it["hora_utc"] == "13:30"
+        assert (Path(__file__).resolve().parents[1] / it["pagina"]).exists() and it["texto"].count("👉") == 1
+        assert it["spec"].get("datos") or it["spec"].get("cartel")
+    fab.EXTRA[hoy.isoformat()] = ("papel", "maiz")                  # el papel dibuja una espiga: con maíz pasa a otro cereal
+    it = fab.extra(hoy, datos)
+    assert it is None or not it["id"].endswith("-maiz")
+    assert set(e for e, _ in fab.EXTRA.values()) == {"monedas", "domino", "pixel", "papel"}

@@ -8,6 +8,7 @@ ese día no se publica nada (nunca se inventa un precio).
 from __future__ import annotations
 
 import json
+import math
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -942,6 +943,8 @@ def guion_lleno(n: int) -> str | None:
 
 def ajustar(spec: dict, segundos: float) -> dict:
     """Alarga las escenas centrales (no la portada ni el cierre) para que la voz quepa entera."""
+    if "escenas" not in spec and "vueltas" in spec and "duracion" not in spec:   # vídeos «de skill» (videos/*.html): vueltas de 6 s
+        return {**spec, "vueltas": max(int(spec["vueltas"]), math.ceil(segundos / 6.0))}
     if "escenas" not in spec:                                   # historias 3D con personajes (historias/historia.js)
         import importlib.util
         mod = importlib.util.spec_from_file_location("guiones_historias", Path(__file__).parent / "historias" / "guiones.py")

@@ -465,20 +465,28 @@ def item(franja: str, hoy: date, datos: dict | None = None) -> dict | None:
             "voz": True, "guion": voz, "hora_utc": "17:47" if franja == "tarde" else "20:00", "h3d": p}
 
 
-# ------------------------------------------------------------------ 14:30: vídeos de los plugins (money-split y chain-reaction) con datos reales
-EXTRA = {"2026-12-31": ("monedas", "trigo"), "2027-01-01": ("domino", "cebada"), "2027-01-02": ("monedas", "centeno"),
-         "2027-01-03": ("domino", "trigo"), "2027-01-04": ("monedas", "cebada"), "2027-01-05": ("domino", "avena"),
-         "2027-01-06": ("monedas", "maiz"), "2027-01-07": ("domino", "centeno"), "2027-01-08": ("monedas", "triticale"),
-         "2027-01-09": ("domino", "maiz"), "2027-01-10": ("monedas", "avena")}
+# ------------------------------------------------------------------ 14:30: vídeos de los plugins, todos en 3D y con datos reales
+# monedas (money-split), dominó (chain-reaction), videojuego de vóxeles (pixel-game) y diorama de papel (papercut).
+EXTRA = {"2026-12-31": ("monedas", "trigo"), "2027-01-01": ("pixel", "cebada"), "2027-01-02": ("domino", "centeno"),
+         "2027-01-03": ("papel", "cebada"), "2027-01-04": ("monedas", "cebada"), "2027-01-05": ("pixel", "trigo"),
+         "2027-01-06": ("monedas", "maiz"), "2027-01-07": ("domino", "triticale"), "2027-01-08": ("papel", "centeno"),
+         "2027-01-09": ("pixel", "centeno"), "2027-01-10": ("domino", "avena")}
 CAMIONES = 24          # ejemplo de una cosecha: 100 ha × 6 t/ha = 600 t = 24 camiones de 25 t
+PAGINA = {"monedas": "videos/monedas.html", "domino": "videos/domino.html", "pixel": "videos/pixel.html", "papel": "papel/escena.html"}
+CON_PAPEL = ("trigo", "cebada", "centeno", "triticale")     # el diorama dibuja una espiga: no vale para maíz ni avena
 
 
 def _miles(n: float) -> str:
     return f"{round(n):,}".replace(",", ".")
 
 
+def _tres(filas: list) -> list:
+    """Las tres lonjas que salen en el vídeo: la que más paga, una del medio y la que menos (la diferencia es la de verdad)."""
+    return filas if len(filas) <= 3 else [filas[0], filas[len(filas) // 2], filas[-1]]
+
+
 def extra(hoy: date, datos: dict | None = None) -> dict | None:
-    """El vídeo de las 14:30: monedas (lo que paga cada lonja por un camión) o dominó (de 1 €/t a toda la cosecha)."""
+    """El vídeo de las 14:30: monedas, dominó, videojuego o papel, con los precios publicados por las lonjas."""
     e = EXTRA.get(hoy.isoformat())
     if not e:
         return None
@@ -486,41 +494,66 @@ def extra(hoy: date, datos: dict | None = None) -> dict | None:
     estilo, clave = e
     r = None
     for c in [clave, "trigo", "cebada", "centeno"]:
+        if estilo == "papel" and c not in CON_PAPEL:
+            continue
         r = _rank(datos, hoy, c)
         if r and r["u"] == "€/t" and r["filas"][0][1] - r["filas"][-1][1] >= 1:
             clave = c
             break
     else:
         return None
-    nom = NOMBRE[clave]
+    nom, art = NOMBRE[clave], ART.get(clave, "el")
+    sel = _tres(r["filas"])
     (la, pa, fa, _), (lb, pb, fb, _) = r["filas"][0], r["filas"][-1]
     dif = pa - pb
     from instagram import etiquetas
     import campana
     import redes
+    lista = [f"• {l}: {_n(p)} €/t ({_f(f)})" for l, p, f, _ in sel]
+    cuenta = f"Entre {la} y {lb}: {_n(dif)} €/t, {_miles(dif * 25)} € por un camión de 25 t. Sin portes ni calidad."
+    spec = {"vueltas": 2, "marca": "LONJAS CyL · PRECIOS DE VERDAD", "llamada": ["Compara todas las lonjas, gratis", "Enlace del perfil · Precios de hoy"]}
     if estilo == "monedas":
-        d = {"producto": nom.upper(), "filas": [[l, round(p * 25)] for l, p, *_ in r["filas"][:3]], "nota": "Precios publicados por cada lonja. Sin portes ni calidad."}
+        spec["datos"] = {"producto": nom.upper(), "filas": [[l, round(p * 25)] for l, p, *_ in sel], "nota": "Precios publicados por cada lonja. Sin portes ni calidad."}
         texto = [f"🪙 Un camión de 25 t de {nom}: lo que paga cada lonja, en monedas.",
-                 *[f"• {l}: {_n(p)} €/t × 25 t = {_miles(p * 25)} € ({_f(f)})" for l, p, f, _ in r["filas"][:3]],
+                 *[f"• {l}: {_n(p)} €/t × 25 t = {_miles(p * 25)} € ({_f(f)})" for l, p, f, _ in sel],
                  f"Entre {la} y {lb}: {_miles(dif * 25)} € por el mismo camión. Sin portes ni calidad."]
         voz = (f"Un camión de veinticinco toneladas de {nom}. {la} paga {_miles(pa * 25)} euros; {lb}, {_miles(pb * 25)}. "
                f"La diferencia, {_miles(dif * 25)} euros, en oro. Compara gratis en Lonjas Castilla y León.")
-    else:
+    elif estilo == "domino":
         tot = dif * 25 * CAMIONES
-        d = {"tags": [f"{_n(dif)} €/t de diferencia", f"× 25 t: {_miles(dif * 25)} €", f"× 12 camiones: {_miles(dif * 25 * 12)} €", f"× 24 camiones: {_miles(tot)} €"],
-             "rotulos": [[0, f"{_n(dif)} €/t"], [0.5, "PARECE POCO"], [1.2, "EN TU COSECHA"], [1.7, f"≈{_miles(tot)} €"], [3.0, nom.upper()]],
-             "nota": f"Ejemplo: 100 ha × 6 t/ha = 24 camiones. Diferencia real {la}–{lb}, sin portes ni calidad."}
+        spec["datos"] = {"tags": [f"{_n(dif)} €/t de diferencia", f"× 25 t: {_miles(dif * 25)} €", f"× 12 camiones: {_miles(dif * 25 * 12)} €", f"× 24 camiones: {_miles(tot)} €"],
+                         "rotulos": [[0, f"{_n(dif)} €/t"], [0.5, "PARECE POCO"], [1.2, "EN TU COSECHA"], [1.7, f"≈{_miles(tot)} €"], [3.0, nom.upper()]],
+                         "nota": f"Ejemplo: 100 ha × 6 t/ha = 24 camiones. Diferencia real {la}–{lb}, sin portes ni calidad."}
         texto = [f"🧱 {_n(dif)} €/t parece poco… hasta que lo multiplicas.",
                  f"{nom.capitalize()} esta semana: {la} {_n(pa)} €/t ({_f(fa)}), {lb} {_n(pb)} €/t ({_f(fb)}).",
                  f"En un camión de 25 t: {_miles(dif * 25)} €. En una cosecha de ejemplo de 100 ha a 6 t/ha (24 camiones): {_miles(tot)} €."]
         voz = (f"{_n(dif)} euros por tonelada parece poco. En un camión de {nom} son {_miles(dif * 25)} euros. En una cosecha de cien hectáreas, "
                f"unos {_miles(tot)}. Compara gratis en Lonjas Castilla y León.")
+    elif estilo == "pixel":
+        spec["datos"] = {"producto": nom.upper(), "filas": [[l, _n(p)] for l, p, *_ in sel], "camion": round(dif * 25),
+                         "nota": "Precios publicados por cada lonja (€/t). Sin portes ni calidad."}
+        texto = [f"🎮 Vender {art} {nom}, nivel 1-1. Jefe final: «vender a ciegas». Tu arma: comparar lonjas.", *lista, cuenta]
+        voz = (f"Nivel uno: vender {art} {nom}. Jefe final: vender a ciegas. Tu arma: comparar lonjas. {la} paga {_n(pa)} euros la tonelada; "
+               f"{lb}, {_n(pb)}. Son {_miles(dif * 25)} euros más por camión. Compara gratis en Lonjas Castilla y León.")
+    elif estilo == "papel":
+        spec = {"vueltas": 2, "titulo": [f"Un grano de {nom}:", "de la siembra a la lonja"],
+                "etapas": [{"hasta": 1.2, "texto": "OCTUBRE · SE SIEMBRA"}, {"hasta": 1.9, "texto": "NOVIEMBRE · NACE"},
+                           {"hasta": 2.9, "texto": "ENERO · AGUANTA LA HELADA"}, {"hasta": 3.7, "texto": "ABRIL · ESPIGA"},
+                           {"hasta": 4.6, "texto": "JUNIO · SE DORA"}, {"hasta": 99, "texto": "Y LLEGA A LA LONJA"}],
+                "cartel": {"arriba": f"{nom.upper()} · LA QUE MÁS PAGA", "grande": f"{_n(pa)} €/t", "abajo": f"{la} ({_f(fa)})",
+                           "fecha": f"{_n(dif)} €/t más que {lb}"},
+                "pie": "Precios publicados por cada lonja · Lonjas CyL"}
+        texto = [f"🌾 Un grano de {nom}: de la siembra a la lonja en 6 segundos.",
+                 "Se siembra en otoño, aguanta las heladas, espiga en primavera y se dora en verano. Y entonces… ¿a cuánto lo pagan?", *lista, cuenta]
+        voz = (f"Un grano de {nom}: se siembra en otoño, aguanta el invierno, espiga en primavera y se dora en verano. Y al final, la lonja: "
+               f"{la} paga {_n(pa)} euros la tonelada, {_n(dif)} más que {lb}. Compara gratis en Lonjas Castilla y León.")
+    else:
+        return None
     base = f"{hoy}-extra-{estilo}-{clave}"
     import locucion
     t = "\n".join([texto[0], "", campana.LLAMADA, *texto[1:], "", redes.aviso_voz(), "", etiquetas("#lonjas", "#cereal", "#agricultores", "#castillayleon")])[:2150]
-    return {"tipo": "tres", "n": 0, "id": base, "texto": t, "video": base + ".mp4", "pagina": f"videos/{estilo}.html", "voz": True,
-            "guion": locucion.decir(voz), "hora_utc": "13:30",
-            "spec": {"vueltas": 2, "marca": "LONJAS CyL · PRECIOS DE VERDAD", "llamada": ["Compara todas las lonjas, gratis", "Enlace del perfil · Precios de hoy"], "datos": d}}
+    return {"tipo": "tres", "n": 0, "id": base, "texto": t, "video": base + ".mp4", "pagina": PAGINA[estilo], "voz": True,
+            "guion": locucion.decir(voz), "hora_utc": "13:30", "spec": spec}
 
 
 def item_franja(franja: str, hoy: date, datos: dict | None = None) -> dict | None:
