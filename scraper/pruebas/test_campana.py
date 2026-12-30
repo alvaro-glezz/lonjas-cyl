@@ -248,7 +248,7 @@ def test_triple_tres_reels_3d_distintos_cada_dia():
         it = fab.item(f, hoy, datos)
         assert it and it["pagina"] == "historias/escena.html" and it["voz"] and it["spec"]["ficcion"]
         assert len(it["spec"]["personajes"]) == 2 and it["texto"].count("👉") == 1
-    for estilo in ("monedas", "domino", "pixel", "papel"):
+    for estilo in ("monedas", "domino", "pixel", "papel", "silo"):
         fab.EXTRA[hoy.isoformat()] = (estilo, "trigo")
         it = fab.extra(hoy, datos)
         assert it and it["pagina"] == fab.PAGINA[estilo] and it["voz"] and it["hora_utc"] == "13:30"
@@ -257,4 +257,4 @@ def test_triple_tres_reels_3d_distintos_cada_dia():
     fab.EXTRA[hoy.isoformat()] = ("papel", "maiz")                  # el papel dibuja una espiga: con maíz pasa a otro cereal
     it = fab.extra(hoy, datos)
     assert it is None or not it["id"].endswith("-maiz")
-    assert set(e for e, _ in fab.EXTRA.values()) == {"monedas", "domino", "pixel", "papel"}
+    assert set(e for e, _ in fab.EXTRA.values()) == {"monedas", "domino", "pixel", "papel", "silo"}

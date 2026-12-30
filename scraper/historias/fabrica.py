@@ -466,13 +466,15 @@ def item(franja: str, hoy: date, datos: dict | None = None) -> dict | None:
 
 
 # ------------------------------------------------------------------ 14:30: vídeos de los plugins, todos en 3D y con datos reales
-# monedas (money-split), dominó (chain-reaction), videojuego de vóxeles (pixel-game) y diorama de papel (papercut).
-EXTRA = {"2026-12-31": ("monedas", "trigo"), "2027-01-01": ("pixel", "cebada"), "2027-01-02": ("domino", "centeno"),
-         "2027-01-03": ("papel", "cebada"), "2027-01-04": ("monedas", "cebada"), "2027-01-05": ("pixel", "trigo"),
-         "2027-01-06": ("monedas", "maiz"), "2027-01-07": ("domino", "triticale"), "2027-01-08": ("papel", "centeno"),
-         "2027-01-09": ("pixel", "centeno"), "2027-01-10": ("domino", "avena")}
+# monedas (money-split), dominó (chain-reaction), videojuego de vóxeles (pixel-game), diorama de papel (papercut)
+# y silo abierto en corte (cross-section).
+EXTRA = {"2026-12-31": ("monedas", "trigo"), "2027-01-01": ("pixel", "cebada"), "2027-01-02": ("silo", "trigo"),
+         "2027-01-03": ("papel", "cebada"), "2027-01-04": ("domino", "centeno"), "2027-01-05": ("pixel", "trigo"),
+         "2027-01-06": ("silo", "maiz"), "2027-01-07": ("monedas", "cebada"), "2027-01-08": ("papel", "centeno"),
+         "2027-01-09": ("pixel", "triticale"), "2027-01-10": ("silo", "cebada")}
 CAMIONES = 24          # ejemplo de una cosecha: 100 ha × 6 t/ha = 600 t = 24 camiones de 25 t
-PAGINA = {"monedas": "videos/monedas.html", "domino": "videos/domino.html", "pixel": "videos/pixel.html", "papel": "papel/escena.html"}
+PAGINA = {"monedas": "videos/monedas.html", "domino": "videos/domino.html", "pixel": "videos/pixel.html", "papel": "papel/escena.html",
+          "silo": "videos/silo.html"}
 CON_PAPEL = ("trigo", "cebada", "centeno", "triticale")     # el diorama dibuja una espiga: no vale para maíz ni avena
 
 
@@ -547,6 +549,15 @@ def extra(hoy: date, datos: dict | None = None) -> dict | None:
                  "Se siembra en otoño, aguanta las heladas, espiga en primavera y se dora en verano. Y entonces… ¿a cuánto lo pagan?", *lista, cuenta]
         voz = (f"Un grano de {nom}: se siembra en otoño, aguanta el invierno, espiga en primavera y se dora en verano. Y al final, la lonja: "
                f"{la} paga {_n(pa)} euros la tonelada, {_n(dif)} más que {lb}. Compara gratis en Lonjas Castilla y León.")
+    elif estilo == "silo":
+        spec["datos"] = {"producto": nom.upper(), "toneladas": 100, "filas": [[la, pa], [lb, pb]],
+                         "nota": "Silo de ejemplo con 100 t. Precios publicados por cada lonja, sin portes ni calidad."}
+        texto = [f"🔎 ¿Qué hay dentro de tu silo? 100 t de {nom} (silo de ejemplo) y lo que valen en cada lonja.",
+                 f"• En {la}: {_n(pa)} €/t × 100 t = {_miles(pa * 100)} € ({_f(fa)})",
+                 f"• En {lb}: {_n(pb)} €/t × 100 t = {_miles(pb * 100)} € ({_f(fb)})",
+                 f"El mismo silo, {_miles(dif * 100)} € de diferencia. Sin portes ni calidad."]
+        voz = (f"¿Qué hay dentro de tu silo? Cien toneladas de {nom}. En {la} valen {_miles(pa * 100)} euros; en {lb}, {_miles(pb * 100)}. "
+               f"El mismo silo, {_miles(dif * 100)} euros de diferencia. Compara gratis en Lonjas Castilla y León.")
     else:
         return None
     base = f"{hoy}-extra-{estilo}-{clave}"
