@@ -76,6 +76,8 @@ const HORAS = {
   mediodia:  { cielo: [[0, '#3f86cf'], [0.6, '#9cc7ea'], [1, '#dfeaf0']], sol: [30, 120, 40], solC: 0xffffff, solI: 3.3, hemi: [0xd8ebff, 0x8f7c56, 1.0], niebla: 0xbcd3e2 },
   atardecer: { cielo: [[0, '#3c4f86'], [0.45, '#d9876b'], [0.75, '#f3c48c'], [1, '#f6dfb8']], sol: [-120, 30, -40], solC: 0xffb072, solI: 3.2, hemi: [0xf1c7a3, 0x5d4a44, 0.75], niebla: 0xe7b998 },
   tormenta:  { cielo: [[0, '#47515c'], [0.6, '#7a848e'], [1, '#a7adae']], sol: [20, 90, 60], solC: 0xd5dde6, solI: 2.1, hemi: [0xb9c4cf, 0x5c5a52, 1.35], niebla: 0x98a0a6 },
+  invierno:  { cielo: [[0, '#7f9fbf'], [0.55, '#c3d3df'], [1, '#eef1f2']], sol: [-50, 40, 70], solC: 0xfff0dc, solI: 2.6, hemi: [0xe2ecf5, 0x8d8f8a, 1.15], niebla: 0xd9e1e6 },
+  niebla:    { cielo: [[0, '#a9b4bb'], [0.6, '#cfd5d6'], [1, '#e4e6e2']], sol: [-40, 60, 60], solC: 0xf4efe4, solI: 1.6, hemi: [0xdfe4e6, 0x87857a, 1.4], niebla: 0xd3d8d8 },
   primavera: { cielo: [[0, '#5d9be0'], [0.55, '#a8d0f0'], [1, '#eef0dc']], sol: [-40, 85, 60], solC: 0xfff6e2, solI: 3.1, hemi: [0xd3ecff, 0x7f8a55, 1.0], niebla: 0xcde0e6 },
 };
 const CULTIVOS = {
@@ -121,6 +123,7 @@ function montarMundo(m) {
     const dc = Math.hypot(x, z); if (dc > 225) c.lerp(new THREE.Color(m.tipo === 'paramo' ? 0x8e8a5e : 0x6f7f4e), sstep(225, 300, dc));
     if (rioZ) { const d = Math.abs(z - rioZ(x)); if (d < 12) c.lerp(new THREE.Color(0x56703c), 1 - sstep(5, 12, d)); }
     if (m.humedad) for (const hm of m.humedad) { const d = Math.hypot(x - hm.x, z - hm.z); if (d < hm.r) c.multiplyScalar(lerp(0.62, 1, sstep(hm.r * 0.3, hm.r, d))); }
+    if (m.nieve) c.lerp(new THREE.Color(0xf1f4f6), clamp(m.nieve * (0.75 + 0.35 * fbm(x * 0.08, z * 0.08, 77))));
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
@@ -145,6 +148,10 @@ function montarMundo(m) {
   for (const p of m.vehiculos || []) vehiculo(p, alto);
   if (m.lluvia) lluvia(m.lluvia, rnd, alto);
   for (const p of m.regueros || []) reguero(p, alto);
+  if (m.copos) copos(m.copos, rnd, alto);
+  for (const p of m.naves || []) nave(p, alto);
+  for (const p of m.silos || []) silo(p, alto);
+  for (const p of m.balas || []) balas(p, rnd, alto);
   for (const p of m.nubes ?? [[-80, 95, -220], [120, 110, -260], [10, 120, -330], [-200, 100, -300]]) nube(p, rnd);
   return { alto, sol };
 }
@@ -276,6 +283,13 @@ function vehiculo(p, alto) {
     malla(BOX, mat(0x9cc3d8, 0.1, { transparent: true, opacity: 0.55 }), [-0.9, 2.9, 0], [1.3, 1.2, 1.4], [0, 0, 0], g); malla(BOX, c, [-0.9, 3.55, 0], [1.5, 0.12, 1.6], [0, 0, 0], g);
     for (const s of [-1, 1]) { rueda(-1, s * 1.05, 1.0); rueda(1.4, s * 0.85, 0.55); }
     malla(CIL, mat(0x333333, 0.5), [1.4, 2.3, 0.35], [0.07, 1.2, 0.07], [0, 0, 0], g);
+  } else if (p.tipo === 'camion') {                                   // camión con bañera de grano
+    const c = mat(p.color || 0xb53a2e, 0.4, { metalness: 0.2 }), b = mat(p.colorBanera || 0x6f7a80, 0.5, { metalness: 0.3 });
+    malla(BOX, c, [4.2, 1.9, 0], [2.4, 2.4, 2.4], [0, 0, 0], g); malla(BOX, mat(0x22303a, 0.1), [5.42, 2.4, 0], [0.04, 1.0, 2.1], [0, 0, 0], g);
+    malla(BOX, mat(0x2a2a2a, 0.7), [0, 0.9, 0], [10.5, 0.35, 1.9], [0, 0, 0], g);
+    malla(BOX, b, [-0.8, 2.25, 0], [8, 2.3, 2.45], [0, 0, 0], g);
+    if (p.carga !== false) malla(SPH, mat(0xcfa95a, 1), [-0.8, 3.35, 0], [3.9, 0.45, 1.15], [0, 0, 0], g);
+    for (const x of [4.2, -1.6, -3.0, -4.4]) for (const s of [-1, 1]) rueda(x, s * 1.05, 0.55);
   } else {                                                           // furgoneta / pick-up
     const c = mat(p.color || 0xf1f1ec, 0.35, { metalness: 0.2 });
     malla(BOX, c, [0, 0.95, 0], [4.6, 0.8, 1.8], [0, 0, 0], g); malla(BOX, c, [0.55, 1.65, 0], [1.9, 0.75, 1.7], [0, 0, 0], g);
@@ -298,66 +312,180 @@ function reguero(p, alto) {                          // agua de escorrentía baj
   const tubo = new THREE.Mesh(geo, mt); scene.add(tubo); const total = geo.index.count;
   ANIM.push((t) => { const k = sstep(p.t0 ?? 0, p.t1 ?? 6, t); geo.setDrawRange(0, Math.floor(total * k / 3) * 3); tubo.visible = k > 0.01; });
 }
+
+function copos(p, rnd, alto) {                       // nieve que cae despacio
+  const n = p.n || 2500, gp = new Float32Array(n * 3), sem = []; for (let i = 0; i < n; i++) sem.push([(rnd() - 0.5) * 70, (rnd() - 0.5) * 70, rnd(), rnd() * 6]);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+  scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.9, depthWrite: false })));
+  ANIM.push((t) => { for (let i = 0; i < n; i++) { const [x, z, f, fa] = sem[i], X = (p.x || 0) + x + Math.sin(t * 0.7 + fa) * 0.6, Z = (p.z || 0) + z;
+    gp[i * 3] = X; gp[i * 3 + 1] = alto(X, Z) + 18 * (1 - ((t * 0.09 + f) % 1)); gp[i * 3 + 2] = Z + Math.cos(t * 0.5 + fa) * 0.4; } geo.attributes.position.needsUpdate = true; });
+}
+function nave(p, alto) {                             // nave agrícola: paredes de bloque, cubierta de chapa a dos aguas, portón abierto
+  const y = alto(p.x, p.z), g = new THREE.Group(); g.position.set(p.x, y, p.z); g.rotation.y = p.giro || 0; scene.add(g);
+  const w = p.w || 18, d = p.d || 12, h = p.h || 6, pared = mat(p.pared || 0xcfc7b4, 0.95), chapa = mat(p.chapa || 0x8a9aa3, 0.5, { metalness: 0.35 });
+  malla(BOX, pared, [0, h / 2, -d / 2], [w, h, 0.3], [0, 0, 0], g);
+  for (const s of [-1, 1]) malla(BOX, pared, [s * w / 2, h / 2, 0], [0.3, h, d], [0, 0, 0], g);
+  for (const s of [-1, 1]) { malla(BOX, pared, [s * (w / 2 - 2.5), h / 2, d / 2], [5, h, 0.3], [0, 0, 0], g); }
+  malla(BOX, pared, [0, h - 0.6, d / 2], [w, 1.2, 0.3], [0, 0, 0], g);
+  malla(tejado(w * 1.06, 2.2, d * 1.08), chapa, [0, h, 0], [1, 1, 1], [0, 0, 0], g);
+  malla(BOX, mat(0x2e2a26, 1), [0, 0.02, 0], [w - 0.6, 0.04, d - 0.6], [0, 0, 0], g, false);
+  if (p.grano) malla(CONO, mat(0xcfa95a, 1), [-w / 4, 1.2, -d / 6], [3.8, 2.4, 3.8], [0, 0, 0], g);
+}
+function silo(p, alto) {
+  const y = alto(p.x, p.z), h = p.h || 14, r = p.r || 2.6, m = mat(0xc4c9cd, 0.35, { metalness: 0.55 });
+  malla(CIL, m, [p.x, y + h / 2 + 2, p.z], [r, h, r]); malla(CONO, m, [p.x, y + h + 3.2, p.z], [r * 1.02, 2.4, r * 1.02]);
+  malla(CONO, m, [p.x, y + 1.0, p.z], [r, 2, r], [Math.PI, 0, 0]);
+  for (let i = 0; i < 4; i++) malla(CIL, mat(0x7d858b, 0.5, { metalness: 0.4 }), [p.x + Math.cos(i * 1.57) * r * 0.8, y + 1, p.z + Math.sin(i * 1.57) * r * 0.8], [0.12, 2, 0.12]);
+}
+function balas(p, rnd, alto) {                       // balas de paja apiladas
+  for (let i = 0; i < (p.n || 12); i++) { const f = i % 4, c = Math.floor(i / 4); const x = p.x + (f - 1.5) * 2.5, z = p.z, y = alto(x, z) + 0.45 + c * 0.9;
+    malla(BOX, mat(rnd() < 0.5 ? 0xd8bf72 : 0xcdb366, 0.95), [x, y, z + (c % 2) * 0.2], [2.4, 0.88, 1.2], [0, p.giro || 0, 0]); }
+}
 function nube([x, y, z], rnd) {
   const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
   for (let i = 0; i < 6; i++) malla(ESF, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92 }), [(rnd() - 0.5) * 30, (rnd() - 0.5) * 4, (rnd() - 0.5) * 8], [10 + rnd() * 8, 4 + rnd() * 3, 7 + rnd() * 4], [0, 0, 0], g, false);
 }
 
-// ---------------------------------------------------------------- personajes
+// ---------------------------------------------------------------- personajes (cuerpo de verdad: torso torneado, hombros,
+// brazos y piernas que se estrechan, manos con dedos, botas, cara con ojos, párpados, cejas, nariz, labios y orejas)
+const SPH = new THREE.SphereGeometry(1, 28, 20);
+function torneado(perfil, seg = 40) {                 // [[radio, alto], …] de abajo arriba → sólido de revolución
+  return new THREE.LatheGeometry(new THREE.SplineCurve(perfil.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(48), seg);
+}
+function tramo(rArr, rAb, largo) {                    // segmento que se estrecha, colgando hacia −y, con las puntas redondas
+  const g = new THREE.CylinderGeometry(rArr, rAb, largo, 18, 1, false); g.translate(0, -largo / 2, 0); return g;
+}
+function almohada(w, h, d, p = 0.45) {                // caja blanda (palma de la mano, botas)
+  const g = new THREE.SphereGeometry(1, 24, 18); const a = g.attributes.position;
+  for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i);
+    a.setXYZ(i, Math.sign(x) * Math.pow(Math.abs(x), p) * w / 2, Math.sign(y) * Math.pow(Math.abs(y), p) * h / 2, Math.sign(z) * Math.pow(Math.abs(z), p) * d / 2); }
+  g.computeVertexNormals(); return g;
+}
+const GEO = {};
+function geoUna(k, f) { return GEO[k] || (GEO[k] = f()); }
+const DEDO = new THREE.CapsuleGeometry(0.0105, 0.05, 4, 10); DEDO.translate(0, -0.035, 0);
+const PULGAR = new THREE.CapsuleGeometry(0.012, 0.035, 4, 10); PULGAR.translate(0, -0.025, 0);
+
+function mano(padre, piel, s) {
+  const m = new THREE.Group(); m.position.y = -0.255; padre.add(m);
+  malla(geoUna('palma', () => almohada(0.08, 0.09, 0.034)), piel, [0, -0.045, 0], [1, 1, 1], [0, 0, 0], m);
+  for (let i = 0; i < 4; i++) malla(DEDO, piel, [-0.03 + i * 0.02, -0.085, 0.004], [1, 1 - Math.abs(i - 1.5) * 0.12, 1], [0.12, 0, (i - 1.5) * 0.04], m);
+  malla(PULGAR, piel, [s * -0.042, -0.03, 0.012], [1, 1, 1], [0.4, 0, s * -0.7], m);
+  return m;
+}
 function persona(o) {
   const raiz = new THREE.Group(); scene.add(raiz);
   const cuerpo = new THREE.Group(); raiz.add(cuerpo);
-  const piel = mat(o.piel || 0xd9a888, 0.55), camisa = mat(o.camisa || 0x3f6fa0, 0.8), pant = mat(o.pantalon || 0x3d4652, 0.85),
-    zapato = mat(o.zapato || 0x2a211b, 0.7), pelo = mat(o.pelo || 0x3a2a1e, 0.8), somb = mat(o.colorSombrero || 0x2f6b3a, 0.75);
-  const escala = o.altura || 1.0, cargado = o.edad === 'mayor' ? 0.14 : 0;
-  // piernas (pivote en la cadera)
+  const piel = mat(o.piel || 0xd9a888, 0.62), camisa = mat(o.camisa || 0x3f6fa0, 0.86), pant = mat(o.pantalon || 0x3d4652, 0.9),
+    bota = mat(o.zapato || 0x3a2a1e, 0.7), suela = mat(0x1d1712, 0.9), pelo = mat(o.pelo || 0x3a2a1e, 0.85),
+    somb = mat(o.colorSombrero || 0x2f6b3a, 0.8), oscura = mat(new THREE.Color(o.camisa || 0x3f6fa0).multiplyScalar(0.7).getHex(), 0.9);
+  const escala = o.altura || 1.0, cargado = o.edad === 'mayor' ? 0.12 : 0, ancho = o.ancho || 1;
+  // ---- piernas: muslo, rodilla, espinilla y bota (pivote en la cadera)
   const piernas = [];
   for (const s of [-1, 1]) {
-    const cad = new THREE.Group(); cad.position.set(s * 0.11, 0.92, 0); cuerpo.add(cad);
-    malla(CAP, pant, [0, -0.24, 0], [0.085, 0.16, 0.085], [0, 0, 0], cad);
-    const rod = new THREE.Group(); rod.position.y = -0.46; cad.add(rod);
-    malla(CAP, pant, [0, -0.2, 0], [0.075, 0.15, 0.075], [0, 0, 0], rod);
-    malla(BOX, zapato, [0, -0.43, 0.05], [0.13, 0.09, 0.27], [0, 0, 0], rod);
+    const cad = new THREE.Group(); cad.position.set(s * 0.092 * ancho, 0.9, 0); cuerpo.add(cad);
+    malla(SPH, pant, [0, 0, 0], [0.088, 0.088, 0.088], [0, 0, 0], cad);
+    malla(geoUna('muslo', () => tramo(0.086, 0.064, 0.44)), pant, [0, 0, 0], [1, 1, 1], [0, 0, 0], cad);
+    const rod = new THREE.Group(); rod.position.y = -0.44; cad.add(rod);
+    malla(SPH, pant, [0, 0, 0.005], [0.066, 0.066, 0.068], [0, 0, 0], rod);
+    malla(geoUna('espinilla', () => tramo(0.062, 0.05, 0.38)), pant, [0, 0, 0], [1, 1, 1], [0, 0, 0], rod);
+    malla(geoUna('caña', () => tramo(0.055, 0.058, 0.12)), bota, [0, -0.3, 0], [1, 1, 1], [0, 0, 0], rod);
+    malla(geoUna('bota', () => almohada(0.11, 0.085, 0.27, 0.35)), bota, [0, -0.405, 0.045], [1, 1, 1], [0, 0, 0], rod);
+    malla(BOX, suela, [0, -0.448, 0.045], [0.112, 0.016, 0.27], [0, 0, 0], rod);
     piernas.push({ cad, rod });
   }
-  const tronco = new THREE.Group(); tronco.position.y = 0.92; cuerpo.add(tronco);
-  malla(CAP, camisa, [0, 0.3, 0], [0.19, 0.2, 0.13], [0, 0, 0], tronco);
-  if (o.chaleco) malla(CAP, mat(o.chaleco, 0.85), [0, 0.32, 0.005], [0.205, 0.165, 0.14], [0, 0, 0], tronco);
-  if (o.cinturon !== false) malla(CIL, mat(0x2a1f17, 0.6), [0, 0.02, 0], [0.19, 0.06, 0.135], [0, 0, 0], tronco);
+  // ---- tronco: cadera con cinturón, torso torneado (camisa), cuello de la camisa, botones, bolsillo y hombros
+  const tronco = new THREE.Group(); tronco.position.y = 0.9; cuerpo.add(tronco);
+  const prof = 0.62;
+  malla(geoUna('cadera', () => torneado([[0.0, -0.1], [0.165, -0.09], [0.178, -0.02], [0.172, 0.04]])), pant, [0, 0, 0], [ancho, 1, prof * 1.05], [0, 0, 0], tronco);
+  const perfilTorso = [[0.168, 0.0], [0.158, 0.1], [0.163, 0.2], [0.184, 0.31], [0.196, 0.4], [0.2, 0.445], [0.186, 0.49], [0.13, 0.535], [0.06, 0.565], [0.0, 0.57]];
+  malla(geoUna('torso', () => torneado(perfilTorso)), camisa, [0, 0, 0], [ancho, 1, prof], [0, 0, 0], tronco);
+  if (o.chaleco) malla(geoUna('chaleco', () => torneado([[0.172, 0.06], [0.168, 0.16], [0.188, 0.3], [0.196, 0.41], [0.18, 0.47], [0.12, 0.52], [0.0, 0.53]])), mat(o.chaleco, 0.9), [0, 0, 0], [ancho, 1, prof * 1.04], [0, 0, 0], tronco);
+  if (o.cinturon !== false) malla(new THREE.TorusGeometry(0.17, 0.012, 8, 40), mat(0x2a1f17, 0.55), [0, 0.012, 0], [ancho, prof * 1.06, 1], [Math.PI / 2, 0, 0], tronco);
+  malla(new THREE.TorusGeometry(0.058, 0.016, 8, 24), oscura, [0, 0.555, 0.012], [1, 0.8, 1], [Math.PI / 2 - 0.25, 0, 0], tronco);    // cuello
+  if (!o.chaleco) for (let i = 0; i < 4; i++) malla(SPH, mat(0xe8e2d2, 0.5), [0, 0.12 + i * 0.1, 0.163 * prof * (i > 1 ? 1.08 : 1.0) + 0.006], [0.008, 0.008, 0.004], [0, 0, 0], tronco, false);
+  if (!o.chaleco) malla(BOX, oscura, [0.085, 0.37, 0.122], [0.06, 0.06, 0.008], [0, 0, 0], tronco, false);                    // bolsillo
+  // ---- brazos: hombro, brazo (manga), codo, antebrazo, puño y mano con dedos
   const brazos = [];
   for (const s of [-1, 1]) {
-    const hom = new THREE.Group(); hom.position.set(s * 0.25, 0.55, 0); tronco.add(hom);
-    malla(CAP, camisa, [0, -0.15, 0], [0.065, 0.11, 0.065], [0, 0, 0], hom);
-    const codo = new THREE.Group(); codo.position.y = -0.31; hom.add(codo);
-    malla(CAP, o.mangaCorta ? piel : camisa, [0, -0.13, 0], [0.055, 0.095, 0.055], [0, 0, 0], codo);
-    malla(ESF, piel, [0, -0.3, 0], [0.06, 0.07, 0.05], [0, 0, 0], codo);
-    brazos.push({ hom, codo, s });
+    const hom = new THREE.Group(); hom.position.set(s * 0.198 * ancho, 0.455, 0); tronco.add(hom);
+    malla(SPH, o.chaqueta ? mat(o.chaqueta, 0.9) : camisa, [0, -0.01, 0], [0.064, 0.06, 0.062], [0, 0, 0], hom);              // deltoides, del mismo color que la manga
+    malla(geoUna('brazo', () => tramo(0.058, 0.047, 0.29)), o.mangaCorta ? piel : camisa, [0, 0, 0], [1, 1, 1], [0, 0, 0], hom);
+    if (o.mangaCorta) malla(geoUna('manga', () => tramo(0.066, 0.06, 0.14)), camisa, [0, 0.01, 0], [1, 1, 1], [0, 0, 0], hom);
+    const codo = new THREE.Group(); codo.position.y = -0.29; hom.add(codo);
+    malla(SPH, o.mangaCorta ? piel : camisa, [0, 0, 0], [0.048, 0.048, 0.048], [0, 0, 0], codo);
+    malla(geoUna('antebrazo', () => tramo(0.046, 0.034, 0.25)), o.mangaCorta || o.remangado ? piel : camisa, [0, 0, 0], [1, 1, 1], [0, 0, 0], codo);
+    if (!o.mangaCorta) malla(new THREE.TorusGeometry(0.036, 0.008, 6, 18), oscura, [0, o.remangado ? -0.04 : -0.245, 0], [1, 1, 1], [Math.PI / 2, 0, 0], codo);
+    const m = mano(codo, piel, s);
+    brazos.push({ hom, codo, mano: m, s });
   }
-  const movil = malla(BOX, mat(0x15181c, 0.3), [0, -0.33, 0.04], [0.08, 0.15, 0.012], [0, 0, 0], brazos[1].codo); movil.visible = false;
-  const pantalla = malla(BOX, new THREE.MeshBasicMaterial({ color: 0x8fd0a6 }), [0, -0.33, 0.047], [0.068, 0.13, 0.004], [0, 0, 0], brazos[1].codo, false); pantalla.visible = false;
-  // cabeza
-  const cuello = new THREE.Group(); cuello.position.y = 0.62; tronco.add(cuello);
-  malla(CIL, piel, [0, 0.04, 0], [0.06, 0.1, 0.06], [0, 0, 0], cuello);
-  const cabeza = new THREE.Group(); cabeza.position.y = 0.2; cuello.add(cabeza);
-  malla(ESF, piel, [0, 0, 0], [0.13, 0.155, 0.14], [0, 0, 0], cabeza);
-  malla(ESF, piel, [0, -0.01, 0.14], [0.025, 0.035, 0.03], [0, 0, 0], cabeza);                              // nariz
+  const movil = malla(BOX, mat(0x15181c, 0.3), [0, -0.075, 0.03], [0.07, 0.14, 0.01], [0, 0, 0], brazos[1].mano); movil.visible = false;
+  const pantalla = malla(BOX, new THREE.MeshBasicMaterial({ color: 0x9fd8b2 }), [0, -0.075, 0.036], [0.06, 0.122, 0.003], [0, 0, 0], brazos[1].mano, false); pantalla.visible = false;
+  // ---- cuello y cabeza
+  const cuello = new THREE.Group(); cuello.position.y = 0.56; tronco.add(cuello);
+  malla(geoUna('cuello', () => tramo(0.05, 0.056, 0.09)), piel, [0, 0.085, -0.005], [1, 1, 1], [0, 0, 0], cuello);
+  const cabeza = new THREE.Group(); cabeza.position.y = 0.145; cuello.add(cabeza);
+  malla(SPH, piel, [0, 0.012, 0], [0.093, 0.117, 0.106], [0, 0, 0], cabeza);                                      // cráneo
+  malla(SPH, piel, [0, -0.048, 0.016], [0.083, 0.068, 0.088], [0, 0, 0], cabeza);                                 // mandíbula
+  malla(SPH, piel, [0, -0.09, 0.055], [0.034, 0.026, 0.03], [0, 0, 0], cabeza);                                   // barbilla
   for (const s of [-1, 1]) {
-    malla(ESF, mat(0x14100d, 0.3), [s * 0.048, 0.03, 0.125], [0.017, 0.02, 0.012], [0, 0, 0], cabeza, false);
-    malla(BOX, pelo, [s * 0.05, 0.075, 0.125], [0.05, 0.012, 0.012], [0, 0, s * -0.12], cabeza, false);
-    malla(ESF, piel, [s * 0.132, 0, 0], [0.02, 0.04, 0.025], [0, 0, 0], cabeza);                             // orejas
+    malla(SPH, piel, [s * 0.094, 0.0, -0.005], [0.013, 0.026, 0.018], [0, s * 0.3, 0], cabeza);                   // orejas
+    malla(SPH, mat(new THREE.Color(o.piel || 0xd9a888).lerp(new THREE.Color(0xc06050), 0.08).getHex(), 0.65), [s * 0.05, -0.03, 0.08], [0.017, 0.012, 0.01], [0, 0, 0], cabeza, false);   // mejillas
   }
-  const boca = malla(BOX, mat(0x6e3a32, 0.6), [0, -0.07, 0.128], [0.05, 0.01, 0.01], [0, 0, 0], cabeza, false);
-  if (o.bigote) malla(BOX, pelo, [0, -0.045, 0.135], [0.08, 0.018, 0.015], [0, 0, 0], cabeza, false);
-  if (o.barba) malla(ESF, pelo, [0, -0.09, 0.06], [0.12, 0.09, 0.1], [0, 0, 0], cabeza);
-  if (o.peinado === 'largo') { malla(ESF, pelo, [0, 0.03, -0.02], [0.145, 0.165, 0.15], [0, 0, 0], cabeza); malla(CAP, pelo, [0, -0.12, -0.08], [0.11, 0.08, 0.06], [0, 0, 0], cabeza); }
-  else if (o.peinado === 'coleta') { malla(ESF, pelo, [0, 0.04, -0.02], [0.142, 0.16, 0.148], [0, 0, 0], cabeza); malla(CAP, pelo, [0, -0.05, -0.17], [0.04, 0.05, 0.04], [0.5, 0, 0], cabeza); }
-  else if (o.peinado !== 'calvo') malla(ESF, pelo, [0, 0.05, -0.02], [0.138, 0.14, 0.146], [0, 0, 0], cabeza);
-  if (o.sombrero === 'gorra') { malla(ESF, somb, [0, 0.07, -0.005], [0.142, 0.1, 0.152], [0, 0, 0], cabeza); malla(CIL, somb, [0, 0.075, 0.15], [0.1, 0.012, 0.09], [0.15, 0, 0], cabeza); }
-  else if (o.sombrero === 'boina') malla(CIL, somb, [0, 0.12, 0], [0.16, 0.045, 0.16], [-0.12, 0, 0.08], cabeza);
-  else if (o.sombrero === 'paja') { malla(CIL, mat(0xd8c07a, 0.9), [0, 0.12, 0], [0.27, 0.015, 0.27], [0, 0, 0], cabeza); malla(CIL, mat(0xd8c07a, 0.9), [0, 0.18, 0], [0.12, 0.12, 0.12], [0, 0, 0], cabeza); malla(CIL, mat(0x7a3b2a, 0.8), [0, 0.13, 0], [0.122, 0.025, 0.122], [0, 0, 0], cabeza); }
-  else if (o.sombrero === 'panuelo') malla(ESF, somb, [0, 0.06, -0.02], [0.148, 0.14, 0.152], [0, 0, 0], cabeza);
+  const parpados = [];
+  for (const s of [-1, 1]) {
+    const ojo = new THREE.Group(); ojo.position.set(s * 0.034, 0.016, 0.086); ojo.rotation.y = s * 0.18; cabeza.add(ojo);
+    malla(SPH, mat(0xf6f3ec, 0.3), [0, 0, 0], [0.0165, 0.0145, 0.012], [0, 0, 0], ojo, false);
+    malla(new THREE.CircleGeometry(0.0085, 20), mat(o.ojos || 0x4a3524, 0.4), [0, -0.001, 0.0122], [1, 1, 1], [0, 0, 0], ojo, false);
+    malla(new THREE.CircleGeometry(0.0042, 16), mat(0x0b0908, 0.3), [0, -0.001, 0.0124], [1, 1, 1], [0, 0, 0], ojo, false);
+    malla(new THREE.CircleGeometry(0.0019, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), [-0.003, 0.003, 0.0126], [1, 1, 1], [0, 0, 0], ojo, false);
+    const p = malla(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), piel, [0, 0.001, 0], [0.0178, 0.0158, 0.0135], [0, 0, 0], ojo, false);
+    p.userData.base = p.scale.y; parpados.push(p);
+    malla(new THREE.CapsuleGeometry(0.0045, 0.022, 4, 8), pelo, [s * 0.035, 0.041, 0.092], [1, 1, 0.7], [0, 0, Math.PI / 2 + s * 0.12], cabeza, false);  // cejas
+  }
+  malla(new THREE.CapsuleGeometry(0.0115, 0.03, 6, 12), piel, [0, -0.002, 0.1], [1, 1, 0.9], [-0.32, 0, 0], cabeza);       // nariz
+  malla(SPH, piel, [0, -0.021, 0.111], [0.014, 0.012, 0.012], [0, 0, 0], cabeza);
+  for (const s of [-1, 1]) malla(SPH, piel, [s * 0.011, -0.024, 0.105], [0.0065, 0.0058, 0.006], [0, 0, 0], cabeza, false);
+  const labios = mat(new THREE.Color(o.piel || 0xd9a888).lerp(new THREE.Color(0x8a3a34), 0.45).getHex(), 0.55);
+  malla(new THREE.CylinderGeometry(0.019, 0.019, 0.004, 20), labios, [0, -0.052, 0.1], [1.15, 1, 0.45], [Math.PI / 2 + 0.15, 0, 0], cabeza, false);
+  const boca = malla(SPH, mat(0x3a1714, 0.6), [0, -0.058, 0.098], [0.016, 0.003, 0.006], [0, 0, 0], cabeza, false);
+  boca.userData.base = boca.scale.y;
+  if (o.bigote) malla(new THREE.CapsuleGeometry(0.007, 0.03, 4, 10), pelo, [0, -0.042, 0.104], [1, 1, 0.8], [0, 0, Math.PI / 2], cabeza, false);
+  if (o.barba) { malla(SPH, pelo, [0, -0.068, 0.04], [0.082, 0.058, 0.075], [0, 0, 0], cabeza); malla(new THREE.CapsuleGeometry(0.007, 0.03, 4, 10), pelo, [0, -0.042, 0.104], [1, 1, 0.8], [0, 0, Math.PI / 2], cabeza, false); }
+  const casquete = (sx, sy, sz, y = 0.03, z = -0.008) => malla(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), pelo, [0, y, z], [sx, sy, sz], [-0.25, 0, 0], cabeza);
+  if (o.peinado === 'largo') { casquete(0.099, 0.125, 0.112); malla(new THREE.CapsuleGeometry(0.06, 0.08, 6, 12), pelo, [0, -0.06, -0.05], [1.4, 1, 0.8], [0, 0, 0], cabeza); }
+  else if (o.peinado === 'coleta') { casquete(0.098, 0.124, 0.111); malla(new THREE.CapsuleGeometry(0.02, 0.07, 6, 12), pelo, [0, -0.04, -0.115], [1, 1, 1], [0.5, 0, 0], cabeza); }
+  else if (o.peinado === 'moño') { casquete(0.098, 0.124, 0.111); malla(SPH, pelo, [0, 0.07, -0.09], [0.04, 0.04, 0.04], [0, 0, 0], cabeza); }
+  else if (o.peinado !== 'calvo') casquete(0.097, o.sombrero ? 0.1 : 0.118, 0.11);
+  else malla(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.25), pelo, [0, 0.0, -0.01], [0.098, 0.12, 0.11], [0, 0, 0], cabeza);
+  if (o.sombrero === 'gorra') {
+    malla(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), somb, [0, 0.042, -0.006], [0.106, 0.112, 0.118], [-0.12, 0, 0], cabeza);
+    malla(geoUna('visera', () => { const g = new THREE.CylinderGeometry(0.09, 0.09, 0.008, 24, 1, false, -Math.PI / 2.4, Math.PI / 1.2); return g; }), somb, [0, 0.05, 0.045], [1.05, 1, 1.1], [0.16, 0, 0], cabeza);
+    malla(SPH, somb, [0, 0.152, 0.0], [0.009, 0.006, 0.009], [0, 0, 0], cabeza, false);
+  } else if (o.sombrero === 'boina') {
+    malla(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), somb, [0, 0.07, -0.006], [0.104, 0.075, 0.116], [-0.12, 0, 0], cabeza);
+    malla(SPH, somb, [0.008, 0.122, -0.006], [0.118, 0.026, 0.124], [-0.1, 0, 0.09], cabeza);
+    malla(new THREE.TorusGeometry(0.1, 0.008, 6, 32), somb, [0, 0.078, -0.004], [1, 1.12, 1], [Math.PI / 2 - 0.12, 0, 0], cabeza);
+  } else if (o.sombrero === 'paja') {
+    const paja = mat(0xd9c07c, 0.92);
+    malla(new THREE.CylinderGeometry(0.2, 0.2, 0.008, 36), paja, [0, 0.085, 0], [1, 1, 1], [-0.06, 0, 0], cabeza);
+    malla(new THREE.CylinderGeometry(0.08, 0.1, 0.085, 28), paja, [0, 0.13, -0.004], [1, 1, 1.05], [-0.06, 0, 0], cabeza);
+    malla(new THREE.CylinderGeometry(0.101, 0.101, 0.018, 28, 1, true), mat(0x7a3b2a, 0.8), [0, 0.098, -0.004], [1, 1, 1.05], [-0.06, 0, 0], cabeza);
+  } else if (o.sombrero === 'panuelo') {
+    malla(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), somb, [0, 0.035, -0.01], [0.103, 0.13, 0.116], [-0.3, 0, 0], cabeza);
+    malla(SPH, somb, [0, -0.05, -0.1], [0.03, 0.025, 0.02], [0, 0, 0], cabeza);
+  } else if (o.sombrero === 'gorro') {
+    malla(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), somb, [0, 0.04, -0.006], [0.104, 0.125, 0.114], [-0.15, 0, 0], cabeza);
+    malla(new THREE.TorusGeometry(0.1, 0.016, 8, 32), mat(new THREE.Color(o.colorSombrero || 0x2f6b3a).multiplyScalar(0.8).getHex(), 0.9), [0, 0.035, -0.005], [1, 1.12, 1], [Math.PI / 2 - 0.15, 0, 0], cabeza);
+    malla(SPH, somb, [0, 0.15, -0.03], [0.028, 0.028, 0.028], [0, 0, 0], cabeza);
+  }
+  if (o.bufanda) malla(new THREE.TorusGeometry(0.068, 0.028, 10, 28), mat(o.bufanda, 0.95), [0, 0.04, 0.005], [1, 1, 0.9], [Math.PI / 2 - 0.1, 0, 0], cuello);
+  if (o.chaqueta) {                                    // chaquetón de invierno por encima
+    malla(geoUna('chaqueta', () => torneado([[0.19, -0.1], [0.185, 0.05], [0.19, 0.2], [0.2, 0.33], [0.205, 0.42], [0.185, 0.48], [0.13, 0.535], [0.0, 0.545]])), mat(o.chaqueta, 0.9), [0, 0, 0], [ancho, 1, prof * 1.06], [0, 0, 0], tronco);
+    for (const b of brazos) malla(geoUna('mangaCh', () => tramo(0.066, 0.055, 0.29)), mat(o.chaqueta, 0.9), [0, 0, 0], [1, 1, 1], [0, 0, 0], b.hom);
+  }
   raiz.scale.setScalar(escala);
-  const P = { o, raiz, cuerpo, tronco, cuello, cabeza, piernas, brazos, movil, pantalla, boca, cargado, x: o.x, z: o.z, rot: o.rot || 0 };
+  const P = { o, raiz, cuerpo, tronco, cuello, cabeza, piernas, brazos, movil, pantalla, boca, parpados, cargado, x: o.x, z: o.z, rot: o.rot || 0 };
   PERS[o.id] = P; return P;
 }
 // estado de un personaje en t según sus acciones: andar por un camino, mirar, gestos
@@ -396,7 +524,7 @@ function animarPersona(P, t) {
   const resp = Math.sin(t * 2.1 + P.o.x) * 0.012;
   P.tronco.rotation.x = P.cargado + resp + 0.04 * a; P.cuello.rotation.x = -P.cargado * 0.7;
   // brazos: balanceo al andar, reposo y gestos
-  let bI = { h: [-Math.sin(fase) * 0.45 * a, 0, -0.08], c: [-0.15 - 0.2 * a, 0, 0] }, bD = { h: [Math.sin(fase) * 0.45 * a, 0, 0.08], c: [-0.15 - 0.2 * a, 0, 0] };
+  let bI = { h: [-Math.sin(fase) * 0.45 * a, 0, -0.13], c: [-0.15 - 0.2 * a, 0, 0] }, bD = { h: [Math.sin(fase) * 0.45 * a, 0, 0.13], c: [-0.15 - 0.2 * a, 0, 0] };
   let cab = [0, 0, 0], movil = false, habla = 0;
   for (const g of (SPEC.acciones || []).filter(x => x.quien === P.o.id && x.gesto)) {
     const k = Math.min(sstep(g.t0, g.t0 + 0.35, t), 1 - sstep(g.t1 - 0.35, g.t1, t)); if (k <= 0) continue;
@@ -405,7 +533,7 @@ function animarPersona(P, t) {
     else if (g.gesto === 'movil') { mix(bD, [-0.55, 0.2, 0.35], [-1.55, 0.45, 0]); cab = [0.35 * k, -0.15 * k, 0]; movil = true; }
     else if (g.gesto === 'enseña') { mix(bD, [-1.2, -0.25, 0.15], [-0.35, 0, 0]); movil = true; }
     else if (g.gesto === 'rasca') { mix(bD, [-2.4, 0.3, 0.5], [-2.1, 0, 0]); cab = [0.1 * k, 0, 0.12 * k]; }
-    else if (g.gesto === 'brazos') { mix(bI, [-0.4, 0, -0.9 - Math.sin(t * 5) * 0.15], [-0.5, 0, 0]); mix(bD, [-0.4, 0, 0.9 + Math.sin(t * 5) * 0.15], [-0.5, 0, 0]); }
+    else if (g.gesto === 'brazos') { mix(bI, [-0.75 - Math.sin(t * 5) * 0.12, 0, -0.42], [-0.7, 0, 0]); mix(bD, [-0.75 + Math.sin(t * 5) * 0.12, 0, 0.42], [-0.7, 0, 0]); }
     else if (g.gesto === 'saluda') { mix(bD, [-2.6, 0, 0.3], [-0.4 + Math.sin(t * 10) * 0.35, 0, 0]); }
     else if (g.gesto === 'jarras') { mix(bI, [0.2, 0, -0.55], [-1.9, 0, 0]); mix(bD, [0.2, 0, 0.55], [-1.9, 0, 0]); }
     else if (g.gesto === 'asiente') cab = [Math.sin(t * 9) * 0.18 * k, 0, 0];
@@ -416,7 +544,9 @@ function animarPersona(P, t) {
   for (const [b, v] of [[P.brazos[0], bI], [P.brazos[1], bD]]) { b.hom.rotation.set(...v.h); b.codo.rotation.set(...v.c); }
   P.cabeza.rotation.set(cab[0], cab[1], cab[2]);
   P.movil.visible = P.pantalla.visible = movil;
-  P.boca.scale.y = 0.01 * (habla ? 1 + Math.abs(Math.sin(t * 17)) * 2.6 : 1);
+  P.boca.scale.y = P.boca.userData.base * (habla ? 1 + Math.abs(Math.sin(t * 15)) * 3.2 : 1);
+  const ciclo = (t + (P.o.x * 1.37 % 3)) % 3.6, cierra = ciclo < 0.14 ? Math.sin(ciclo / 0.14 * Math.PI) : 0;
+  for (const pp of P.parpados) pp.rotation.x = lerp(-0.75, 1.5, cierra);          // parpadeo
 }
 
 // ---------------------------------------------------------------- cámara
@@ -472,7 +602,7 @@ function movilApp(g, m, t) {          // el móvil con el simulador de riego, en
   g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 50; g.fillStyle = '#121519'; caja(g, x, y, w, h, 70); g.fill(); g.shadowColor = 'transparent';
   const sx = x + 22, sy = y + 22, sw = w - 44, sh = h - 44; g.save(); caja(g, sx, sy, sw, sh, 52); g.clip();
   g.fillStyle = '#f4f1e8'; g.fillRect(sx, sy, sw, sh);
-  g.fillStyle = '#1f4d2b'; g.fillRect(sx, sy, sw, 150); g.fillStyle = '#fbf5e8'; g.font = `700 46px ${FUENTE}`; g.textBaseline = 'middle'; g.fillText('Simulador de riego', sx + 36, sy + 95);
+  g.fillStyle = '#1f4d2b'; g.fillRect(sx, sy, sw, 150); g.fillStyle = '#fbf5e8'; g.font = `700 46px ${FUENTE}`; g.textBaseline = 'middle'; g.fillText(m.cabecera || 'Simulador de riego', sx + 36, sy + 95);
   g.font = `600 28px ${FUENTE}`; g.fillStyle = '#cfe3d3'; g.fillText(m.sub || 'Lonjas CyL · gratis', sx + 36, sy + 132);
   let yy = sy + 190;
   for (const [i, c] of (m.tarjetas || []).entries()) {
@@ -485,6 +615,26 @@ function movilApp(g, m, t) {          // el móvil con el simulador de riego, en
   }
   if (m.nota) { g.fillStyle = '#7a857d'; g.font = `600 26px ${FUENTE}`; g.textBaseline = 'bottom'; g.fillText(m.nota, sx + 36, sy + sh - 30); }
   g.restore(); g.restore();
+}
+
+function pizarra(g, m, t) {                          // pizarra de tiza con los precios (datos reales que manda el guion)
+  const k = easeIO((t - m.t0) / 0.5), sal = 1 - easeIO((t - (m.t1 - 0.45)) / 0.45), e = Math.min(k, sal); if (e <= 0) return;
+  const w = 940, h = 980, x = (W - w) / 2, y = lerp(-h - 60, 300, e);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40; g.fillStyle = '#7a5530'; caja(g, x - 26, y - 26, w + 52, h + 52, 22); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = '#23352c'; g.fillRect(x, y, w, h);
+  g.globalAlpha = 0.08; for (let i = 0; i < 40; i++) { g.fillStyle = '#fff'; g.fillRect(x + (i * 137) % w, y + (i * 251) % h, 160, 3); } g.globalAlpha = 1;
+  g.fillStyle = '#f4f0e2'; g.font = `700 70px ${FUENTE}`; g.textBaseline = 'top'; lineas(g, m.titulo, w - 100).forEach((l, i) => g.fillText(l, x + 50, y + 46 + i * 76));
+  g.font = `600 34px ${FUENTE}`; g.fillStyle = '#cfe0d4'; g.fillText(m.sub || '', x + 50, y + 210);
+  (m.filas || []).forEach((f, i) => {
+    const ent = easeIO((t - m.t0 - 0.6 - i * 0.5) / 0.35); if (ent <= 0) return;
+    const yy = y + 290 + i * 150; g.globalAlpha = ent;
+    g.strokeStyle = 'rgba(244,240,226,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 50, yy + 118); g.lineTo(x + w - 50, yy + 118); g.stroke();
+    g.fillStyle = f.destacar ? '#f2c14e' : '#f4f0e2'; g.font = `700 64px ${FUENTE}`; g.fillText(f.izq, x + 50, yy + 22);
+    g.textAlign = 'right'; g.fillText(f.der, x + w - 50, yy + 22); g.font = `600 30px ${FUENTE}`; g.fillStyle = '#b8cbbf'; if (f.nota) g.fillText(f.nota, x + w - 50, yy + 88); g.textAlign = 'left';
+    g.globalAlpha = 1;
+  });
+  if (m.nota) { g.fillStyle = '#b8cbbf'; g.font = `600 30px ${FUENTE}`; g.textBaseline = 'bottom'; lineas(g, m.nota, w - 100).forEach((l, i, a) => g.fillText(l, x + 50, y + h - 34 - (a.length - 1 - i) * 36)); }
+  g.restore();
 }
 function cierre(g, t) {
   const c = SPEC.cierre; if (!c || t < c.t0) return;
@@ -500,7 +650,7 @@ function cierre(g, t) {
 function marca(g) {
   g.save(); g.font = `600 34px ${FUENTE}`; const txt = SPEC.marca || 'LONJAS CyL · SIMULADOR DE RIEGO', tw = g.measureText(txt).width;
   g.fillStyle = 'rgba(20,40,32,.72)'; caja(g, W / 2 - tw / 2 - 24, 96, tw + 48, 54, 27); g.fill(); g.fillStyle = '#f4efe2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, W / 2, 124);
-  if (SPEC.ficcion) { g.font = `600 28px ${FUENTE}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.4)'; g.strokeText('Historia inventada', W / 2, 180); g.fillText('Historia inventada', W / 2, 180); }
+  if (SPEC.ficcion) { const av = SPEC.aviso || 'Historia inventada'; g.font = `600 28px ${FUENTE}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.4)'; g.strokeText(av, W / 2, 180); g.fillText(av, W / 2, 180); }
   g.restore();
 }
 
@@ -515,6 +665,7 @@ function dibujar(t) {
     for (const b of SPEC.bocadillos || []) if (t > b.t0 && t < b.t1) bocadillo(g2, b, t);
     rotulo(g2, t);
     for (const m of SPEC.moviles || []) if (t > m.t0 && t < m.t1) movilApp(g2, m, t);
+    for (const m of SPEC.pizarras || []) if (t > m.t0 && t < m.t1) pizarra(g2, m, t);
   }
   marca(g2); cierre(g2, t);
 }

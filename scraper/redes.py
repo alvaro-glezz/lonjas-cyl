@@ -673,6 +673,17 @@ def _sesion(datos: dict, estado: dict, hoy: date) -> dict | None:
 def elegir(franja: str, datos: dict, estado: dict, hoy: date) -> dict | None:
     """Qué toca publicar en esa franja (o None). No crea archivos."""
     dia = hoy.weekday()
+    import campana
+    if campana.triple(hoy) and franja in campana.FRANJAS_TRIPLE:   # 30 dic – 10 ene: 3 reels 3D al día
+        try:
+            import importlib.util
+            mod = importlib.util.spec_from_file_location("fabrica", Path(__file__).parent / "historias" / "fabrica.py")
+            fab = importlib.util.module_from_spec(mod); mod.loader.exec_module(fab)
+            it = fab.item_franja(franja, hoy, datos)
+            if it:
+                return it
+        except Exception as e:  # noqa: BLE001 — si la fábrica falla, sale lo de siempre
+            print(f"[redes] La fábrica de historias falló ({e}); sigue la programación normal.")
     if franja.startswith("ficha:"):                 # reel del Estudio (vista previa o publicación a mano)
         import fichas
         f = next((x for x in fichas.leer() if x["id"] == franja.split(":", 1)[1]), None)

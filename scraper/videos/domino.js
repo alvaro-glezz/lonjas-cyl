@@ -1,7 +1,7 @@
 // «Reacción en cadena» (skill chain-reaction): un riego bien calculado tira la primera ficha de 2 cm y la cadena
 // crece ×1,5 por ficha hasta una de 13 m en el campo, junto a la nave y el tractor. Física: cada ficha gira sobre su
 // arista inferior de delante (barra rígida, θ'' = 3g/(2h)·sen θ) y solo empieza a caer cuando la anterior la toca.
-import { THREE, W, H, scene, camera, gl, registrar, listo, clamp, lerp, sstep, easeOut, easeIO, mulberry32, v3, gradTex, etiqueta, enPantalla } from './base.js';
+import { THREE, W, H, scene, camera, gl, registrar, listo, clamp, lerp, sstep, easeOut, easeIO, mulberry32, v3, gradTex, etiqueta, enPantalla, datos } from './base.js';
 
 const G = 9.81, N = 17, H0 = 0.02, K = 1.5;
 scene.background = gradTex([[0, '#7fb2dc'], [0.45, '#b8d6ea'], [0.62, '#e8e1cf'], [1, '#e8e1cf']]);
@@ -124,11 +124,13 @@ function dibujar2d(g, t) {
   const corte = t >= T_CORTE;
   const tag = (f, texto, sub, dy = 0) => { const p = v3(0, f.h * 1.05, f.zFrente - f.d / 2); const [x, y, zz] = enPantalla(p); if (zz > 1 || x < 0 || x > W) return;
     etiqueta(g, clamp(x, 180, W - 180), clamp(y - 40 + dy, 300, 1280), texto, { tam: 38 }); if (sub) etiqueta(g, clamp(x, 180, W - 180), clamp(y + 18 + dy, 350, 1340), sub, { tam: 30, peso: 600, fondo: 'rgba(31,77,43,.9)', color: '#fff' }); };
-  if (!corte) { etiqueta(g, 300, 1200, '#1 · 2 cm', { tam: 40 }); etiqueta(g, 300, 1262, '1 riego bien calculado', { tam: 32, peso: 600, fondo: 'rgba(31,77,43,.9)', color: '#fff' });
-    tag(fichas[6], '#7 · 23 cm', '−10.000 m³ de agua'); tag(fichas[11], '#12 · 1,7 m', '−50 h de bomba'); }
-  else { tag(pen, '#16 · 8,8 m', '−819 l de gasóleo'); etiqueta(g, W / 2, 330, '#17 · 13 m', { tam: 46 }); etiqueta(g, W / 2, 395, '2 cm × 1,5¹⁶ ≈ 13 m', { tam: 30, peso: 600, fondo: 'rgba(0,0,0,.55)', color: '#fff' }); }
+  const D = datos(), T = D ? D.tags : ['1 riego bien calculado', '−10.000 m³ de agua', '−50 h de bomba', '−819 l de gasóleo'];
+  if (!corte) { etiqueta(g, 300, 1200, '#1 · 2 cm', { tam: 40 }); etiqueta(g, 300, 1262, T[0], { tam: 32, peso: 600, fondo: 'rgba(31,77,43,.9)', color: '#fff' });
+    tag(fichas[6], '#7 · 23 cm', T[1]); tag(fichas[11], '#12 · 1,7 m', T[2]); }
+  else { tag(pen, '#16 · 8,8 m', T[3]); etiqueta(g, W / 2, 330, '#17 · 13 m', { tam: 46 }); etiqueta(g, W / 2, 395, '2 cm × 1,5¹⁶ ≈ 13 m', { tam: 30, peso: 600, fondo: 'rgba(0,0,0,.55)', color: '#fff' }); }
 }
 
-registrar({ seek, dibujar2d, rotulos: [[0, 'UN RIEGO'], [0.5, 'BIEN CALCULADO'], [T_CORTE, 'ACABA EN'], [1.7, '≈1.264 €'], [3.0, 'EN TU BOLSILLO']],
-  nota: 'Ejemplo orientativo: 40 ha de maíz con pivot y un riego de 25 mm menos' });
+const ROT = [[0, 'UN RIEGO'], [0.5, 'BIEN CALCULADO'], [T_CORTE, 'ACABA EN'], [1.7, '≈1.264 €'], [3.0, 'EN TU BOLSILLO']];
+registrar({ seek, dibujar2d, rotulos: () => (datos() ? datos().rotulos : ROT),
+  nota: () => (datos() ? datos().nota : 'Ejemplo orientativo: 40 ha de maíz con pivot y un riego de 25 mm menos') });
 await listo();

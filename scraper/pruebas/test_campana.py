@@ -19,7 +19,7 @@ TRES_D = {"portada", "barras", "flechas", "curva", "tarjetas", "movil", "mesa", 
 def test_plan_cubre_hasta_el_8_de_enero():
     assert [campana.plan(d) is not None for d in DIAS] == [True] * 12
     assert all(campana.plan(d) is None and campana.activa(d) for d in CONV)          # desde el 15 dic, ni post ni 2D
-    assert campana.plan(date(2027, 1, 9)) is None and not campana.activa(date(2027, 1, 9))
+    assert campana.activa(date(2027, 1, 10)) and not campana.activa(date(2027, 1, 11))     # alargada al 10 ene (3 reels al día)
     assert len(campana.PLAN_2D) == len(campana.PLAN_3D) == len(campana.POST_PLAN) == 30
 
 
@@ -161,7 +161,7 @@ def test_diapositivas_escapan_el_texto():
 def test_conversion_un_reel_al_dia_y_descanso_el_domingo():
     assert len(campana.PLAN_CONV) == 25 and sorted(campana.PLAN_CONV) == [d.isoformat() for d in CONV]
     for d in CONV:
-        assert campana.franjas(d) == ("tarde", "diario")
+        assert campana.franjas(d) == (("extra", "tarde", "diario") if d >= campana.INICIO_TRIPLE else ("tarde", "diario"))
         if d.weekday() == 6 or d == date(2027, 1, 1):
             assert campana.descanso(d) and campana.plan_3d(d) is None
         else:
@@ -216,3 +216,39 @@ def test_conversion_sesion_solo_si_hay_sesion_nueva():
 def test_conversion_domingo_sin_reel_viejo():
     reels30 = _cargar("reels30")
     assert reels30.item(_datos(), date(2026, 12, 20)) is None
+
+
+# ---------- 30 dic – 10 ene: tres reels 3D al día (historias/fabrica.py) ----------
+
+def _fabrica():
+    import importlib.util
+    from pathlib import Path
+    m = importlib.util.spec_from_file_location("fabrica", Path(__file__).resolve().parents[1] / "historias" / "fabrica.py")
+    f = importlib.util.module_from_spec(m); m.loader.exec_module(f)
+    return f
+
+
+def test_triple_tres_reels_3d_distintos_cada_dia():
+    fab = _fabrica()
+    datos = _datos()
+    hoy = date.fromisoformat(max(l["fecha"] for l in datos["lonjas"] if l.get("fecha")))
+    vistos = set()
+    for k in range(12):
+        d = fab.INICIO + timedelta(days=k)
+        assert campana.triple(d) and campana.franjas(d) == ("extra", "tarde", "diario")
+        p = fab.plan(d)
+        assert p["tarde"]["mundo"] != p["diario"]["mundo"]
+        combo = [(x["mundo"], x["pareja"] % len(fab.POOL), x["guion"]) for x in p.values()]
+        assert not vistos & set(combo); vistos |= set(combo)
+        if d > fab.INICIO:
+            assert d.isoformat() in fab.EXTRA
+    fab.INICIO, fab.FIN = hoy, hoy + timedelta(days=11)            # con los datos de la prueba, salen con precios reales
+    for f in ("tarde", "diario"):
+        it = fab.item(f, hoy, datos)
+        assert it and it["pagina"] == "historias/escena.html" and it["voz"] and it["spec"]["ficcion"]
+        assert len(it["spec"]["personajes"]) == 2 and it["texto"].count("👉") == 1
+    for estilo in ("monedas", "domino"):
+        fab.EXTRA[hoy.isoformat()] = (estilo, "trigo")
+        it = fab.extra(hoy, datos)
+        assert it and it["pagina"] == f"videos/{estilo}.html" and it["voz"]
+    assert it and it["pagina"].startswith("videos/") and it["spec"]["datos"] and it["hora_utc"] == "13:30"

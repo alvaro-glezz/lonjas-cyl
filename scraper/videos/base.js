@@ -52,7 +52,9 @@ export function enPantalla(p) {      // Vector3 del mundo → píxeles del víde
 
 let ESC = null, SPEC = {};
 export function registrar(e) { ESC = e; }
-function subtitulo(t) { let s = ''; for (const [st, tx] of ESC.rotulos) if (t >= st) s = tx; return s; }
+export const datos = () => SPEC.datos || null;          // datos reales que manda el robot (o null: el vídeo de siempre)
+const rotulos = () => (typeof ESC.rotulos === 'function' ? ESC.rotulos() : ESC.rotulos);
+function subtitulo(t) { let s = ''; for (const [st, tx] of rotulos()) if (t >= st) s = tx; return s; }
 function rotular(t, vuelta) {
   const g = g2;
   // marca arriba
@@ -60,7 +62,7 @@ function rotular(t, vuelta) {
   // subtítulo: 1–3 palabras, blanco con borde oscuro, en el tercio inferior; entra con un pequeño salto
   const s = subtitulo(t);
   if (s) {
-    let st = 0; for (const [a, tx] of ESC.rotulos) if (t >= a && tx === s) st = a;
+    let st = 0; for (const [a, tx] of rotulos()) if (t >= a && tx === s) st = a;
     const k = backOut((t - st) / 0.18, 1.6);
     g.save(); g.translate(W / 2, ESC.altoRotulo || 1450); g.scale(lerp(0.8, 1, clamp(k)), lerp(0.8, 1, clamp(k)));
     g.font = `700 ${ESC.tamRotulo || 92}px ${FUENTE}`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -77,8 +79,9 @@ function rotular(t, vuelta) {
     g.fillStyle = '#fbf5e8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SPEC.llamada[0], 0, -24);
     g.font = `600 40px ${FUENTE}`; g.fillText(SPEC.llamada[1] || '', 0, 28); g.restore();
   }
-  if (ESC.nota) { g.font = `600 30px ${FUENTE}`; g.fillStyle = 'rgba(255,255,255,.9)'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.45)';
-    g.strokeText(ESC.nota, W / 2, 1868); g.fillText(ESC.nota, W / 2, 1868); }
+  const nota = typeof ESC.nota === 'function' ? ESC.nota() : ESC.nota;
+  if (nota) { g.font = `600 30px ${FUENTE}`; g.fillStyle = 'rgba(255,255,255,.9)'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.45)';
+    g.strokeText(nota, W / 2, 1868); g.fillText(nota, W / 2, 1868); }
 }
 function dibujar(tt) {
   const vuelta = Math.floor(tt / CICLO), t = ((tt % CICLO) + CICLO) % CICLO;

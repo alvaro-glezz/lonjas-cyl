@@ -26,7 +26,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-INICIO, FIN = date(2026, 12, 2), date(2027, 1, 8)
+INICIO, FIN = date(2026, 12, 2), date(2027, 1, 10)
+INICIO_TRIPLE = date(2026, 12, 30)        # 3 reels 3D al día hasta el 10 ene (orden del 30 dic): historias/fabrica.py
+FRANJAS_TRIPLE = ("extra", "tarde", "diario")
 FRANJAS = ("manana", "reel", "diario")
 INICIO_CONV = date(2026, 12, 15)          # plan de conversión (informe del 14 dic): ver al final del archivo
 FRANJAS_CONV = ("tarde", "diario")
@@ -179,7 +181,14 @@ def activa(hoy: date) -> bool:
 
 def franjas(hoy: date) -> tuple[str, ...]:
     """Franjas que publican hoy durante la campaña."""
+    if triple(hoy):
+        return FRANJAS_TRIPLE
     return FRANJAS_CONV if conversion(hoy) else FRANJAS
+
+
+def triple(hoy: date) -> bool:
+    """30 dic – 10 ene: tres reels 3D al día (14:30 vídeo de plugin, 18:47 historia de riego, 21:00 historia con precios)."""
+    return INICIO_TRIPLE <= hoy <= FIN
 
 
 def ambiente_3d(hoy: date) -> tuple[str, bool] | None:
