@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-30",
+ "generado": "2026-12-31",
  "dias": 90,
  "fuentes": [
   {
@@ -12,6 +12,51 @@
   }
  ],
  "items": [
+  {
+   "fecha": "2026-12-31",
+   "boletin": "BOE",
+   "titulo": "Orden APA/1415/2026, de 22 de diciembre, por la que se definen el objeto, las producciones y los bienes asegurables, el ámbito de aplicación, las condiciones formales, los periodos de garantía, las fechas de suscripción y los precios unitarios del seguro de organizaciones de productores y cooperativas comprendido en el Cuadragésimo Octavo Plan de Seguros Agrarios Combinados.",
+   "organismo": "Ministerio De Agricultura, Pesca Y Alimentación",
+   "rango": "",
+   "tema": "Seguros agrarios",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27659"
+  },
+  {
+   "fecha": "2026-12-31",
+   "boletin": "BOE",
+   "titulo": "Orden APA/1416/2026, de 22 de diciembre, por la que se definen las masas y producciones asegurables, las condiciones técnicas mínimas de forestación y cuidado de las masas, el ámbito de aplicación, los periodos de garantía, las fechas de suscripción y los precios unitarios del seguro de explotaciones forestales, comprendido en el Cuadragésimo Octavo Plan de Seguros Agrarios Combinados.",
+   "organismo": "Ministerio De Agricultura, Pesca Y Alimentación",
+   "rango": "",
+   "tema": "Seguros agrarios",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27660"
+  },
+  {
+   "fecha": "2026-12-31",
+   "boletin": "BOE",
+   "titulo": "Orden APA/1417/2026, de 22 de diciembre, por la que se definen los bienes y los rendimientos asegurables, las condiciones técnicas mínimas de cultivo, el ámbito de aplicación, los periodos de garantía, las fechas de suscripción y los precios unitarios del seguro de explotaciones de cereza comprendidos en el Cuadragésimo Octavo Plan de Seguros Agrarios Combinados.",
+   "organismo": "Ministerio De Agricultura, Pesca Y Alimentación",
+   "rango": "",
+   "tema": "Seguros agrarios",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27661"
+  },
+  {
+   "fecha": "2026-12-30",
+   "boletin": "BOCYL",
+   "titulo": "ORDEN AGR/1464/2026, de 23 de diciembre, por la que se establecen las bases reguladoras de las subvenciones destinadas a la mejora de las estructuras de producción de las explotaciones agrarias, en el marco del Plan Estratégico de la Política Agraria Común de España 2023-2027, cofinanciadas por el Fondo Europeo Agrícola de Desarrollo Rural (FEADER).",
+   "organismo": "Consejería De Agricultura, Ganadería, Medio Rural Y Política Ambiental",
+   "rango": "Orden",
+   "tema": "Ayudas y PAC",
+   "url": "https://bocyl.jcyl.es/html/2026/12/30/html/BOCYL-D-30122026-250-15.do"
+  },
+  {
+   "fecha": "2026-12-30",
+   "boletin": "BOCYL",
+   "titulo": "ORDEN PRE/1471/2026, de 28 de diciembre, por la que se desarrolla la estructura orgánica de los Servicios Territoriales de Agricultura, Ganadería, Medio Rural y Política Ambiental de las Delegaciones Territoriales de la Junta de Castilla y León.",
+   "organismo": "Consejería De La Presidencia",
+   "rango": "Orden",
+   "tema": "Ganadería y sanidad animal",
+   "url": "https://bocyl.jcyl.es/html/2026/12/30/html/BOCYL-D-30122026-250-6.do"
+  },
   {
    "fecha": "2026-12-29",
    "boletin": "BOCYL",
