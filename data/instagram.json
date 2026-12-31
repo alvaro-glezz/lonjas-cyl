@@ -4,7 +4,7 @@
   "detalle": "Instagram media_publish: Please reduce the amount of data you're asking for, then retry your request (código 1)",
   "fecha": "2026-11-30"
  },
- "franja": "tarde",
+ "franja": "extra",
  "franjas": {
   "2026-11-07": [
    "reel"
@@ -254,6 +254,9 @@
    "extra",
    "diario",
    "tarde"
+  ],
+  "2026-12-31": [
+   "extra"
   ]
  },
  "historias": [
@@ -3288,6 +3291,12 @@
    "fecha": "2026-12-30T20:22",
    "id": "2026-12-30-tarde-h3d-agua",
    "media": "18134942413797773"
+  },
+  {
+   "facebook": "1992063695506138",
+   "fecha": "2026-12-31T15:00",
+   "id": "2026-12-31-extra-monedas-trigo",
+   "media": "18113893907253274"
   }
  ],
  "token_renovado": "2026-11-07"
