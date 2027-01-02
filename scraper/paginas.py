@@ -420,18 +420,30 @@ def pagina_plazos(plazos: dict, hoy: str) -> str | None:
                   h1=h1, cuerpo=cuerpo, migas=migas, ld=[ld_migas(migas, ruta)])
 
 
-def pagina_gasoleo(g: dict) -> str | None:
-    """Precio del gasóleo agrícola (B) por provincia: media, mínimo y la gasolinera más barata (datos del Ministerio)."""
+def pagina_gasoleo(g: dict, estado: dict | None = None, hoy: str | None = None) -> str | None:
+    """Precio del gasóleo agrícola (B) por provincia: media, mínimo y la gasolinera más barata (datos del Ministerio).
+    Si los datos tienen dos días o más (el servicio del Ministerio no responde), no dice «hoy» y explica por qué
+    con data/gasoleo-estado.json."""
     provs = g.get("provincias") or []
     if not provs:
         return None
     ruta = "gasoleo-agricola/"
     l3 = lambda v: "—" if v is None else f"{v:.3f}".replace(".", ",")
     fecha = (g.get("fecha") or "")[:10]
+    try:
+        viejo = (date.fromisoformat(hoy or date.today().isoformat()) - date.fromisoformat(fecha)).days >= 2
+    except ValueError:
+        viejo = False
     cyl, es = g.get("cyl") or {}, g.get("espana") or {}
     barata = min((p for p in provs if p.get("baratas")), key=lambda p: p["baratas"][0]["precio"], default=None)
-    frase = (f"Hoy el gasóleo agrícola (B) cuesta de media {l3(cyl.get('media'))} €/l en Castilla y León y {l3(es.get('media'))} €/l en España"
+    frase = ((f"El {fecha_larga(fecha)} el gasóleo agrícola (B) costaba" if viejo else "Hoy el gasóleo agrícola (B) cuesta")
+             + f" de media {l3(cyl.get('media'))} €/l en Castilla y León y {l3(es.get('media'))} €/l en España"
              + (f"; el más barato, {l3(barata['baratas'][0]['precio'])} €/l en {barata['baratas'][0]['localidad']} ({barata['nombre']})." if barata else "."))
+    por_que = (estado or {}).get("motivo") if estado and estado.get("ok") is False else ""
+    nota_fecha = (f"Datos del {fecha_larga(fecha)}. Se actualizan cada día." if not viejo else
+                  f"Datos del {fecha_larga(fecha)}. Desde entonces no se han podido actualizar"
+                  + (f": {por_que}. Se pondrán al día en cuanto vuelva a funcionar." if por_que else "; se pondrán al día en cuanto sea posible."))
+    hoy_txt = "" if viejo else " hoy"
 
     def filas(lista):
         out = []
@@ -446,7 +458,7 @@ def pagina_gasoleo(g: dict) -> str | None:
 
     fuente = escape(g.get("fuente") or "Ministerio para la Transición Ecológica y el Reto Demográfico")
     url_f = g.get("fuente_url") or ""
-    cuerpo = (f'<p class="lead">{escape(frase)}</p><p class="fecha">Datos del {fecha_larga(fecha)}. Se actualizan cada día.</p>'
+    cuerpo = (f'<p class="lead">{escape(frase)}</p><p class="fecha">{escape(nota_fecha)}</p>'
               "<h2>Castilla y León</h2>" + filas([p for p in provs if p.get("cyl")])
               + "<h2>Resto de España</h2>" + filas([p for p in provs if not p.get("cyl")])
               + '<section class="cta"><h2>Las 3 más baratas de tu provincia, con mapa</h2><p>En la app eliges tu provincia y ves sus gasolineras más baratas con dirección, horario y cómo llegar. Gratis y sin registro.</p><a class="boton" href="../#gasoleo">Ver en la app</a></section>'
@@ -460,8 +472,8 @@ def pagina_gasoleo(g: dict) -> str | None:
           "spatialCoverage": {"@type": "Place", "name": "España"}, "creator": {"@type": "Organization", "name": "Lonjas CyL", "url": WEB},
           "isBasedOn": url_f or fuente,
           "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": WEB + "data/gasoleo.json"}]}]
-    return pagina(ruta=ruta, nivel=1, titulo=f"Precio del gasóleo agrícola (B) hoy por provincia ({fecha_corta(fecha)}) | Lonjas CyL",
-                  descripcion=frase, h1="Precio del gasóleo agrícola (B) hoy por provincia", cuerpo=cuerpo, migas=migas, ld=ld)
+    return pagina(ruta=ruta, nivel=1, titulo=f"Precio del gasóleo agrícola (B){hoy_txt} por provincia ({fecha_corta(fecha)}) | Lonjas CyL",
+                  descripcion=frase, h1=f"Precio del gasóleo agrícola (B){hoy_txt} por provincia", cuerpo=cuerpo, migas=migas, ld=ld)
 
 
 def _alta_boletin() -> str:
@@ -568,7 +580,12 @@ def generar(datos: dict, raiz: Path = RAIZ, plazos: dict | None = None) -> list[
     f_gas = raiz / "data" / "gasoleo.json"
     if f_gas.is_file():
         g = json.loads(f_gas.read_text(encoding="utf-8"))
-        escribir("gasoleo-agricola/", pagina_gasoleo(g), (g.get("fecha") or hoy)[:10])
+        f_est = raiz / "data" / "gasoleo-estado.json"
+        try:
+            est = json.loads(f_est.read_text(encoding="utf-8")) if f_est.is_file() else None
+        except ValueError:
+            est = None
+        escribir("gasoleo-agricola/", pagina_gasoleo(g, est, date.today().isoformat()), (g.get("fecha") or hoy)[:10])
     (raiz / "sitemap.xml").write_text(sitemap(hechas), encoding="utf-8")
     return [r for r, _ in hechas]
 

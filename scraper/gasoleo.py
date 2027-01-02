@@ -5,9 +5,11 @@ Fuente oficial: Ministerio para la Transición Ecológica y el Reto Demográfico
 en cada pasada del robot y se guarda:
   data/gasoleo.json            precio de hoy por provincia (media, mínimo, máximo, nº de gasolineras, 3 más baratas)
   data/gasoleo-historial.json  por provincia: [fecha, media, mínimo] de cada día (para gráficos)
+  data/gasoleo-estado.json     si la última lectura salió bien y, si no, por qué (la app avisa con él)
 
 Uso:  python scraper/gasoleo.py
-Si el servicio falla, no toca nada (se queda el último dato bueno, con su fecha).
+Si el servicio falla, no toca los precios (se queda el último dato bueno, con su fecha); solo anota el fallo
+en gasoleo-estado.json.
 """
 from __future__ import annotations
 
@@ -17,10 +19,13 @@ import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 from statistics import mean, median
+from zoneinfo import ZoneInfo
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "data" / "gasoleo.json"
 HISTORIAL = RAIZ / "data" / "gasoleo-historial.json"
+ESTADO = RAIZ / "data" / "gasoleo-estado.json"
+ZONA = ZoneInfo("Europe/Madrid")
 URL = ("https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/"
        "EstacionesTerrestres/FiltroProducto/6")          # 6 = Gasóleo B
 FUENTE = "Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de gasolineras)"
@@ -170,15 +175,50 @@ def descargar() -> dict:
     return d
 
 
+def motivo(e: Exception) -> str:
+    """El porqué del fallo, corto y entendible (sale en el aviso de la app)."""
+    import re
+    import subprocess
+    import urllib.error
+    cod = None
+    if isinstance(e, urllib.error.HTTPError):
+        cod = e.code
+    elif isinstance(e, subprocess.CalledProcessError):
+        err = e.stderr.decode("utf-8", "replace") if isinstance(e.stderr, bytes) else str(e.stderr or "")
+        m = re.search(r"error:? (\d{3})", err)
+        cod = int(m.group(1)) if m else None
+    if cod:
+        return f"el servicio del Ministerio no funciona (error {cod}" + (": servicio no disponible)" if cod == 503 else ")")
+    if isinstance(e, RuntimeError):
+        return "el servicio del Ministerio responde sin datos"
+    return "no se pudo conectar con el servicio del Ministerio"
+
+
+def guardar_estado(ok: bool, por_que: str = "", ahora: datetime | None = None) -> None:
+    """data/gasoleo-estado.json. Solo se reescribe si cambia algo o si es otro día, para no hacer un commit en cada pasada."""
+    ahora = ahora or datetime.now(ZONA)
+    nuevo = {"ok": ok, "motivo": por_que, "comprobado": ahora.strftime("%Y-%m-%dT%H:%M")}
+    try:
+        viejo = json.loads(ESTADO.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        viejo = {}
+    if (viejo.get("ok"), viejo.get("motivo"), str(viejo.get("comprobado", ""))[:10]) == (ok, por_que, nuevo["comprobado"][:10]):
+        return
+    ESTADO.write_text(json.dumps(nuevo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     try:
         resumen = resumir(descargar())
     except Exception as e:  # noqa: BLE001 - se queda el último dato bueno
         print(f"[gasóleo] No se pudo leer el servicio del Ministerio: {e}")
+        guardar_estado(False, motivo(e))
         return 0
     if len(resumen["provincias"]) < 30:
         print(f"[gasóleo] Solo {len(resumen['provincias'])} provincias: no se guarda (parece un fallo del servicio).")
+        guardar_estado(False, "el servicio del Ministerio da datos incompletos")
         return 0
+    guardar_estado(True)
     SALIDA.write_text(json.dumps(resumen, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     hist = json.loads(HISTORIAL.read_text(encoding="utf-8")) if HISTORIAL.is_file() else {}
     HISTORIAL.write_text(json.dumps(anotar_historial(hist, resumen), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

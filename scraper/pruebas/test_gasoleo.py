@@ -61,8 +61,9 @@ def test_pagina_para_google(g, tmp_path):
     from conftest import _cargar as cargar
     pag = cargar("paginas")
     r = g.resumir(_resp())
-    html = pag.pagina_gasoleo(r)
+    html = pag.pagina_gasoleo(r, hoy="2026-11-09")
     assert "<h1>Precio del gasóleo agrícola (B) hoy por provincia</h1>" in html and "1,117" in html and "Madrigal" in html
+    assert "Hoy el gasóleo" in html and "Se actualizan cada día" in html
     assert 'rel="canonical"' in html and "Ministerio" in html
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "gasoleo.json").write_text(json.dumps(r), encoding="utf-8")
@@ -89,3 +90,50 @@ def test_todas_las_de_castilla_y_leon(g):
     assert [x["precio"] for x in avila["todas"] if not x.get("dudoso")] == [1.05, 1.1, 1.2]
     assert any(x.get("dudoso") and x["id"] == "999" for x in avila["todas"])
     assert all(x["id"] for x in avila["todas"]) and avila["todas"][0]["municipio"]
+
+
+def test_pagina_sin_hoy_si_los_datos_son_viejos(g):
+    """Si el Ministerio no responde, la página no dice «hoy» y explica por qué (data/gasoleo-estado.json)."""
+    from conftest import _cargar as cargar
+    pag = cargar("paginas")
+    r = g.resumir(_resp())                                            # datos del 8 nov
+    est = {"ok": False, "motivo": "el servicio del Ministerio no funciona (error 503: servicio no disponible)", "comprobado": "2026-11-20T10:30"}
+    html = pag.pagina_gasoleo(r, est, hoy="2026-11-20")
+    assert "<h1>Precio del gasóleo agrícola (B) por provincia</h1>" in html and "Hoy el gasóleo" not in html
+    assert "El 8 de noviembre de 2026 el gasóleo agrícola (B) costaba" in html and "error 503" in html and "1,117" in html
+    sin_motivo = pag.pagina_gasoleo(r, None, hoy="2026-11-20")
+    assert "no se han podido actualizar; se pondrán al día" in sin_motivo
+
+
+def test_estado_del_servicio(g, tmp_path, monkeypatch):
+    """gasoleo-estado.json: anota el fallo (con el error del Ministerio) y solo se reescribe si cambia algo o es otro día."""
+    import json
+    import subprocess
+    from datetime import datetime
+    monkeypatch.setattr(g, "ESTADO", tmp_path / "gasoleo-estado.json")
+    err = subprocess.CalledProcessError(22, ["curl"], stderr=b"curl: (22) The requested URL returned error: 503\n")
+    assert g.motivo(err) == "el servicio del Ministerio no funciona (error 503: servicio no disponible)"
+    assert g.motivo(TimeoutError()) == "no se pudo conectar con el servicio del Ministerio"
+    g.guardar_estado(False, g.motivo(err), datetime(2027, 1, 2, 10, 30))
+    e = json.loads(g.ESTADO.read_text(encoding="utf-8"))
+    assert e == {"ok": False, "motivo": "el servicio del Ministerio no funciona (error 503: servicio no disponible)", "comprobado": "2027-01-02T10:30"}
+    g.guardar_estado(False, g.motivo(err), datetime(2027, 1, 2, 18, 40))          # mismo día y mismo fallo: no se toca
+    assert json.loads(g.ESTADO.read_text(encoding="utf-8"))["comprobado"] == "2027-01-02T10:30"
+    g.guardar_estado(False, g.motivo(err), datetime(2027, 1, 3, 1, 36))           # otro día: se anota la comprobación
+    assert json.loads(g.ESTADO.read_text(encoding="utf-8"))["comprobado"] == "2027-01-03T01:36"
+    g.guardar_estado(True, "", datetime(2027, 1, 3, 12, 40))                      # vuelve el servicio
+    assert json.loads(g.ESTADO.read_text(encoding="utf-8")) == {"ok": True, "motivo": "", "comprobado": "2027-01-03T12:40"}
+
+
+def test_si_falla_no_toca_los_precios(g, tmp_path, monkeypatch):
+    import json
+    import subprocess
+    for nombre in ("SALIDA", "HISTORIAL", "ESTADO"):
+        monkeypatch.setattr(g, nombre, tmp_path / f"{nombre}.json")
+    g.SALIDA.write_text('{"fecha": "2026-12-01T23:18"}', encoding="utf-8")
+    def falla():
+        raise subprocess.CalledProcessError(22, ["curl"], stderr=b"curl: (22) The requested URL returned error: 503")
+    monkeypatch.setattr(g, "descargar", falla)
+    assert g.main() == 0
+    assert g.SALIDA.read_text(encoding="utf-8") == '{"fecha": "2026-12-01T23:18"}' and not g.HISTORIAL.exists()
+    assert json.loads(g.ESTADO.read_text(encoding="utf-8"))["ok"] is False
