@@ -524,6 +524,8 @@ a.herr { text-decoration: none; }
 .gh-fila small, .gh-barata { font-size: 13px; color: var(--tenue); }
 .gh-barata b.num { font: 600 18px var(--cifra); color: var(--sube); }
 .gh-ver { font-size: 13px; color: var(--pino); font-weight: 600; }
+.gh-aviso { display: block; font-size: 13px; font-weight: 600; color: var(--aviso); line-height: 1.35; }
+.aviso-gasoleo { margin: 0 0 12px; line-height: 1.45; }
 .gasoleo-lead { margin: 0 0 12px; font-size: 15px; }
 .gasoleo-lead b { font: 600 19px var(--cifra); }
 .gasoleo-mia { display: grid; gap: 4px; font-size: 13px; color: var(--tenue); margin-bottom: 6px; }

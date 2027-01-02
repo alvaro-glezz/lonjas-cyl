@@ -1,10 +1,13 @@
 /* Gasóleo agrícola (Gasóleo B): precio medio por provincia y gasolineras más baratas.
    Datos: data/gasoleo.json, que el robot saca del servicio oficial del Ministerio para la Transición Ecológica
-   (el del Geoportal de gasolineras). Ruta #gasoleo y una tarjeta en Hoy. «Mi provincia» se guarda en el teléfono. */
+   (el del Geoportal de gasolineras). Ruta #gasoleo y una tarjeta en Hoy. «Mi provincia» se guarda en el teléfono.
+   Si los precios tienen más de 36 horas, se avisa (y, con data/gasoleo-estado.json, se dice por qué). */
 "use strict";
 
 const RUTA_GASOLEO = "data/gasoleo.json";
-const GASOLEO = { datos: null, cargando: null, error: false };
+const RUTA_GAS_ESTADO = "data/gasoleo-estado.json";
+const GASOLEO = { datos: null, estado: null, cargando: null, error: false };
+const HORAS_GAS_VIEJO = 36;
 const CLAVE_PROV = "lonjas-gasoleo-provincia";
 let BUSQUEDA_GAS = "";
 
@@ -33,11 +36,19 @@ function sanearGasoleo(c) {
   };
 }
 
+/* data/gasoleo-estado.json (lo escribe el robot): si la última lectura del Ministerio salió bien y, si no, por qué */
+function sanearEstadoGas(e) {
+  if (!e || typeof e !== "object") return null;
+  return { ok: e.ok === true, motivo: txtG(e.motivo).slice(0, 140),
+           comprobado: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(e.comprobado || "") ? e.comprobado.slice(0, 16) : "" };
+}
+
 function cargarGasoleo() {
   if (GASOLEO.datos || GASOLEO.cargando) return GASOLEO.cargando;
+  const estado = fetch(RUTA_GAS_ESTADO, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   GASOLEO.cargando = fetch(RUTA_GASOLEO, { cache: "no-cache" })
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(c => { GASOLEO.datos = sanearGasoleo(c); GASOLEO.error = !GASOLEO.datos; })
+    .then(async c => { GASOLEO.datos = sanearGasoleo(c); GASOLEO.error = !GASOLEO.datos; GASOLEO.estado = sanearEstadoGas(await estado); })
     .catch(() => { GASOLEO.error = true; })
     .finally(() => {
       GASOLEO.cargando = null;
@@ -48,6 +59,22 @@ function cargarGasoleo() {
 }
 
 const litro = v => v == null ? "—" : v.toLocaleString("es-ES", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+/* ¿Precios viejos? La fecha es la hora de Madrid que da el Ministerio (la del teléfono, en España, es la misma). */
+function horasGasoleo(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec((d && d.fecha) || "");
+  return m ? (Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 3.6e6 : 0;
+}
+const gasViejo = d => horasGasoleo(d) > HORAS_GAS_VIEJO;
+const desdeGas = d => fechaCorta((d.fecha || "").slice(0, 10));
+function avisoGasoleo(d, corto = false) {
+  if (!d || !gasViejo(d)) return "";
+  const e = GASOLEO.estado, caido = !!(e && !e.ok && e.motivo);
+  if (corto) return `<small class="gh-aviso">⚠ Sin actualizar desde el ${desdeGas(d)}${caido ? ": el servicio del Ministerio no funciona" : ""}</small>`;
+  return `<p class="aviso-red aviso-gasoleo" role="status"><b>⚠ Precios sin actualizar desde el ${desdeGas(d)}.</b> ${caido
+    ? `Motivo: ${esc(e.motivo)}.${e.comprobado ? ` Última comprobación: ${fechaHora(e.comprobado)}.` : ""}`
+    : "No se han podido actualizar."} La app lo vuelve a intentar sola y los pondrá al día en cuanto funcione. Mientras tanto son precios antiguos: confirma el precio en tu gasolinera.</p>`;
+}
 function miProvincia() { try { return localStorage.getItem(CLAVE_PROV) || ""; } catch { return ""; } }
 function fechaHora(iso) {
   if (!iso) return "";
@@ -95,6 +122,7 @@ function seccionGasolinerasFav() {
     .sort((a, b) => (a.precio ?? 9) - (b.precio ?? 9));
   return `<section class="seccion">
     <div class="titulo-seccion"><h2>Mis gasolineras</h2><span>Gasóleo B · ${fechaHora(GASOLEO.datos.fecha)} · <button class="enlace" type="button" data-ir="gasoleo">ver todas</button></span></div>
+    ${gasViejo(GASOLEO.datos) ? `<p class="gp-nota gp-nota-arriba">${avisoGasoleo(GASOLEO.datos, true)}</p>` : ""}
     <ol class="gp-lista gp-favs">${filas.map(b => b.sinPrecio
       ? `<li><span class="gp-precio num">—</span><span class="gp-sitio"><b>${esc(b.nombre || "Gasolinera")}</b><small>${esc(b.localidad || "")} · hoy no ha comunicado precio</small></span>
          <button class="gp-fav on" type="button" data-fav-gas="${esc(b.id)}" aria-pressed="true" aria-label="Quitar de favoritos">★</button></li>`
@@ -129,9 +157,10 @@ function bloqueGasoleo() {
   const media = mia ? mia.media : d.cyl?.media;
   return `<section class="seccion">
     <button class="gasoleo-hoy" type="button" data-ir="gasoleo">
-      <span class="etiqueta">Gasóleo agrícola (B) · hoy</span>
+      <span class="etiqueta">Gasóleo agrícola (B) · ${gasViejo(d) ? desdeGas(d) : "hoy"}</span>
       <span class="gh-fila"><span><b class="num">${litro(media)}</b> <small>€/l de media en ${esc(mia ? mia.nombre : "Castilla y León")}</small></span>
       ${barata ? `<span class="gh-barata">Más barato: <b class="num">${litro(barata.precio)}</b> en ${esc(barata.localidad)}${mia ? "" : ` (${esc(barata.prov)})`}</span>` : ""}</span>
+      ${avisoGasoleo(d, true)}
       <span class="gh-ver">Ver todas las provincias ›</span>
     </button>
   </section>`;
@@ -167,7 +196,8 @@ function vistaGasoleo() {
   const resto = d.provincias.filter(p => !p.cyl && p.id !== mia);
   return `<section class="seccion">
     <div class="titulo-seccion"><h2>Gasóleo agrícola (B)</h2><span>Actualizado ${fechaHora(d.fecha)}</span></div>
-    <p class="gasoleo-lead">Precio medio hoy: <b class="num">${litro(d.cyl?.media)}</b> €/l en Castilla y León y <b class="num">${litro(d.espana?.media)}</b> €/l en España. En Castilla y León, abre una provincia para ver todas sus gasolineras, o busca tu municipio. Toca ☆ para guardarla en Favoritos.</p>
+    ${avisoGasoleo(d)}
+    <p class="gasoleo-lead">Precio medio ${gasViejo(d) ? `el ${desdeGas(d)}` : "hoy"}: <b class="num">${litro(d.cyl?.media)}</b> €/l en Castilla y León y <b class="num">${litro(d.espana?.media)}</b> €/l en España. En Castilla y León, abre una provincia para ver todas sus gasolineras, o busca tu municipio. Toca ☆ para guardarla en Favoritos.</p>
     <label class="gasoleo-buscar">Buscar municipio en Castilla y León
       <input id="gasoleo-buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: Peñafiel, Roa, La Bañeza…" value="${esc(BUSQUEDA_GAS)}">
     </label>

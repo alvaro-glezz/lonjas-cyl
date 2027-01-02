@@ -34,8 +34,9 @@ function itemsCinta() {
   const g = typeof GASOLEO !== "undefined" && GASOLEO.datos;
   if (g && g.cyl) {
     const l = g.cyl.media.toLocaleString("es-ES", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-    out.push({ href: "#gasoleo", nombre: "Gasóleo B", valor: l, unidad: "€/l", cambio: "", clase: "i", donde: "media CyL",
-               titulo: `Gasóleo agrícola (B): ${l} €/l de media en Castilla y León` });
+    const viejo = typeof gasViejo === "function" && gasViejo(g), dia = viejo ? desdeGas(g) : "";
+    out.push({ href: "#gasoleo", nombre: "Gasóleo B", valor: l, unidad: "€/l", cambio: "", clase: "i", donde: viejo ? `media CyL · ${dia}` : "media CyL",
+               titulo: `Gasóleo agrícola (B): ${l} €/l de media en Castilla y León${viejo ? ` (precio del ${dia}: sin actualizar)` : ""}` });
   }
   return out;
 }
